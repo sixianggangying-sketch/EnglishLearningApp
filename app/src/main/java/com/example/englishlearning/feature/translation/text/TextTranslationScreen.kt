@@ -60,7 +60,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
     var modelReady by remember(context) {
-        mutableStateOf(context.getSharedPreferences("translation_settings", Context.MODE_PRIVATE).getBoolean("model_ready", false))
+        mutableStateOf(isOfflineTranslationReady(context))
     }
     val tts = remember(context) {
         TextToSpeech(context) { status ->
@@ -81,8 +81,8 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         Text("中英文自动识别 · 设备端翻译", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (modelReady) "离线翻译模型已准备" else "尚未准备离线翻译模型", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                Text(if (modelReady) "模型已下载，可断网使用" else "首次下载需要网络，建议使用 Wi-Fi", color = Muted, fontSize = 11.sp)
+                Text(if (modelReady) "中英双向离线模型已准备" else "中英双向离线模型尚未全部准备", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text(if (modelReady) "中文和英文均可离线翻译" else "下载双向模型后可断网翻译，建议使用 Wi-Fi", color = Muted, fontSize = 11.sp)
             }
             OutlinedButton(onClick = {
                 isDownloadingModel = true
@@ -110,7 +110,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                 isTranslating = false
                 if (translated != null) {
                     output = translated
-                    modelReady = true
+                    modelReady = isOfflineTranslationReady(context)
                     poweredByGoogle = true
                     note = "设备端自动翻译 · 模型下载后可离线使用"
                 } else {
