@@ -98,6 +98,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var autoDetectLanguage by remember { mutableStateOf(true) }
     var pendingAutoDetect by remember { mutableStateOf(true) }
     var continuousListening by remember { mutableStateOf(false) }
+    var pendingContinuous by remember { mutableStateOf(false) }
     var partialText by remember { mutableStateOf("") }
     var sourceText by remember { mutableStateOf("") }
     var translatedText by remember { mutableStateOf("") }
@@ -253,7 +254,6 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             return
         }
         translationRequest++
-        continuousListening = false
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
@@ -275,13 +275,18 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) beginListening(pendingEnglishInput, pendingAutoDetect)
+        if (granted) {
+            continuousListening = pendingContinuous
+            beginListening(pendingEnglishInput, pendingAutoDetect)
+        }
         else status = "需要麦克风权限才能进行语音翻译。"
     }
 
-    fun requestAndListen(englishInput: Boolean, autoDetect: Boolean = false) {
+    fun requestAndListen(englishInput: Boolean, autoDetect: Boolean = false, continuous: Boolean = false) {
         pendingEnglishInput = englishInput
         pendingAutoDetect = autoDetect
+        pendingContinuous = continuous
+        continuousListening = continuous
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             beginListening(englishInput, autoDetect)
         } else {
@@ -325,8 +330,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = {
-                    continuousListening = true
-                    requestAndListen(activeEnglishInput, autoDetectLanguage)
+                    requestAndListen(activeEnglishInput, autoDetectLanguage, true)
                     status = "连续聆听已开启…"
                 },
                 enabled = !isListening && !isTranslating,
