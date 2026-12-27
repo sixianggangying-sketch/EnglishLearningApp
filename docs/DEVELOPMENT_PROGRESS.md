@@ -1134,3 +1134,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #333 / `52124037916`, SHA `6ef476b708a62033d90059886903f96232323d69`: **queued** at last check.
 - The new background-stop work and the most recent listener-registration guard are not yet CI-verified. Continue polling #329–#333; inspect logs and repair any failure. The physical-device voice acceptance gate remains open.
 - PR #3 remains open/draft/unmerged. No main writes. No APK built/installed and no physical-device acceptance performed.
+
+
+## Voice background-state refinement (2026-12-27)
+
+- Refined the app-background lifecycle handling so the “已停止语音聆听” notice is only shown when a voice operation was actually active or a permission request was pending. Backgrounding the app while the voice screen is idle no longer produces a misleading stop message.
+  - `df7ca109273428144ef6e2d069b22a577aa40378` — add the pure `hadActiveVoiceWork` policy.
+  - `2bbd81aa5ac00bda43b80da63afe3bbb58e4abe8` — conditionally show the background-stop status.
+  - `4cfd5cade08a5c0fb76c6a9257411d9771cbfa7e` — test idle, listening, translating, continuous-listening and permission-pending cases.
+- Exact-SHA CI reconciliation:
+  - #329 / `52123855503`, SHA `06c9ad8933f3a0bc6d68b6e7892ca5192c1071c8`: **success**.
+  - #330 / `52123866451`, SHA `a867cd881db3e6018b0afcd3215652fd0ea76273`: **success**.
+  - #331 / `52123913076`, SHA `f8162fca8024b699221bc1d933f0745d5f7397c6`: **in progress**.
+  - #332 / `52123971588`, SHA `86f4a446bf00f68ea0fb314c8f64cba3111f6f11`: **in progress**.
+  - #333 / `52124037916`, SHA `6ef476b708a62033d90059886903f96232323d69`: **in progress**.
+  - #334 / `52124089188`, SHA `d183eefb6959f0b1cc666d5a5f10c83445c80fd5`: **in progress**.
+  - #335 / `52124119730`, SHA `df7ca109273428144ef6e2d069b22a577aa40378`: **in progress**.
+  - #336 / `52124130995`, SHA `2bbd81aa5ac00bda43b80da63afe3bbb58e4abe8`: **in progress**.
+  - The exact-SHA run for `4cfd5cade08a5c0fb76c6a9257411d9771cbfa7e` had not yet appeared at the last check; query again.
+- #320–#328 are now confirmed **success** (see the preceding checkpoint); #323's service-availability gate and #320–#322 TTS status race are verified. #325–#328 replay gating and conversation-clear fencing are also verified.
+- Next: poll #331–#337 to terminal states and inspect any failures. Continue the voice acceptance audit; real device validation is still required before declaring the voice module fully accepted.
+- PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
