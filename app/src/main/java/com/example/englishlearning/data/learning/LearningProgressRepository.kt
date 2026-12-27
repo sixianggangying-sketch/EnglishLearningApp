@@ -72,9 +72,11 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
             preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.PRACTICE), false)
         )
         val dueCount = dueMemoryItems(lessons, date).size
-        if (dueCount > 0) tasks += DailyLearningTask(
-            "memory_review", "复习到期记忆", "$dueCount 项内容需要复习",
-            target.id, DailyTaskKind.REVIEW, false
+        val reviewDone = preferences.getBoolean("daily_memory_review_" + date.format(dateFormat), false)
+        if (dueCount > 0 || reviewDone) tasks += DailyLearningTask(
+            "memory_review", "复习到期记忆",
+            if (reviewDone) "今日到期内容已复习" else "$dueCount 项内容需要复习",
+            target.id, DailyTaskKind.REVIEW, reviewDone
         )
         return tasks
     }
