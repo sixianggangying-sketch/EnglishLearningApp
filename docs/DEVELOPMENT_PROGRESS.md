@@ -332,3 +332,16 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No failed CI steps were observed at the last poll. Exact-SHA jobs remain in progress, so the above new commits are not yet marked CI-verified.
 - No APK generated; no physical-device validation performed.
 - Current phase remains live voice. Next: poll the exact-SHA runs above and the outstanding `8accfe56...` run; continue voice callback/state-machine review. Do not move to text or photo translation before voice acceptance criteria are fully evidenced.
+
+## Current execution: duplicate recognition terminal callback protection
+- Continued the voice state-machine audit. A SpeechRecognizer listen cycle could theoretically deliver more than one terminal callback (for example, duplicate onError/onResults delivery); the delegate previously processed each callback as a new event, which could create duplicate translation requests or schedule multiple automatic restarts.
+- Added a per-listen `RecognitionCompletionGate` using an atomic one-shot flag. Both terminal callbacks now claim the same gate; the gate is reset immediately before every new `startListening` and when a new user session begins. This preserves continuous-listening recovery while rejecting duplicate terminal events from the prior cycle.
+- Added unit coverage for duplicate rejection and reset on the next listen cycle.
+- Commits:
+  - `78c3843422cde2fddc6c274162e6d66cc4f2b18f` — recognition completion gate; run `52110067266` in progress.
+  - `368534f34112117fba74eeb978a74891842ec1c4` — regression test; run `52110078836` in progress.
+  - `5040db22955154800697db4cc52647fcf7f071a9` — apply gate to all three automatic restart paths and new sessions; exact-SHA run not yet visible at last poll.
+- Prior translator lifecycle commits `3f1987b...`, `fe25166...`, `f183ffa...`, plus independently observed `fd3ebfc...`, are still in progress at last poll; no failed steps observed.
+- The previous `8accfe56...` workflow is still running in the GitHub queue at last poll; it had passed course/project validation and was waiting on unit tests.
+- No APK generated; no physical-device validation performed.
+- Next: poll all exact-SHA runs and inspect logs if a failure appears. Continue the live-voice acceptance review and only proceed to text translation once voice behavior has full test and CI evidence.
