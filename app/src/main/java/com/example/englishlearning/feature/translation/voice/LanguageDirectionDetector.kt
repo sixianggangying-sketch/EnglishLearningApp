@@ -80,3 +80,7 @@ internal fun isCurrentTranslationRequest(callbackRequest: Int, activeRequest: In
 
 /** TextToSpeech.speak returns SUCCESS when the request is accepted by the engine. */
 internal fun isTtsSpeakAccepted(result: Int): Boolean = result == TextToSpeech.SUCCESS
+
+/** Ignore completion/error callbacks belonging to a superseded TTS utterance. */
+internal fun isCurrentTtsUtterance(callbackUtteranceId: String?, activeUtteranceId: String?): Boolean =
+    callbackUtteranceId != null && callbackUtteranceId == activeUtteranceId
