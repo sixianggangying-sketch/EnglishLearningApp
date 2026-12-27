@@ -96,7 +96,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
 
     val tts = remember(context) {
         TextToSpeech(context) { result ->
-            ttsReady = result == TextToSpeech.SUCCESS
+            ttsReady = isTtsInitializationSuccessful(result)
+            if (!ttsReady) {
+                status = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
+            }
         }
     }
     DisposableEffect(tts) {
