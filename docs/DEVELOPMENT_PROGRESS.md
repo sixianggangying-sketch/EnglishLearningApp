@@ -78,3 +78,17 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Fix commit: `55156a38e2c1dd5d122af765815597285c87d897`.
 - Exact-SHA Actions run for this fix was not yet visible when checked. Do not mark the fix verified until its own run succeeds.
 - Next: check Actions for `55156a38...`; then continue the TTS initialization/readiness and translation fallback audits. Keep the voice phase active.
+
+## Current execution: TTS language fallback and CI repair
+- Rechecked the live branch and PR #3 before changes. Branch remains `feature/next-stage-foundation`; PR #3 remains open, draft, and unmerged.
+- Confirmed the test syntax repair commit `55156a38e2c1dd5d122af765815597285c87d897`; its exact-SHA Actions run #118 (ID `52106750143`) was still in progress at the latest check.
+- Added `isTtsLanguageAvailable` to centralize Android TTS locale availability checks. It accepts the documented non-negative availability values and rejects missing-data, unsupported and error results.
+- Added unit coverage for all TTS availability outcomes.
+- Updated single-translation auto-read, current-result replay and conversation replay to use the shared policy and show a clear status message when the device lacks the target language voice package, rather than silently doing nothing.
+- Commits:
+  - `4b0bcec6df75b4d2f82f98319f6ada7db6212c03` — extract TTS locale availability policy; exact-SHA run #120 (ID `52106867483`) was in progress at last check.
+  - `e5f76c88894f73d63eb1ca07e423ba1b1dbbea01` — add TTS locale availability tests; exact-SHA run #121 (ID `52106880265`) was in progress at last check.
+  - `d330b1b346637ead8e7e4df0f09de9d31df21995` — apply TTS fallback status to all three playback paths; exact-SHA run was not yet visible at last check.
+- Earlier Actions run #119 (ID `52106774155`) for progress-doc commit `1ac0b81fa838d7e8a78f13340df767a2a526c9c5` was in progress at last check.
+- No APK generated; no physical-device validation performed.
+- Next: check exact-SHA CI for `55156a38...`, `1ac0b81...`, `4b0bcec...`, `e5f76c8...`, and `d330b1b...`. Fix any failure from its job logs, then continue auditing translation fallback/history and stale recognition callbacks. Keep voice interaction as the active phase.
