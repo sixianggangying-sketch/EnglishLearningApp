@@ -143,6 +143,15 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun backgroundStopNoticeAppearsOnlyWhenVoiceWorkWasActive() {
+        assertFalse(hadActiveVoiceWork(false, false, false, false))
+        assertTrue(hadActiveVoiceWork(true, false, false, false))
+        assertTrue(hadActiveVoiceWork(false, true, false, false))
+        assertTrue(hadActiveVoiceWork(false, false, true, false))
+        assertTrue(hadActiveVoiceWork(false, false, false, true))
+    }
+
+    @Test
     fun lateTtsInitializationFailureDoesNotReplaceVoiceSessionStatus() {
         val idle = "选择语言方向，点击麦克风开始说话。"
         assertTrue(shouldShowTtsInitializationFailure(idle, idle))
