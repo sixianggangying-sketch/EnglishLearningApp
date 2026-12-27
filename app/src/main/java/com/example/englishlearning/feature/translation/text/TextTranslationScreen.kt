@@ -91,6 +91,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                 isDownloadingModel = true
                 note = "正在检查并下载翻译模型，请保持 Wi-Fi 连接…"
                 prepareOfflineTranslation(context) { success, _ ->
+                    if (!requestTracker.isActive()) return@prepareOfflineTranslation
                     isDownloadingModel = false
                     modelReady = success
                     note = if (success) "离线翻译模型已准备完成。" else "模型下载失败；请检查网络后重试，常用短语词库仍可使用。"
@@ -103,7 +104,6 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         OutlinedTextField(value = input, onValueChange = { value -> requestTracker.invalidate(); isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
-            requestTracker.invalidate()
             val request = requestTracker.begin()
             isTranslating = true
             poweredByGoogle = false
