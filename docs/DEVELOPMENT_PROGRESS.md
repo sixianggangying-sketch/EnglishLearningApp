@@ -720,3 +720,25 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No additional source change was made during this audit because no further concrete defect was established. This avoids speculative or cosmetic commits.
 - No APK was built or installed; physical-device acceptance remains deferred until text/photo integration and full-app regression are complete.
 - Next execution: perform a broader cross-module interaction audit (navigation/re-entry, repeated image selection, OCR-to-edit-to-translate flow, stale result clearing, copy/TTS consistency and error recovery), add focused tests only for reproducible gaps, then proceed toward full-app regression. Do not start final APK packaging until the integration gate is met.
+
+
+## Current execution: translation output and speech feedback hardening
+- Reconfirmed writable branch `feature/next-stage-foundation`; PR #3 remains open, draft, and unmerged. No main-branch writes or PR merge were made.
+- Latest implementation work:
+  - `cf1b1605e36add1ee7d2ca8bcda3741e7e2cbc91`: text translation now checks the Android TTS `speak` return value and shows feedback when the engine rejects playback.
+  - `555409b600e7a0b7bf211c1d340f72123a4c1b0b`: photo translation applies the same rejected-playback feedback.
+  - `af95c2dfbb8758b9077a96cdfbf40b4c8bd20c7f`: added a regression test that the shared translation completion gate accepts only the first terminal callback.
+  - `d4890bb6cc6bbe831e47deef41bdf5828ec6f723`: added `normalizeOnlineTranslationResult`, trimming valid ML Kit output and rejecting null/blank output.
+  - `a65b4e2c35783db9b385d7531d39bb4ff6f2248c`: added tests for trimmed, null and blank online translation results.
+  - `3d49c1de833ef629b04b0e453a9bca31cd0854d9`: text translation now falls back to the local phrase dictionary when ML Kit returns blank output and clears the Google-powered label for that fallback.
+  - `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530`: photo translation applies the same blank-result fallback and source-label correction.
+- Exact-SHA Actions checkpoints at this update:
+  - `cf1b1605e36add1ee7d2ca8bcda3741e7e2cbc91` — run #258 / ID `52117779932`: in progress; course-data and project/feature-contract validation passed, unit tests running.
+  - `555409b600e7a0b7bf211c1d340f72123a4c1b0b` — run #259 / ID `52117787270`: in progress; validations passed, unit tests running.
+  - `af95c2dfbb8758b9077a96cdfbf40b4c8bd20c7f` — run #260 / ID `52117802346`: in progress; Gradle setup underway.
+  - `d4890bb6cc6bbe831e47deef41bdf5828ec6f723` — run #261 / ID `52117817640`: in progress; Android SDK setup underway.
+  - `a65b4e2c35783db9b385d7531d39bb4ff6f2248c` — run #262 / ID `52117822921`: in progress; Android SDK setup underway.
+  - Exact-SHA runs for `3d49c1de833ef629b04b0e453a9bca31cd0854d9` and `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530` were not yet visible at the latest query; re-query before claiming verification.
+- Current HEAD before this progress checkpoint: `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530`.
+- No APK built or installed; no physical-device validation performed.
+- Next: reconcile exact-SHA runs #258–#264, inspect any failed job logs and repair root causes. Continue cross-module integration review only where a reproducible defect is established; then prepare final integration/packaging gate. PR #3 must remain open and unmerged without explicit user approval.
