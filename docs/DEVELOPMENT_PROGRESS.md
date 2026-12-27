@@ -542,7 +542,7 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Work package — recognizer disposal now attempts destroy() even if cancel() throws.
   - Commit: `57ce5d445ad6ee9ba5e9a4d9c6ce46ce85967476` — exact-SHA CI run not yet visible at last check.
 - CI failure investigation:
-  - Run #209 / `52113022270` for commit `4185ffee4db738e?` failed at the Android unit-test step because Maven Central returned HTTP 429 Too Many Requests while Gradle fetched `com.google.code.findbugs:jsr305:3.0.2`. This is a dependency-repository rate-limit failure, not an observed test assertion or compile failure.
+  - Run #209 / `52113022270` for commit `4185ffee4db5869202ea12d076646f424f1673ec` failed at the Android unit-test step because Maven Central returned HTTP 429 Too Many Requests while Gradle fetched `com.google.code.findbugs:jsr305:3.0.2`. This is a dependency-repository rate-limit failure, not an observed test assertion or compile failure.
   - Requested rerun of the failed job; retry result must be polled before deciding whether any repository configuration change is warranted.
   - #213 / `52113240020` for `88a8a3d5afe470eec02476f35e7cd093c8a5597f`: success.
   - #214 / `52113254246` for `c7ee9954faa98ea7a58ded9a710120f63892902a`: success.
