@@ -150,7 +150,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                                 Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
                             }
                         }
-                    }, enabled = ttsReady && !output.startsWith("暂未")) {
+                    }, enabled = ttsReady && isUsableVoiceTranslation(output)) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = "朗读翻译结果", tint = Accent)
                     }
                     Text("朗读结果", color = Muted, fontSize = 12.sp)
