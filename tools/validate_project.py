@@ -23,7 +23,7 @@ translation_screens = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "
 progress_repository_path = ROOT / "app/src/main/java/com/example/englishlearning/data/learning/LearningProgressRepository.kt"
 progress_repository = progress_repository_path.read_text(encoding="utf-8")
 manifest_path = ROOT / "app/src/main/AndroidManifest.xml"
-workflow_path = ROOT / ".github/workflows/android-build.yml"
+workflow_path = ROOT / ".github/workflows/android-validation.yml"
 
 try:
     manifest = ET.parse(manifest_path).getroot()
@@ -79,7 +79,7 @@ require("progress.recordMistakes" in learning_screens and "progress.replace" in 
 require("fun markLessonCompleted" in progress_repository and "fun recordMistakes" in progress_repository, "progress repository APIs missing")
 require("enum class ProgressCollection" in progress_repository, "learning progress collections must use typed keys")
 require("@Synchronized" in progress_repository, "learning progress read-modify-write operations must be synchronized")
-require("ProgressCollection.FAVORITES" in learning_screens and "ProgressCollection.UNFAMILIAR" in learning_screens, "learning UI must use typed progress collections")
+require("ProgressCollection.UNFAMILIAR" in learning_screens and "setMemoryItemActive" in learning_screens, "learning UI must use the unified typed pending-review collection")
 require((ROOT / "ARCHITECTURE.md").is_file(), "architecture guide missing")
 require((ROOT / "app/src/main/java/com/example/englishlearning/domain/translation/TranslationDirection.kt").is_file(), "translation direction domain rule missing")
 require((ROOT / "app/src/test/java/com/example/englishlearning/domain/translation/TranslationDirectionTest.kt").is_file(), "translation direction unit tests missing")
