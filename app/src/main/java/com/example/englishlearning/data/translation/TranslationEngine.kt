@@ -216,6 +216,14 @@ internal fun translateOnDevice(
         }
 }
 
+/** A voice result is suitable for conversation history only when it is a complete translation. */
+internal fun isUsableVoiceTranslation(value: String): Boolean {
+    val clean = value.trim()
+    if (clean.isEmpty() || clean.startsWith("暂未") || clean.startsWith("未收录")) return false
+    // Bracketed tokens are untranslated English words from the offline word-by-word fallback.
+    return !Regex("\\[[^\\]]+\\]").containsMatchIn(clean)
+}
+
 internal fun translateOffline(input: String): Pair<String, String> {
     val clean = input.trim()
     if (clean.isEmpty()) return "" to "请输入要翻译的内容。"
