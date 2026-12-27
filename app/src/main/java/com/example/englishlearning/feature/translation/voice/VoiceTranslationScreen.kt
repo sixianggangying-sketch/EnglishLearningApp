@@ -91,21 +91,25 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
+    val ttsInitializationActive = remember { mutableStateOf(true) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
     val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
 
     val tts = remember(context) {
         TextToSpeech(context) { result ->
-            ttsReady = isTtsInitializationSuccessful(result)
-            if (!ttsReady) {
-                status = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
+            if (ttsInitializationActive.value) {
+                ttsReady = isTtsInitializationSuccessful(result)
+                if (!ttsReady) {
+                    status = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
+                }
             }
         }
     }
     DisposableEffect(tts) {
         ttsState.value = tts
         onDispose {
+            ttsInitializationActive.value = false
             tts.stop()
             tts.shutdown()
             ttsState.value = null
