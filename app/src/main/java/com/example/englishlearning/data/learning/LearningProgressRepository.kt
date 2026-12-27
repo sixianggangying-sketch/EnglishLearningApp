@@ -56,28 +56,34 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
     @Synchronized
     fun dailyTasks(lessons: List<Lesson>, date: LocalDate = LocalDate.now()): List<DailyLearningTask> {
         if (lessons.isEmpty()) return emptyList()
-        val planKey = "daily_plan_lesson_${date.format(dateFormat)}"
-        val savedId = preferences.getString(planKey, null)
-        val target = lessons.firstOrNull { it.id == savedId }
-            ?: lessons.firstOrNull { it.id !in ids(ProgressCollection.COMPLETED) }
-            ?: lessons.first()
-        if (savedId != target.id) preferences.edit().putString(planKey, target.id).apply()
-        val tasks = mutableListOf(
-            DailyLearningTask("${target.id}_lesson", "学习一节课程", target.title, target.id,
-                DailyTaskKind.LESSON, preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.LESSON), false))
-        )
-        if (target.practices.isNotEmpty()) tasks += DailyLearningTask(
-            "${target.id}_practice", "完成课程小测验", "${target.practices.size} 道练习题 · 全部答对",
-            target.id, DailyTaskKind.PRACTICE,
-            preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.PRACTICE), false)
-        )
+        val completedIds = ids(ProgressCollection.COMPLETED)
+        val learnedLessons = lessons.filter { it.id in completedIds }
+        val tasks = mutableListOf<DailyLearningTask>()
+
+        // The My area is for homework and assessment, never for assigning new lessons.
+        val examLessons = learnedLessons.filter { it.practices.isNotEmpty() }
+        if (examLessons.isNotEmpty()) {
+            val planKey = "daily_plan_exam_${date.format(dateFormat)}"
+            val savedId = preferences.getString(planKey, null)
+            val target = examLessons.firstOrNull { it.id == savedId } ?: examLessons.first()
+            if (savedId != target.id) preferences.edit().putString(planKey, target.id).apply()
+            tasks += DailyLearningTask(
+                "${target.id}_practice", "已学课程练习", "${target.title} · ${target.practices.size} 道练习题",
+                target.id, DailyTaskKind.PRACTICE,
+                preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.PRACTICE), false)
+            )
+        }
+
         val dueCount = dueMemoryItems(lessons, date).size
         val reviewDone = preferences.getBoolean("daily_memory_review_" + date.format(dateFormat), false)
-        if (dueCount > 0 || reviewDone) tasks += DailyLearningTask(
-            "memory_review", "复习到期记忆",
-            if (reviewDone) "今日到期内容已复习" else "$dueCount 项内容需要复习",
-            target.id, DailyTaskKind.REVIEW, reviewDone
-        )
+        if (dueCount > 0 || reviewDone) {
+            val reviewLessonId = learnedLessons.firstOrNull()?.id ?: lessons.first().id
+            tasks += DailyLearningTask(
+                "memory_review", "记忆复习",
+                if (reviewDone) "今日到期内容已复习" else "$dueCount 项已学内容需要复习",
+                reviewLessonId, DailyTaskKind.REVIEW, reviewDone
+            )
+        }
         return tasks
     }
 
