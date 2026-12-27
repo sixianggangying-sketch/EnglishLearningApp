@@ -16,6 +16,7 @@ enum class ProgressCollection(internal val preferenceKey: String) {
 internal data class DailyStudySummary(val date: LocalDate, val minutes: Int)
 
 internal enum class DailyTaskKind { LESSON, PRACTICE, REVIEW }
+internal data class MemoryReviewItem(val key: String, val lesson: Lesson, val item: LessonItem, val dueDate: LocalDate)
 internal data class DailyLearningTask(
     val id: String, val title: String, val description: String,
     val lessonId: String, val kind: DailyTaskKind, val completed: Boolean
