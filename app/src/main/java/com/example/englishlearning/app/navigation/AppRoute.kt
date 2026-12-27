@@ -15,6 +15,8 @@ sealed interface AppRoute {
     data class Lesson(val lessonId: String, val returnTo: CourseKind) : AppRoute
     data object Review : AppRoute
     data object Profile : AppRoute
+    data object Settings : AppRoute
+    data object About : AppRoute
 }
 
 /** Resolves a course collection without relying on string route names. */
