@@ -323,6 +323,10 @@ internal class TranslationRequestTracker {
     fun close() { active.set(false); generation.incrementAndGet() }
 }
 
+/** A successful ML Kit task can still return blank text; treat that as no translation. */
+internal fun normalizeOnlineTranslationResult(result: String?): String? =
+    result?.trim()?.takeIf { it.isNotEmpty() }
+
 internal fun isUsableVoiceTranslation(value: String): Boolean {
     val clean = value.trim()
     if (clean.isEmpty() || clean.startsWith("暂未") || clean.startsWith("未收录")) return false
