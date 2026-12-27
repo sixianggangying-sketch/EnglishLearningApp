@@ -97,6 +97,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var ttsUtteranceSequence by remember { mutableStateOf(0) }
     val ttsInitializationActive = remember(context) { mutableStateOf(true) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
+    val recognitionCompletionGate = remember { RecognitionCompletionGate() }
     val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
     val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
 
@@ -187,6 +188,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             }
             override fun onError(error: Int) {
                 if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!recognitionCompletionGate.tryComplete()) return
                 isListening = false
                 isTranslating = false
                 val recoverable = shouldAutoResumeListening(error, continuousListening)
@@ -210,6 +212,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             recognizerState.value === recognizer
                         )) {
                             try {
+                                recognitionCompletionGate.reset()
                                 recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                 isListening = true
                             } catch (_: Exception) {
@@ -225,6 +228,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             }
             override fun onResults(results: Bundle?) {
                 if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!recognitionCompletionGate.tryComplete()) return
                 isListening = false
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 val recognized = matches?.firstOrNull().orEmpty().trim()
@@ -240,7 +244,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             recognizerState.value === recognizer
                         )) {
                                 try {
-                                    recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
+                                    recognitionCompletionGate.reset()
+                                recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
                                 } catch (_: Exception) {
                                     isListening = false
@@ -301,7 +306,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             recognizerState.value === recognizer
                         )) {
                                 try {
-                                    recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
+                                    recognitionCompletionGate.reset()
+                                recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
                                 } catch (_: Exception) {
                                     isListening = false
@@ -346,6 +352,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = "语音识别监听器尚未准备好，请稍后重试。"
             return
         }
+        recognitionCompletionGate.reset()
         recognizer.setRecognitionListener(
             GenerationGuardedRecognitionListener(recognitionGeneration, { voiceSessionGeneration }, delegate)
         )
