@@ -104,6 +104,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var recognitionCycleGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
+    var conversationHistoryGeneration by remember { mutableStateOf(0) }
     var ttsReady by remember { mutableStateOf(false) }
     var activeTtsUtteranceId by remember { mutableStateOf<String?>(null) }
     var ttsUtteranceSequence by remember { mutableStateOf(0) }
@@ -318,6 +319,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 isTranslating = true
                 translationRequest++
                 val request = translationRequest
+                val historyGeneration = conversationHistoryGeneration
                 status = "语音识别完成，正在翻译…"
                 translateOnDevice(context, recognized) { translatedTextResult, error ->
                     if (!isCurrentTranslationRequest(request, translationRequest)) return@translateOnDevice
@@ -325,7 +327,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     val resolution = resolveVoiceTranslation(translatedTextResult, translateOffline(recognized))
                     val finalText = resolution.text
                     translatedText = finalText
-                    if (resolution.usableForHistory) {
+                    if (resolution.usableForHistory &&
+                        isCurrentConversationHistoryGeneration(historyGeneration, conversationHistoryGeneration)) {
                         conversationTurns.add(ConversationTurn(recognized, finalText, englishDirection))
                     }
                     poweredByGoogle = resolution.poweredByGoogle
@@ -622,7 +625,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("本次对话", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                TextButton(onClick = { conversationTurns.clear() }) { Text("清空记录") }
+                TextButton(onClick = { conversationHistoryGeneration++; conversationTurns.clear() }) { Text("清空记录") }
             }
             conversationTurns.forEachIndexed { index, turn ->
                 Row(
