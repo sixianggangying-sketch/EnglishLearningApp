@@ -172,15 +172,30 @@ internal fun ReviewPage(
                 }
             }
             "mistakes" -> {
-                val lessonIds = mistakeKeys.mapNotNull { it.substringBefore("#").takeIf(String::isNotBlank) }.toSet()
-                val matches = allLessons.filter { it.id in lessonIds }
-                if (matches.isEmpty()) Text("目前没有待复习错题。", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
-                matches.forEach { lesson ->
-                    Column(Modifier.fillMaxWidth().clickable { onLesson(lesson) }.padding(vertical = 12.dp)) {
-                        Text(lesson.title, fontWeight = FontWeight.SemiBold)
-                        Text("有 ${mistakeKeys.count { it.startsWith("${lesson.id}#") }} 道题待复习", color = Muted, fontSize = 12.sp)
+                val mistakeQuestions = AssessmentEngine.mistakeQuestions(allLessons, mistakeKeys)
+                if (mistakeQuestions.isEmpty()) {
+                    Text("目前没有待复习错题。", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
+                } else {
+                    Text("共 ${mistakeQuestions.size} 道错题，按原课程和题号排列。", color = Muted, fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 8.dp))
+                    mistakeQuestions.forEach { entry ->
+                        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)) {
+                            Text(entry.lessonTitle, color = Muted, fontSize = 11.sp)
+                            Text("第 ${entry.sourceIndex + 1} 题 · ${entry.practice.question}",
+                                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 5.dp))
+                            Text("正确答案：${entry.practice.answer}", color = Accent, fontSize = 13.sp,
+                                modifier = Modifier.padding(top = 7.dp))
+                            if (entry.practice.explanation.isNotBlank()) {
+                                Text(entry.practice.explanation, color = Muted, fontSize = 12.sp,
+                                    modifier = Modifier.padding(top = 4.dp))
+                            }
+                            Text("进入课程复习", color = Accent, fontSize = 12.sp,
+                                modifier = Modifier.clickable {
+                                    allLessons.firstOrNull { it.id == entry.lessonId }?.let(onLesson)
+                                }.padding(top = 10.dp))
+                        }
+                        Spacer(Modifier.height(8.dp))
                     }
-                    HorizontalDivider(color = Color(0xFFF0F0F0))
                 }
             }
             "history" -> {
