@@ -362,3 +362,18 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Re-reviewed the live voice screen after the replay fix. The active code still has a single SpeechRecognizer instance and a generation-guarded listener wrapper; the next high-value audit is to verify recognizer teardown/recreation and permission-result ownership under repeated start/stop, then review translation task invalidation and conversation replay.
 - The replay guard is now CI-verified; this does not establish end-to-end voice completion. No APK was generated and no physical-device test was performed.
 - Next: inspect the recognizer/session lifecycle and its existing pure-policy tests; implement only a reproducible gap with focused regression coverage. Keep the voice phase active.
+
+## Follow-up execution: voice translation action-state consistency
+- Verified the previous progress-record commit `f0fe10453d571ec17a3597edd42c5d80ad51fef1` has Actions run #185 / `52111794159` in progress at this checkpoint; not yet verified.
+- Reviewed the live voice result UI and found two inconsistent action states: the Copy control could be enabled while translation was still pending and its text was blank; conversation-row replay was enabled solely by TTS initialization rather than the same completeness rule used for current-result replay.
+- Added pure eligibility policies:
+  - `canCopyVoiceTranslation`: copy requires completed, nonblank translated text.
+  - `canReplayVoiceTranslation`: replay requires initialized TTS and a complete usable translation.
+- Applied the policies to current-result copy, current-result replay, and conversation-row replay. This keeps partial/untranslated fallback text visible while preventing misleading copy/replay actions.
+- Added regression tests for pending/blank copy states, ready TTS, blank results, and bracketed untranslated tokens.
+- Commits and exact-SHA Actions:
+  - `4df4e83c5926bebdbaa81d952da00a9bd1a4407e` — add action eligibility policies; run #186 / `52111915306`: in progress at last check.
+  - `c754d74c949abcc0740ca0d1cbef19cd4286ad40` — test action eligibility policies; run #187 / `52111928158`: queued at last check.
+  - `8a4a68d425fdf9efa7aaccc32d3a9af9b0aaf9f9` — apply eligibility policies in the voice screen; exact-SHA run not yet visible at last check.
+- The source/test/screen changes are committed; none of these three commits is marked CI-verified until its own exact-SHA run succeeds. No APK generated and no physical-device validation performed.
+- Next: poll runs #185–#188; inspect logs for any failed run and repair the root cause. Then continue the voice lifecycle audit, focusing on recognizer recreation and translation cancellation under rapid navigation/permission changes.
