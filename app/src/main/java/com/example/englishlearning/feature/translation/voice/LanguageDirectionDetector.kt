@@ -38,6 +38,8 @@ internal class RecognitionCompletionGate {
 
     fun tryComplete(): Boolean = completed.compareAndSet(false, true)
     fun reset() { completed.set(false) }
+    /** Close a cycle when startListening throws, rejecting any late callback from that failed attempt. */
+    fun close() { completed.set(true) }
 }
 
 /** Ignore recognition callbacks delivered after Stop, a new session, or screen disposal. */
