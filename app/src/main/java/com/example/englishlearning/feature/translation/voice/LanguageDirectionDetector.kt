@@ -18,3 +18,11 @@ internal fun detectEnglishInputLanguage(text: String, fallbackEnglish: Boolean):
         else -> fallbackEnglish
     }
 }
+
+/** Only transient recognition failures should automatically restart continuous listening. */
+internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean): Boolean {
+    if (!continuousListening) return false
+    return error == android.speech.SpeechRecognizer.ERROR_NO_MATCH ||
+        error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+        error == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+}
