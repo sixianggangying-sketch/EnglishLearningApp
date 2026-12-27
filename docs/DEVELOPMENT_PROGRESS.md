@@ -293,3 +293,21 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No confirmed CI failures in this execution. Do not mark the three latest commits verified until their own exact-SHA runs complete successfully.
 - No APK generated; no physical-device validation performed.
 - Next: poll the three exact-SHA runs above and close out the previous TTS-ID runs; then continue the voice lifecycle audit, especially translation task cleanup and conversation replay behavior. Voice remains the active phase.
+
+## Current execution: deterministic voice translation fallback
+- Continued the voice-phase audit after TTS cleanup. The online translation callback previously used a nullable check only, so a blank online result could replace a useful offline phrase with empty UI text; the offline phrase lookup was also evaluated twice for one result.
+- Added a single resolution object that trims/validates the online result, falls back to the offline phrase once when the online result is null or blank, and carries source attribution plus conversation-history eligibility.
+- Updated the voice screen to use that resolution consistently for displayed text, source status, Google/ML Kit attribution and history insertion.
+- Added regression tests for null/blank online results, trimming valid online text, and preventing incomplete offline phrases from entering history.
+- Commits:
+  - `c0a0044f37f56d5f018582995087ce2d6f135b4e` — centralize voice translation fallback resolution; run `52109527228` in progress.
+  - `fc7ff985940fc309350ebb5998277fad2e4dc5b8` — test translation fallback resolution; run `52109539533` in progress.
+  - `8accfe56dfc93e9ff408c7cc8126e5e70e89b0ed` — apply resolution to voice screen; exact-SHA run not yet visible at last poll.
+- TTS readiness commits remain queued/in progress at last poll:
+  - `413ae26bf48eb59bd8dadd1ef8ddf233f502c83f` — run `52109412368`.
+  - `4c25bf9dcc6e6a97587a7dc0ffce91f4ba02f6e1` — run `52109425805`.
+  - `78fb75a7ebd9438b8490162909a5955635c92231` — run `52109450878`.
+- Previous TTS-ID commits `3dbac6e...`, `01a8500...`, and `2566ad3...` have now completed their unit-test steps successfully; final job cleanup was still in progress at last poll.
+- No failed CI steps were observed at this checkpoint. No new commit is marked CI-verified until its exact-SHA workflow completes.
+- No APK generated; no physical-device validation performed.
+- Next: poll all exact-SHA runs listed above; then continue voice state-machine and translator lifecycle review. Do not advance to text or photo translation until voice acceptance criteria are complete and evidenced.
