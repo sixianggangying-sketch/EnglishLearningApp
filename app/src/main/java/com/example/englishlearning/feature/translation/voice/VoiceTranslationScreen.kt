@@ -112,7 +112,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         ttsState.value = tts
         val mainHandler = Handler(Looper.getMainLooper())
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = Unit
+            override fun onStart(utteranceId: String?) {
+                mainHandler.post {
+                    if (ttsInitializationActive.value && isCurrentTtsUtterance(utteranceId, activeTtsUtteranceId)) {
+                        status = "正在朗读译文…"
+                    }
+                }
+            }
 
             override fun onDone(utteranceId: String?) {
                 mainHandler.post {
