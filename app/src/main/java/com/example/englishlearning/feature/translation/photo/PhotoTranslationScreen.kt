@@ -161,10 +161,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             val bitmap = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                    BitmapFactory.decodeStream(stream, null, options)
-                }
+                decodePhotoPreview(context, uri)
             }.getOrNull()
             if (bitmap == null) {
                 recognitionTracker.invalidate()
@@ -188,10 +185,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         val uri = pendingPhotoUri
         if (success && uri != null) {
             val bitmap = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                    BitmapFactory.decodeStream(stream, null, options)
-                }
+                decodePhotoPreview(context, uri)
             }.getOrNull()
             if (bitmap == null) {
                 recognitionTracker.invalidate()
@@ -336,4 +330,38 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
             color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 20.dp, bottom = 24.dp)
         )
     }
+}
+
+
+/** Bounds preview allocations for high-resolution camera/gallery images on memory-constrained phones. */
+internal fun calculatePhotoPreviewSampleSize(
+    width: Int,
+    height: Int,
+    maxDimension: Int = 1600
+): Int {
+    if (width <= 0 || height <= 0) return 1
+    val limit = maxDimension.coerceAtLeast(1)
+    var sampleSize = 1
+    while (width / sampleSize > limit || height / sampleSize > limit) {
+        sampleSize *= 2
+    }
+    return sampleSize
+}
+
+internal fun decodePhotoPreview(context: Context, uri: Uri): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    val boundsDecoded = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        }
+    }.isSuccess
+    if (!boundsDecoded || bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = calculatePhotoPreviewSampleSize(bounds.outWidth, bounds.outHeight)
+    }
+    return runCatching {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
+    }.getOrNull()
 }
