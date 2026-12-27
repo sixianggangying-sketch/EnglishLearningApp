@@ -10,6 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 enum class AssessmentType { UNIT, STAGE }
 internal data class AssessmentQuestion(
@@ -75,6 +78,27 @@ internal fun AssessmentPage(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 12.dp)) {
         Text("‹ 返回我的", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+
+        val recentAttempts = progress.assessmentAttempts().take(5)
+        if (recentAttempts.isNotEmpty() && questions.isEmpty() && !submitted) {
+            Text("最近测试记录", fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+            recentAttempts.forEach { attempt ->
+                val attemptType = if (attempt.type == AssessmentType.UNIT.name) "单元测试" else "阶段测试"
+                val dateText = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+                    .format(Date(attempt.timestampMillis))
+                Row(Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(attemptType, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                        Text(dateText, color = Muted, fontSize = 11.sp)
+                    }
+                    Text("${attempt.percent}%  ·  ${attempt.correct}/${attempt.total}",
+                        color = Accent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                }
+                HorizontalDivider(color = PaleBlue)
+            }
+        }
 
         if (questions.isEmpty() && !submitted) {
             if (eligibleLessons.isEmpty()) {
