@@ -1076,3 +1076,39 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #323 / `52123729412`, SHA `774297c9bf975d9402146fba9d84ffb94053707b`: queued at last check.
 - Next: poll #320–#323 to terminal states; inspect any failed job logs. Continue voice-only source audit for any concrete defect, then device acceptance remains a required gate. Preserve all existing translation work and do not start review features.
 - PR #3 remains open/draft/unmerged. No main writes. No APK built/installed and no physical-device acceptance performed.
+
+
+## Voice interaction continuation: replay feedback and lifecycle safety (2026-12-27)
+
+- Added four further voice-focused work packages after the TTS initialization and recognizer-availability audit:
+  1. **Prevent playback from feeding back into active recognition.** Manual replay of the current result and conversation rows is now disabled while live or continuous recognition is active. The UI explains that replay becomes available after listening stops.
+     - `e8d881742e22889fc111c4e77b80dfb44e02ae50` — extend replay policy with recognition-active guard.
+     - `597fb3df329fa6c4fb4300e497c081341c64a4c1` — apply guard to both replay buttons and update explanatory text.
+     - `0a080b605e8c4cbc1ac8e6b148638283a8757cf9` — regression test for replay gating during active recognition.
+  2. **Keep cleared conversation history cleared.** A translation that was still pending when the user tapped “清空记录” could previously append itself to the now-cleared history. Each translation now captures a history generation; clearing increments it, so older pending callbacks cannot repopulate the list.
+     - `08a4bf9f91fff8788b2c0e71b8f55405d76771ce` — history-generation policy.
+     - `06c9ad8933f3a0bc6d68b6e7892ca5192c1071c8` — guard conversation append and invalidate pending turns on clear.
+     - `a867cd881db3e6018b0afcd3215652fd0ea76273` — regression test for clear-vs-pending-translation race.
+  3. **Stop voice capture when the app enters background.** An ON_STOP lifecycle observer now disables continuous listening, invalidates active recognition and translation generations, closes the recognition cycle, clears active partial state, and safely cancels recognition/stops TTS. The app does not claim background listening support.
+     - `f8162fca8024b699221bc1d933f0745d5f7397c6` — lifecycle stop handling.
+  4. **Earlier voice fixes in this execution:** guarded late TTS initialization status and checked platform recognition-service availability before creating a recognizer.
+     - `1514d9c208ace9c8fb23671867f8ce34839e418c` — TTS initialization status policy.
+     - `c5c306922bf9358cfb88cec5530082c5259658f3` — apply late TTS status guard to voice UI.
+     - `a26d74d9f6cd664ea269c89a604a1a5686009edd` — status-race regression test.
+     - `774297c9bf975d9402146fba9d84ffb94053707b` — check `SpeechRecognizer.isRecognitionAvailable` before creating a recognizer.
+- Exact-SHA CI reconciliation:
+  - #319 / `52122811619`, SHA `56eb9721f44d0ddbd4826e11c701611498050f83`: **success**.
+  - #320 / `52123686458`, SHA `1514d9c208ace9c8fb23671867f8ce34839e418c`: **in progress**.
+  - #321 / `52123698948`, SHA `c5c306922bf9358cfb88cec5530082c5259658f3`: **in progress**.
+  - #322 / `52123711779`, SHA `a26d74d9f6cd664ea269c89a604a1a5686009edd`: **in progress**.
+  - #323 / `52123729412`, SHA `774297c9bf975d9402146fba9d84ffb94053707b`: **success**.
+  - #325 / `52123793173`, SHA `e8d881742e22889fc111c4e77b80dfb44e02ae50`: **in progress**.
+  - #326 / `52123805022`, SHA `597fb3df329fa6c4fb4300e497c081341c64a4c1`: **in progress**.
+  - #327 / `52123816857`, SHA `0a080b605e8c4cbc1ac8e6b148638283a8757cf9`: **in progress**.
+  - #328 / `52123843239`, SHA `08a4bf9f91fff8788b2c0e71b8f55405d76771ce`: **in progress**.
+  - #329 / `52123855503`, SHA `06c9ad8933f3a0bc6d68b6e7892ca5192c1071c8`: **in progress**.
+  - #330 / `52123866451`, SHA `a867cd881db3e6018b0afcd3215652fd0ea76273`: **in progress**.
+  - #331 / `52123913076`, SHA `f8162fca8024b699221bc1d933f0745d5f7397c6`: **queued** at last check.
+  - Course-data and project/feature-contract validation passed for #320–#330 where the Android job had started; unit tests were still running except #323, whose Android job and unit tests passed. #331 had not started.
+- Next: poll #320–#331 to terminal state, including this progress record's eventual commit SHA. Repair any failing test/build from job logs. Continue voice-only lifecycle audit; physical-device acceptance remains outstanding.
+- PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
