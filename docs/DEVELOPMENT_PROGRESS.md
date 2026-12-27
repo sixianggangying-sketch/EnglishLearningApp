@@ -478,3 +478,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - `5562d2dca9ce9c89f17d657a53d32ca432364139` — regression test for stale prior-cycle terminal callbacks; exact-SHA run not yet visible at last check.
 - No APK generated; no physical-device validation performed.
 - Next: poll #202–#207 and the exact-SHA run for the latest test commit. Inspect any failure logs and repair root causes. Continue auditing recognizer service recovery, TTS readiness, and cancellation/teardown behavior. Voice phase remains active; do not advance to text/photo translation until voice acceptance evidence is complete.
+
+## Follow-up: stop invalidates each recognition cycle
+- Continued the per-listen callback isolation review and found Stop also needed to increment the new recognition-cycle generation. Without that increment, an already-installed listener wrapper could remain current until a later cycle began, even though Stop had cancelled the recognizer.
+- Stop now invalidates both the voice session and active recognition-cycle generation before cancelling the recognizer. Added a focused regression test for cycle invalidation after Stop.
+- Commits:
+  - `9eb664e596549b5b75a25e5cea1423295819de3c` — invalidate active recognition cycle on Stop; run #210 / `52113040762`, in progress at last check.
+  - `c9dbbc17182010c71469b7eaf7ac80865aa2e0cc` — regression test for Stop invalidation; exact-SHA run not yet visible at last check.
+- Exact-SHA CI state at this checkpoint:
+  - #202 / `52112766161` for `a5a802876ac014530abb4fb6c56c4155ba50dbda`: **success**.
+  - #203 / `52112790493` for `b894d80e8328fa621961bea1cbdbcc8ad0eb26bf`: in progress.
+  - #204 / `52112810885` for `a8c521927f2a39d8a009b7eeaaea208994877441`: in progress.
+  - #205 / `52112844661` for `01448321dc2e9e481b3e8c28a1fc52bca619aff4`: in progress.
+  - #206 / `52112973217` for `90564d46405a373044322b713b837456eb6e86be`: in progress.
+  - #207 / `52112985661` for `15b73495efca8f9911569c0b7ac448d9826fc22f`: in progress.
+  - #208 / `52112995418` for `5562d2dca9ce9c89f17d657a53d32ca432364139`: in progress.
+  - #209 / `52113022270` for `4185ffee4db5869202ea12d076646f424f1673ec`: queued.
+  - #210 / `52113040762` for `9eb664e596549b5b75a25e5cea1423295819de3c`: in progress.
+- No failed CI run observed. Do not mark any of these pending commits verified until the exact SHA workflow succeeds.
+- No APK generated; no physical-device validation performed.
+- Next: poll runs #203–#210 and the exact-SHA run for the newest regression test. Continue voice lifecycle review with recognizer creation/recovery and translation/TTS teardown; keep the voice phase active.
