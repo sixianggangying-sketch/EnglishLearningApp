@@ -1,5 +1,7 @@
 package com.example.englishlearning
 
+import android.os.Bundle
+import android.speech.RecognitionListener
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 
@@ -47,3 +49,27 @@ internal fun isTtsInitializationSuccessful(result: Int): Boolean =
 
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
+
+/** A listener wrapper that permanently binds callbacks to the generation that installed it. */
+internal fun isRecognitionSessionCurrent(capturedGeneration: Int, currentGeneration: Int): Boolean =
+    capturedGeneration == currentGeneration
+
+internal class GenerationGuardedRecognitionListener(
+    private val capturedGeneration: Int,
+    private val currentGeneration: () -> Int,
+    private val delegate: RecognitionListener
+) : RecognitionListener {
+    private inline fun dispatch(action: () -> Unit) {
+        if (isRecognitionSessionCurrent(capturedGeneration, currentGeneration())) action()
+    }
+
+    override fun onReadyForSpeech(params: Bundle?) = dispatch { delegate.onReadyForSpeech(params) }
+    override fun onBeginningOfSpeech() = dispatch { delegate.onBeginningOfSpeech() }
+    override fun onRmsChanged(rmsdB: Float) = dispatch { delegate.onRmsChanged(rmsdB) }
+    override fun onBufferReceived(buffer: ByteArray?) = dispatch { delegate.onBufferReceived(buffer) }
+    override fun onEndOfSpeech() = dispatch { delegate.onEndOfSpeech() }
+    override fun onError(error: Int) = dispatch { delegate.onError(error) }
+    override fun onResults(results: Bundle?) = dispatch { delegate.onResults(results) }
+    override fun onPartialResults(partialResults: Bundle?) = dispatch { delegate.onPartialResults(partialResults) }
+    override fun onEvent(eventType: Int, params: Bundle?) = dispatch { delegate.onEvent(eventType, params) }
+}
