@@ -215,3 +215,18 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No CI failures confirmed at this checkpoint; all listed runs are still queued/in progress, so no new commit can yet be called CI-verified.
 - No APK generated; no physical-device validation performed.
 - Next: poll runs #142–#146 and inspect logs if any fail. Continue voice lifecycle audit, especially TTS utterance completion/error callbacks and recognizer cleanup. Do not advance to text/photo translation until voice acceptance criteria have test evidence.
+
+## Current execution: previous CI closure and TTS utterance callbacks
+- Exact-SHA CI final results:
+  - `62c1666a30758791307a5cb5016bee68df63f626` — run #142 / `52107942591`: **success**.
+  - `35b4f3502b77d85a6c297f8fe683778ed5668a8e` — run #143 / `52107953174`: **success**.
+  - `75ebb3d92edc2c29cdbf8b1a66682517ba94ebf6` — run #144 / `52107974238`: **success**.
+  - `abbebc331d2d6ff89edd39ff4c2f5f41f72ac47f` — run / `52107997529`: **success**.
+  - `a5f72f2e1222685bf0f6060c8d9a5ed7ec06f5f3` — run / `52108125022`: **success**.
+  - `08c43ec3737ac2c7ab7b6e57a6a7e3fb603b9668` — run / `52108145283`: **success**.
+  - `9a6577e19cff19b23cdaa55de8f9d887a563d90f` — run / `52108171040`: **success**.
+- All seven corresponding jobs completed successfully; no failed steps.
+- TTS callback audit: added an utterance progress listener. Completion of the single-turn auto-read now updates status; asynchronous playback errors show a clear message while keeping translated text available. Callback UI updates are marshalled to the main thread and guarded against callbacks after TTS disposal. TTS readiness is reset when the engine is disposed.
+- Commit: `5b717aea2d99996993bcd2792ca3e09dabaa6dd6` — TTS utterance completion/error handling. Exact-SHA workflow run was not yet visible at the time of this update; do not mark it verified.
+- No APK generated; no physical-device validation performed.
+- Next: confirm workflow status for `5b717aea2d99996993bcd2792ca3e09dabaa6dd6`; continue reviewing TTS utterance IDs and recognition cancellation/restart behavior. Voice remains active phase.
