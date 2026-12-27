@@ -273,14 +273,16 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 translateOnDevice(context, recognizedText) { translated, error ->
                     if (!translationTracker.isCurrent(request)) return@translateOnDevice
                     isTranslating = false
-                    if (translated != null) {
-                        translatedText = translated
+                    val usableTranslation = normalizeOnlineTranslationResult(translated)
+                    if (usableTranslation != null) {
+                        translatedText = usableTranslation
                         poweredByGoogle = true
                         status = "Powered by Google Translate · 设备端处理"
                     } else {
                         val fallback = translateOffline(recognizedText)
                         translatedText = fallback.first
-                        status = fallback.second + if (error != null) "；设备端模型不可用，已回退到本地短语词库。" else ""
+                        poweredByGoogle = false
+                        status = fallback.second + if (error != null || translated != null) "；设备端未返回有效译文，已回退到本地短语词库。" else "；设备端模型不可用，已回退到本地短语词库。"
                     }
                 }
             },
