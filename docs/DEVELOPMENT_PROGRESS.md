@@ -528,3 +528,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No APK generated; no physical-device validation performed.
 - Current branch HEAD: `e82e65fed9a3edec970eb76ec549dff7b4433082`; PR #3 remains open, draft, and unmerged.
 - Next execution first action: poll #209 and #211–#214 plus the exact-SHA run for `e82e65f...`; inspect any failed Android job logs and fix the root cause. Then continue auditing TTS initialization/playback failure and lifecycle cancellation, followed by broader voice acceptance tests. Do not move to text/photo translation until voice source, tests, CI and device evidence meet the acceptance criteria.
+
+## Current execution: failed-start isolation, Stop resilience and TTS regressions
+- Rechecked the latest voice implementation and continued the lifecycle audit.
+- Work package — failed recognition starts now invalidate the listener generation as well as closing the completion gate. This prevents late partial callbacks from a failed startListening attempt from updating the next UI state.
+  - Commit: `a48907644921b605ac8b13130bed20cb13a262c3` — run #217 / `52113472590`, in progress at last check.
+- Work package — added focused regression tests for failed-start callback invalidation, stale TTS utterance callbacks, and successful/failed TTS initialization results.
+  - Commit: `acb5cb90d9f018c05ebb394a3dcad58d6e05306c` — run #218 / `52113482814`, in progress at last check.
+- Work package — moved recognition-listener installation into the guarded start try/catch. A platform exception while installing the listener is now handled as a failed start rather than escaping the UI callback.
+  - Commit: `a1477e5754c911942e34e781bfc8d84fba2040ae` — run #219 / `52113499068`, in progress at last check.
+- Work package — made Stop update UI/session cancellation state before calling platform cancel/stop, and guarded platform calls so a recognizer/TTS exception does not leave the screen appearing active.
+  - Commit: `a89b1abc82337673f0cf56eaab8626b1359a6aeb` — run #220 / `52113516599`, in progress at last check.
+- Work package — recognizer disposal now attempts destroy() even if cancel() throws.
+  - Commit: `57ce5d445ad6ee9ba5e9a4d9c6ce46ce85967476` — exact-SHA CI run not yet visible at last check.
+- CI failure investigation:
+  - Run #209 / `52113022270` for commit `4185ffee4db738e?` failed at the Android unit-test step because Maven Central returned HTTP 429 Too Many Requests while Gradle fetched `com.google.code.findbugs:jsr305:3.0.2`. This is a dependency-repository rate-limit failure, not an observed test assertion or compile failure.
+  - Requested rerun of the failed job; retry result must be polled before deciding whether any repository configuration change is warranted.
+  - #213 / `52113240020` for `88a8a3d5afe470eec02476f35e7cd093c8a5597f`: success.
+  - #214 / `52113254246` for `c7ee9954faa98ea7a58ded9a710120f63892902a`: success.
+  - #216 / `52113308441` for `ee084079163bedc8cecc161531bb7ffd42f09325`, #217, #218, #219, and #220 were in progress at last check.
+- No APK generated; no physical-device validation performed.
+- Next: poll the rerun of #209 and #216–#220, then continue auditing cancellation and speech-service teardown. Keep voice as the active phase; do not advance to text/photo translation yet.
