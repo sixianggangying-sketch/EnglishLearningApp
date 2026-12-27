@@ -63,3 +63,15 @@ jobs:
 
       - name: Run unit tests
         run: gradle --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Build Debug APK for device acceptance
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Upload Debug APK
+        if: startsWith(github.ref, 'refs/heads/feature/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnglishLearningApp-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
