@@ -196,7 +196,7 @@ internal fun ReviewPage(
     allLessons: List<Lesson>, progress: LearningProgressRepository,
     onLesson: (Lesson) -> Unit, onBack: () -> Unit
 ) {
-    var mode by remember { mutableStateOf("unfamiliar") }
+    var mode by remember { mutableStateOf("memory") }
     val unfamiliarKeys = progress.ids(ProgressCollection.UNFAMILIAR)
     val favoriteKeys = progress.ids(ProgressCollection.FAVORITES)
     val mistakeKeys = progress.ids(ProgressCollection.MISTAKES)
@@ -205,12 +205,31 @@ internal fun ReviewPage(
         Text("‹  返回我的", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text("学习记录与复习", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
+            FilterChip(selected = mode == "memory", onClick = { mode = "memory" }, label = { Text("记忆复习") })
             FilterChip(selected = mode == "unfamiliar", onClick = { mode = "unfamiliar" }, label = { Text("不熟悉") })
             FilterChip(selected = mode == "favorites", onClick = { mode = "favorites" }, label = { Text("收藏") })
             FilterChip(selected = mode == "mistakes", onClick = { mode = "mistakes" }, label = { Text("错题") })
             FilterChip(selected = mode == "history", onClick = { mode = "history" }, label = { Text("学过") })
         }
         when (mode) {
+            "memory" -> {
+                val dueItems = progress.dueMemoryItems(allLessons)
+                if (dueItems.isEmpty()) {
+                    Text("今天没有到期的记忆内容。标记不熟悉的单词后，会自动加入复习计划。",
+                        color = Muted, modifier = Modifier.padding(vertical = 18.dp))
+                } else dueItems.forEach { entry ->
+                    Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)) {
+                        Text(entry.item.symbol.ifBlank { entry.item.name }, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                        Text(entry.item.translation, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text(entry.lesson.title, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false) }) { Text("还不熟") }
+                            Button(onClick = { progress.recordMemoryRecall(entry.key, true) }) { Text("已经记住") }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
             "mistakes" -> {
                 val lessonIds = mistakeKeys.mapNotNull { it.substringBefore("#").takeIf(String::isNotBlank) }.toSet()
                 val matches = allLessons.filter { it.id in lessonIds }
