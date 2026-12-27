@@ -127,3 +127,7 @@ internal fun voiceRecognitionStartFailureMessage(
     !listenerReady -> "语音识别监听器尚未准备好，请稍后重试。"
     else -> null
 }
+
+/** Platform speech-language switching is available from Android 14 (API 34). */
+internal fun shouldEnableAutomaticLanguageSwitch(apiLevel: Int, autoDetect: Boolean): Boolean =
+    autoDetect && apiLevel >= 34
