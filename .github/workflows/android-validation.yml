@@ -58,5 +58,8 @@ jobs:
       - name: Validate course data
         run: python3 tools/validate_courses.py
 
+      - name: Validate project structure and feature contracts
+        run: python3 tools/validate_project.py
+
       - name: Run unit tests
         run: gradle --no-daemon --stacktrace testDebugUnitTest
