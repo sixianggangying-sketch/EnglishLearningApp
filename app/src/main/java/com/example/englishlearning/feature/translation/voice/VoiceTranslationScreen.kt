@@ -294,13 +294,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { requestAndListen(true, false) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(true, autoDetectLanguage) }, enabled = !isListening && !isTranslating,
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("听英语 → 中文")
             }
-            Button(onClick = { requestAndListen(false, false) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(false, autoDetectLanguage) }, enabled = !isListening && !isTranslating,
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
