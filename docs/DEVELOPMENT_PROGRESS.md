@@ -876,3 +876,18 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - All four had passed course and project/feature-contract validation; unit-test steps were still running/pending at the last poll.
   - Progress record HEAD `2c1462b93dfac7f8cfdd8651fb622cd898ba6ac8` has run #287 / `52119493890`, still in progress at the last poll.
 - Next run must poll #283–#287 and verify the exact current branch HEAD CI. The TTS exception-safe changes are not yet CI-verified at this checkpoint.
+
+## Final checkpoint: TTS safe-call integration (2026-12-27)
+- Run #283 / `52119366855`, SHA `f5ff17bad6ca0aed2036c82f95e93bad8fcac94b`, completed **failure** because the UI referenced `runTtsSafely` before the helper was committed. This is a sequential-commit dependency issue, not a test failure.
+- The helper landed in the next commit:
+  - `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`: add `runTtsSafely` to translate TTS service exceptions into explicit error results.
+  - `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`: add tests for successful TTS invocation and exception fallback.
+  - `efa384b21d85f33c45329064708f6b8278495f8f`: cover conversation-row replay language selection and stop with exception-safe handling.
+- At this checkpoint the following exact-SHA runs had been discovered; none had completed yet:
+  - #284 / `52119382239` — `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`: in progress.
+  - #285 / `52119395572` — `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`: in progress.
+  - #286 / `52119429597` — `efa384b21d85f33c45329064708f6b8278495f8f`: in progress.
+  - #287 / `52119493890` — progress commit `2c1462b93dfac7f8cfdd8651fb622cd898ba6ac8`: in progress.
+  - #288 / `52119577828` — progress commit `c0ded9eba2b6a0b1023a01aef4b1df08a517b385`: queued.
+- Runs #280 and #281 remain confirmed **success**; run #282 confirmed **success**. The TTS safe-call commits are not yet CI-verified.
+- Next execution must poll #284–#288, inspect any failed job logs, then verify the exact latest branch SHA. Continue the voice-stage lifecycle audit only where code evidence supports a concrete defect. Do not build or claim an APK yet.
