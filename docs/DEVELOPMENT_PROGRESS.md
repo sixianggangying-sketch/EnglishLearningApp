@@ -2,42 +2,55 @@
 
 > Durable handoff record. Verify every entry against the live branch and GitHub Actions before acting.
 
-## Current state
+## Current phase: live voice interaction
+
 - Product: Android English learning app.
 - Only writable branch: `feature/next-stage-foundation`.
-- Latest branch HEAD before this progress update: `16c682a8b56ad073c9356332bed3f34cf9f07d23` — fixed pending-review session progression so an item marked “还不熟” is skipped for the current pass but remains saved as pending.
-- CI: run #104 (`52103648718`) for `de7666c364fc013da322cf3775f2d7ebb804582e` completed successfully, including project validation and unit tests. New commits `a48892547724ab5f2c1a3bce950aeff43254e853`, `8df5f3ba6a38e9504b9903558a50410fbdbd41ce`, and `16c682a8b56ad073c9356332bed3f34cf9f07d23` still require exact-SHA CI verification.
-- PR #3: open, draft, not merged. Do not merge without explicit user approval.
-- APK: no new APK generated in this iteration.
+- Current development priority is the voice interaction / voice translation flow. Do not switch back to review features while this phase remains incomplete.
+- The correct sequence is: voice direction detection → continuous listening and automatic translation/resume → error and permission handling → face-to-face conversation UI → TTS/history polish and device validation → text translation → photo translation → cross-app regression and APK delivery.
+- PR #3 is open, draft, and not merged. Do not merge without explicit user approval.
+- No APK was generated in this iteration; physical-device validation has not been performed.
 
-## Completed foundations
-- Automatic Chinese/English translation direction detection.
-- Continuous voice listening and recovery handling.
-- Face-to-face bilingual conversation layout.
-- Assessment and mistake-review foundations.
-- Unified pending-review UI direction.
-- Project validation aligned with the current workflow and UI contracts.
-- Memory review no longer schedules 1/3/7/14/30-day intervals: items stay pending until marked remembered; remembered items leave the pending list.
-- Added unit tests for remembered, not-yet-remembered, blank-key transitions, and next-item selection across a review pass.
-- Fixed a review UX bug: previously, selecting “还不熟” left the same first item on screen indefinitely. The current pass now moves to the next item without removing the skipped item from persistent pending review; when all remaining items have been shown, the learner can restart the pass.
+## Verified existing voice implementation
+
+- `VoiceTranslationScreen.kt` contains Android `SpeechRecognizer` integration, partial and final recognition callbacks, optional automatic direction detection, translation via the on-device ML Kit engine with local phrase fallback, continuous listening restart after translation, stop/cancel controls, TTS replay, and bilingual conversation turns.
+- `LanguageDirectionDetector.kt` counts Han and Latin letters and selects the dominant script, retaining a fallback for ties or text without either script.
+- The conversation UI has a face-to-face alignment switch and clear-history action.
+- This source inspection is not proof of complete end-to-end behavior. Real-device tests remain outstanding, and the existing implementation still needs deeper state/lifecycle and failure-path review.
+
+## Work completed in this iteration
+
+- Extracted the continuous-listening auto-resume decision into `shouldAutoResumeListening`.
+- The policy permits automatic resume only for transient no-match, speech-timeout, and recognizer-busy errors while continuous listening is enabled.
+- Permission, network, audio, and client errors do not auto-resume; they remain visible failures that require user action or a retry.
+- Updated `VoiceTranslationScreen.kt` to use this centralized policy.
+- Added `VoiceRecognitionRecoveryTest.kt` covering transient errors, non-continuous mode, and permission/network/audio/client failures.
+- Commits:
+  - `2408536266c614e937ed63accb5ed98a1aebbd43` — extract voice recovery policy.
+  - `cc549a2374490472ff08e9188440607725b17950` — use recovery policy in live voice screen.
+  - `3ab6d196d28d982a6fe905e6cc5e0c02d72c1e32` — add recovery policy tests.
+
+## CI verification
+
+- Previous review-related commits through `4c72e3ae504bd90ae26ce9d3cb93721241b7182a` are covered by successful run #109 (run ID `52104223262`).
+- The three voice commits above require exact-SHA CI verification. Do not infer their status from run #109.
+- Latest known branch head at the start of this handoff update: `3ab6d196d28d982a6fe905e6cc5e0c02d72c1e32`.
+
+## Next work — remain on voice phase
+
+1. Verify the exact SHA CI run for the latest voice commit and inspect any failed job logs.
+2. Audit recognition callback races and lifecycle handling: delayed restart callbacks, stop during translation, screen disposal, and switching modes while callbacks are pending.
+3. Audit translation completion and fallback handling for empty/unknown text, cancellation, and stale callbacks; add focused tests where logic can be extracted safely.
+4. Review TTS readiness/language availability and playback error UX, then verify the conversation history and face-to-face alignment.
+5. Only after voice behavior is covered by tests and device validation, proceed to the text translation module, then photo translation.
 
 ## Product constraints
-- Keep the experience simple for a near-beginner.
-- No complex spaced-review intervals.
-- Keep one clear pending-review concept, not duplicate favorite/unfamiliar markers.
-- Preserve course, OCR, text translation, and voice translation capabilities.
+
+- Keep the app simple for a near-beginner.
+- Preserve automatic Chinese/English direction detection, continuous listening, and face-to-face dialogue.
+- Do not add complex review intervals. Existing review changes are historical work and are not the current development phase.
 - Never claim real-device validation without performing it.
 
-## Prioritized next work
-1. Verify the exact CI run for `16c682a8b56ad073c9356332bed3f34cf9f07d23` and the preceding commits; repair any failure from its exact job logs.
-2. Continue auditing beginner lesson flow: entry, completion, persistence, resume, and return navigation; add focused regression tests.
-3. Audit voice and translation flows for permission denial, empty recognition, cancellation, network failure, retry, and lifecycle recovery.
-4. Audit pending-review add/remove behavior and remove stale orphaned entries safely.
-5. Build Debug and optimized Release APK, inspect artifacts and sizes, and record exact links. Physical installation remains unverified until tested on a device.
-
 ## Handoff protocol
-At each run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before each write, fetch latest content and blob SHA. Commit only to the allowed branch. Do not stack dependent changes on an unverified or failed commit.
 
-## Latest handoff
-- Latest branch HEAD before this progress-file commit: `16c682a8b56ad073c9356332bed3f34cf9f07d23`.
-- Next concrete action: verify CI for `16c682a8b56ad073c9356332bed3f34cf9f07d23`, then continue the beginner lesson-flow audit.
+At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before every write, fetch the latest branch and target file SHA. Write only to `feature/next-stage-foundation`. Do not stack dependent changes on an unverified or failed commit. Complete multiple meaningful voice-flow improvements in the available run time, then save code and progress.
