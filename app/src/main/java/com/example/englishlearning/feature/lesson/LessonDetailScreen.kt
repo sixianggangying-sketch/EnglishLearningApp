@@ -143,7 +143,10 @@ internal fun LessonDetailPage(
                     answers[it] == lesson.practices[it].answer
                 }
                 progress.recordMistakes(lesson.id, correctIndexes, lesson.practices.size)
-                if (lesson.practices.indices.all { answers[it] == lesson.practices[it].answer }) onComplete()
+                if (lesson.practices.indices.all { answers[it] == lesson.practices[it].answer }) {
+                    progress.markDailyPracticeCompleted(lesson.id)
+                    onComplete()
+                }
             },
                 enabled = answers.size == lesson.practices.size && !submitted,
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("提交答案") }
