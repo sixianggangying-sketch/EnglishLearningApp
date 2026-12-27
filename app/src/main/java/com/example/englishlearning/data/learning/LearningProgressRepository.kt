@@ -15,6 +15,12 @@ enum class ProgressCollection(internal val preferenceKey: String) {
 
 internal data class DailyStudySummary(val date: LocalDate, val minutes: Int)
 
+internal enum class DailyTaskKind { LESSON, PRACTICE }
+internal data class DailyLearningTask(
+    val id: String, val title: String, val description: String,
+    val lessonId: String, val kind: DailyTaskKind, val completed: Boolean
+)
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
@@ -41,8 +47,41 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         preferences.edit()
             .putStringSet(ProgressCollection.COMPLETED.preferenceKey, completed)
             .putStringSet(ProgressCollection.HISTORY.preferenceKey, history)
+            .putBoolean(dailyTaskKey(LocalDate.now(), lessonId, DailyTaskKind.LESSON), true)
             .apply()
     }
+
+    /** Persist one stable daily plan so reopening the app never reshuffles tasks. */
+    @Synchronized
+    fun dailyTasks(lessons: List<Lesson>, date: LocalDate = LocalDate.now()): List<DailyLearningTask> {
+        if (lessons.isEmpty()) return emptyList()
+        val planKey = "daily_plan_lesson_${date.format(dateFormat)}"
+        val savedId = preferences.getString(planKey, null)
+        val target = lessons.firstOrNull { it.id == savedId }
+            ?: lessons.firstOrNull { it.id !in ids(ProgressCollection.COMPLETED) }
+            ?: lessons.first()
+        if (savedId != target.id) preferences.edit().putString(planKey, target.id).apply()
+        val tasks = mutableListOf(
+            DailyLearningTask("${target.id}_lesson", "学习一节课程", target.title, target.id,
+                DailyTaskKind.LESSON, preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.LESSON), false))
+        )
+        if (target.practices.isNotEmpty()) tasks += DailyLearningTask(
+            "${target.id}_practice", "完成课程小测验", "${target.practices.size} 道练习题 · 全部答对",
+            target.id, DailyTaskKind.PRACTICE,
+            preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.PRACTICE), false)
+        )
+        return tasks
+    }
+
+    @Synchronized
+    fun markDailyPracticeCompleted(lessonId: String, date: LocalDate = LocalDate.now()) {
+        if (lessonId.isNotBlank()) preferences.edit()
+            .putBoolean(dailyTaskKey(date, lessonId, DailyTaskKind.PRACTICE), true).apply()
+    }
+
+    private fun dailyTaskKey(date: LocalDate, lessonId: String, kind: DailyTaskKind): String =
+        "daily_task_${date.format(dateFormat)}_${lessonId}_${kind.name.lowercase()}"
+
 
     @Synchronized
     fun recordMistakes(lessonId: String, correctQuestionIndexes: Set<Int>, questionCount: Int) {
