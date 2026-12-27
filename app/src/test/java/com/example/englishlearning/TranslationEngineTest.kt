@@ -15,6 +15,13 @@ class TranslationEngineTest {
     }
 
     @Test
+    fun onlineTranslationResultTrimsTextAndRejectsBlankOutput() {
+        assertEquals("Hello", normalizeOnlineTranslationResult("  Hello  "))
+        assertEquals(null, normalizeOnlineTranslationResult(null))
+        assertEquals(null, normalizeOnlineTranslationResult("   "))
+    }
+
+    @Test
     fun offlineReadinessRequiresBothLanguageDirections() {
         assertFalse(areBothTranslationDirectionsReady(true, false))
         assertFalse(areBothTranslationDirectionsReady(false, true))
