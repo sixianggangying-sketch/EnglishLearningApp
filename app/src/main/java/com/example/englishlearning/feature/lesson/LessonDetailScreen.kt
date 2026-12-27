@@ -28,7 +28,7 @@ import java.util.Locale
 @Composable
 internal fun LessonDetailPage(
     lesson: Lesson, isCompleted: Boolean, progress: LearningProgressRepository,
-    onComplete: () -> Unit, onBack: () -> Unit
+    onComplete: () -> Unit, onBack: () -> Unit, practiceOnly: Boolean = false
 ) {
     val context = LocalContext.current
     val savedFavorites = remember(lesson.id) {
@@ -69,8 +69,8 @@ internal fun LessonDetailPage(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text("‹  返回课程", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text(lesson.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
-        Text(lesson.goal, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 9.dp, bottom = 20.dp))
-        lesson.items.forEachIndexed { itemIndex, item ->
+        if (!practiceOnly) Text(lesson.goal, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 9.dp, bottom = 20.dp))
+        if (!practiceOnly) lesson.items.forEachIndexed { itemIndex, item ->
             val itemKey = "${lesson.id}-$itemIndex"
             val favorite = itemKey in savedFavorites
             val unfamiliar = itemKey in savedUnfamiliar
@@ -158,12 +158,12 @@ internal fun LessonDetailPage(
                     shape = RoundedCornerShape(14.dp)
                 ) { Text("重新练习") }
             }
-        } else {
+        } else if (!practiceOnly) {
             Button(onClick = onComplete, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("标记本课已完成") }
         }
         if (isCompleted || (submitted && lesson.practices.isNotEmpty() && lesson.practices.indices.all { answers[it] == lesson.practices[it].answer }))
             Text("本课已完成", color = Accent, modifier = Modifier.padding(top = 12.dp))
-        if (lesson.review.isNotBlank()) Text("课后复习：${lesson.review}", color = Muted, fontSize = 13.sp,
+        if (!practiceOnly && lesson.review.isNotBlank()) Text("课后复习：${lesson.review}", color = Muted, fontSize = 13.sp,
             modifier = Modifier.padding(top = 20.dp, bottom = 30.dp))
     }
 }
