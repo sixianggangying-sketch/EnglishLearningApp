@@ -218,7 +218,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 val request = translationRequest
                 status = "语音识别完成，正在翻译…"
                 translateOnDevice(context, recognized) { translatedTextResult, error ->
-                    if (request != translationRequest) return@translateOnDevice
+                    if (!isCurrentTranslationRequest(request, translationRequest)) return@translateOnDevice
                     isTranslating = false
                     val finalText = translatedTextResult ?: translateOffline(recognized).first
                     translatedText = finalText
