@@ -28,4 +28,23 @@ class PendingReviewStateTest {
 
         assertEquals(existing, updatedPendingReviewKeys(existing, "", remembered = true))
     }
+    
+    @Test
+    fun nextPendingItemSkipsItemsAlreadyShownThisPass() {
+        val pending = listOf("lesson-a-0", "lesson-a-1", "lesson-b-0")
+
+        assertEquals("lesson-a-1", nextPendingReviewKey(pending, setOf("lesson-a-0")))
+    }
+
+    @Test
+    fun nextPendingItemReturnsNullWhenEveryItemWasShown() {
+        val pending = listOf("lesson-a-0", "lesson-b-0")
+
+        assertEquals(null, nextPendingReviewKey(pending, pending.toSet()))
+    }
+
+    @Test
+    fun nextPendingItemReturnsFirstItemWhenNothingWasSkipped() {
+        assertEquals("lesson-a-0", nextPendingReviewKey(listOf("lesson-a-0", "lesson-b-0"), emptySet()))
+    }
 }
