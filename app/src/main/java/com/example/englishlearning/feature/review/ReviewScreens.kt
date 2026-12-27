@@ -30,18 +30,65 @@ internal fun MyPage(
     completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
     onReview: () -> Unit, onBack: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(22.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
-        Text("我的学习", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 18.dp))
-        Text("已完成课程：$completed 节", fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
-        Text("学习过的课程：$history 节", color = Muted, modifier = Modifier.padding(bottom = 5.dp))
-        Text("收藏内容：$favorites 条", color = Muted, modifier = Modifier.padding(bottom = 5.dp))
-        Text("不熟悉内容：$unfamiliar 条", color = Muted, modifier = Modifier.padding(bottom = 5.dp))
-        Text("待复习错题：$mistakes 道", color = Muted, modifier = Modifier.padding(bottom = 20.dp))
-        Button(onClick = onReview, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-            Text("打开学习记录与复习清单")
+        Text("我的学习", fontSize = 27.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 14.dp, bottom = 5.dp))
+        Text("每一次练习，都是进步。", color = Muted, fontSize = 13.sp,
+            modifier = Modifier.padding(bottom = 20.dp))
+
+        Column(
+            Modifier.fillMaxWidth().background(PaleBlue, RoundedCornerShape(20.dp)).padding(18.dp)
+        ) {
+            Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                ProfileMetric("完成课程", completed.toString(), "节")
+                ProfileMetric("学习记录", history.toString(), "节")
+                ProfileMetric("待复习", mistakes.toString(), "题")
+            }
         }
-        Text("学习记录保存在本机，无需注册账号。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
+
+        Text("学习管理", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
+        ProfileAction("学习记录与复习", "收藏、不熟悉内容、错题和学过的课程",
+            "$favorites 项收藏 · $unfamiliar 项不熟悉", onReview)
+
+        Text("学习数据", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Text("当前统计来自本机已保存的课程记录。学习时长、连续学习天数和每日目标尚未开始采集，因此暂不显示估算数字，避免误导。", 
+            color = Muted, fontSize = 13.sp, lineHeight = 19.sp,
+            modifier = Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp))
+        Text("学习记录保存在本机，无需注册账号。", color = Muted, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
+    }
+}
+
+@Composable
+private fun ProfileMetric(label: String, value: String, unit: String) {
+    Column {
+        Text(label, color = Muted, fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 5.dp)) {
+            Text(value, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text(unit, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp, bottom = 3.dp))
+        }
+    }
+}
+
+@Composable
+private fun ProfileAction(title: String, subtitle: String, detail: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(subtitle, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
+            Text(detail, color = Accent, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+        Text("›", color = Muted, fontSize = 25.sp)
     }
 }
 
