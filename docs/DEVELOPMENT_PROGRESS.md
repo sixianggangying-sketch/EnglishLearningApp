@@ -1112,3 +1112,25 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - Course-data and project/feature-contract validation passed for #320–#330 where the Android job had started; unit tests were still running except #323, whose Android job and unit tests passed. #331 had not started.
 - Next: poll #320–#331 to terminal state, including this progress record's eventual commit SHA. Repair any failing test/build from job logs. Continue voice-only lifecycle audit; physical-device acceptance remains outstanding.
 - PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
+
+
+## Voice lifecycle follow-up: progress callback registration safety (2026-12-27)
+
+- Wrapped `TextToSpeech.setOnUtteranceProgressListener` in the existing exception-safe TTS call helper. A vendor TTS service exception during callback registration can no longer crash voice-screen composition; speech playback remains governed by the existing readiness/language/speak acceptance checks.
+  - `6ef476b708a62033d90059886903f96232323d69` — guard TTS progress-listener registration.
+- Exact-SHA CI updates:
+  - #320 / `52123686458`, SHA `1514d9c208ace9c8fb23671867f8ce34839e418c`: **success**.
+  - #321 / `52123698948`, SHA `c5c306922bf9358cfb88cec5530082c5259658f3`: **success**.
+  - #322 / `52123711779`, SHA `a26d74d9f6cd664ea269c89a604a1a5686009edd`: **success**.
+  - #323 / `52123729412`, SHA `774297c9bf975d9402146fba9d84ffb94053707b`: **success**.
+  - #325 / `52123793173`, SHA `e8d881742e22889fc111c4e77b80dfb44e02ae50`: **success**.
+  - #326 / `52123805022`, SHA `597fb3df329fa6c4fb4300e497c081341c64a4c1`: **success**.
+  - #327 / `52123816857`, SHA `0a080b605e8c4cbc1ac8e6b148638283a8757cf9`: **success**.
+  - #328 / `52123843239`, SHA `08a4bf9f91fff8788b2c0e71b8f55405d76771ce`: **success**.
+  - #329 / `52123855503`, SHA `06c9ad8933f3a0bc6d68b6e7892ca5192c1071c8`: **in progress**.
+  - #330 / `52123866451`, SHA `a867cd881db3e6018b0afcd3215652fd0ea76273`: **in progress**.
+  - #331 / `52123913076`, SHA `f8162fca8024b699221bc1d933f0745d5f7397c6`: **in progress**.
+  - #332 / `52123971588`, SHA `86f4a446bf00f68ea0fb314c8f64cba3111f6f11`: **in progress**.
+  - #333 / `52124037916`, SHA `6ef476b708a62033d90059886903f96232323d69`: **queued** at last check.
+- The new background-stop work and the most recent listener-registration guard are not yet CI-verified. Continue polling #329–#333; inspect logs and repair any failure. The physical-device voice acceptance gate remains open.
+- PR #3 remains open/draft/unmerged. No main writes. No APK built/installed and no physical-device acceptance performed.
