@@ -408,7 +408,14 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             pendingPermissionGeneration = permissionRequestGeneration
             isPermissionPending = true
             status = "正在等待麦克风权限…"
-            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            try {
+                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            } catch (_: Exception) {
+                permissionRequestGeneration++
+                isPermissionPending = false
+                continuousListening = false
+                status = "无法请求麦克风权限，请检查系统设置后重试。"
+            }
         }
     }
 
