@@ -293,7 +293,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                         } else {
                             tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result")
                         }
-                    }, enabled = ttsReady && !translatedText.startsWith("暂未")) {
+                    }, enabled = ttsReady && isUsableVoiceTranslation(translatedText)) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = "朗读翻译结果")
                         Spacer(Modifier.width(5.dp))
                         Text("朗读结果")
