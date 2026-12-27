@@ -103,6 +103,19 @@ class TranslationEngineTest {
     }
 
     @Test
+    fun startingCameraCaptureInvalidatesPendingPhotoOcrAndTranslation() {
+        val recognitionTracker = TranslationRequestTracker()
+        val translationTracker = TranslationRequestTracker()
+        val pendingOcr = recognitionTracker.begin()
+        val pendingTranslation = translationTracker.begin()
+
+        invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
+
+        assertFalse(recognitionTracker.isCurrent(pendingOcr))
+        assertFalse(translationTracker.isCurrent(pendingTranslation))
+    }
+
+    @Test
     fun requestTrackerRejectsSupersededAndDisposedCallbacks() {
         val tracker = TranslationRequestTracker()
         val first = tracker.begin()
