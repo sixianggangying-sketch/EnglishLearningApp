@@ -224,8 +224,8 @@ internal fun ReviewPage(
                         Text(entry.item.translation, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                         Text(entry.lesson.title, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false); memoryRefresh++ }) { Text("还不熟") }
-                            Button(onClick = { progress.recordMemoryRecall(entry.key, true); memoryRefresh++ }) { Text("已经记住") }
+                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false); if (progress.dueMemoryItems(allLessons).isEmpty()) progress.markDailyMemoryReviewCompleted(); memoryRefresh++ }) { Text("还不熟") }
+                            Button(onClick = { progress.recordMemoryRecall(entry.key, true); if (progress.dueMemoryItems(allLessons).isEmpty()) progress.markDailyMemoryReviewCompleted(); memoryRefresh++ }) { Text("已经记住") }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
