@@ -92,6 +92,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
+    var activeTtsUtteranceId by remember { mutableStateOf<String?>(null) }
     val ttsInitializationActive = remember(context) { mutableStateOf(true) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
@@ -115,7 +116,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
 
             override fun onDone(utteranceId: String?) {
                 mainHandler.post {
-                    if (ttsInitializationActive.value && utteranceId == "live-translation") {
+                    if (ttsInitializationActive.value && isCurrentTtsUtterance(utteranceId, activeTtsUtteranceId)) {
+                        activeTtsUtteranceId = null
                         status = "朗读完成。"
                     }
                 }
@@ -124,7 +126,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
                 mainHandler.post {
-                    if (ttsInitializationActive.value) {
+                    if (ttsInitializationActive.value && isCurrentTtsUtterance(utteranceId, activeTtsUtteranceId)) {
+                        activeTtsUtteranceId = null
                         status = "语音朗读过程中出现问题，翻译文字仍可查看。"
                     }
                 }
@@ -137,6 +140,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         onDispose {
             ttsInitializationActive.value = false
             ttsReady = false
+            activeTtsUtteranceId = null
             tts.stop()
             tts.shutdown()
             ttsState.value = null
@@ -264,6 +268,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
                         if (isTtsLanguageAvailable(languageResult)) {
+                            activeTtsUtteranceId = "live-translation"
                             val speakResult = spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
                             if (!isTtsSpeakAccepted(speakResult ?: TextToSpeech.ERROR)) {
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
@@ -456,6 +461,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                         val result = tts.setLanguage(language)
                         if (isTtsLanguageAvailable(result)) {
+                            activeTtsUtteranceId = "live-replay"
                             val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "live-replay")
                             if (!isTtsSpeakAccepted(speakResult)) {
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
@@ -518,7 +524,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                             val result = tts.setLanguage(language)
                             if (isTtsLanguageAvailable(result)) {
-                                val speakResult = tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, "conversation-${index}")
+                                val utteranceId = "conversation-${index}"
+                                activeTtsUtteranceId = utteranceId
+                                val speakResult = tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                                 if (!isTtsSpeakAccepted(speakResult)) {
                                     status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                                 }
