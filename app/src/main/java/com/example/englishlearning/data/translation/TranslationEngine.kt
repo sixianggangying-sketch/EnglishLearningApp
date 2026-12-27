@@ -166,37 +166,52 @@ internal fun saveTranslationModelReady(context: Context) {
 }
 
 internal fun prepareOfflineTranslation(context: Context, onComplete: (Boolean, Exception?) -> Unit) {
-    val translator = try {
-        createOnDeviceTranslator("Hello")
+    // ML Kit maintains separate language-pair models. Prepare both directions before
+    // advertising the app as fully available for offline Chinese/English translation.
+    val translators = mutableListOf<Translator>()
+    try {
+        translators += createOnDeviceTranslator("Hello")
+        translators += createOnDeviceTranslator("你好")
     } catch (error: Exception) {
+        translators.forEach { translator -> runCatching { translator.close() } }
         onComplete(false, error)
         return
     }
+
     val completion = TranslationCompletionGate()
     fun finish(success: Boolean, error: Exception?) {
         if (!completion.tryComplete()) return
-        try {
-            translator.close()
-        } catch (_: Exception) {
-            // Cleanup failure must not suppress the terminal callback.
+        translators.forEach { translator ->
+            try {
+                translator.close()
+            } catch (_: Exception) {
+                // Cleanup failure must not suppress the terminal callback.
+            }
         }
         onComplete(success, error)
     }
-    try {
-        val conditions = DownloadConditions.Builder().requireWifi().build()
-        translator.downloadModelIfNeeded(conditions)
-            .addOnSuccessListener {
-                try {
-                    saveTranslationModelReady(context)
-                    finish(true, null)
-                } catch (error: Exception) {
-                    finish(false, error)
-                }
+
+    fun downloadNext(index: Int) {
+        if (index >= translators.size) {
+            try {
+                saveTranslationModelReady(context)
+                finish(true, null)
+            } catch (error: Exception) {
+                finish(false, error)
             }
-            .addOnFailureListener { error -> finish(false, error) }
-    } catch (error: Exception) {
-        finish(false, error)
+            return
+        }
+        try {
+            val conditions = DownloadConditions.Builder().requireWifi().build()
+            translators[index].downloadModelIfNeeded(conditions)
+                .addOnSuccessListener { downloadNext(index + 1) }
+                .addOnFailureListener { error -> finish(false, error) }
+        } catch (error: Exception) {
+            finish(false, error)
+        }
     }
+
+    downloadNext(0)
 }
 
 internal class TranslationCompletionGate {
