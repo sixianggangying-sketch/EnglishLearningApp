@@ -92,6 +92,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var pendingPermissionGeneration by remember { mutableStateOf(0) }
     var permissionRequestGeneration by remember { mutableStateOf(0) }
     var recognitionGeneration by remember { mutableStateOf(0) }
+    var recognitionCycleGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
@@ -173,23 +174,23 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         recognizerState.value = recognizer
         val recognitionDelegate = object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 isListening = true
                 partialText = ""
                 status = if (activeEnglishInput) "正在聆听英语…" else "正在聆听中文…"
             }
             override fun onBeginningOfSpeech() {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 status = "正在识别，请继续说话…"
             }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 status = "语音输入结束，正在处理…"
             }
             override fun onError(error: Int) {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 if (!recognitionCompletionGate.tryComplete()) return
                 isListening = false
                 isTranslating = false
@@ -230,7 +231,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
             override fun onResults(results: Bundle?) {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 if (!recognitionCompletionGate.tryComplete()) return
                 isListening = false
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -325,7 +326,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) {
-                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
                 partialText = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -335,6 +336,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             // Ignore any translation callback that completes after this screen leaves composition.
             translationRequest++
             voiceSessionGeneration++
+            recognitionCycleGeneration++
             permissionRequestGeneration++
             continuousListening = false
             recognizer?.cancel()
@@ -352,7 +354,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
         translationRequest++
         voiceSessionGeneration++
-        recognitionGeneration = voiceSessionGeneration
+        recognitionCycleGeneration++
+        recognitionGeneration = recognitionCycleGeneration
         val delegate = recognitionDelegateState.value
         if (delegate == null) {
             status = "语音识别监听器尚未准备好，请稍后重试。"
@@ -360,7 +363,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
         recognitionCompletionGate.reset()
         recognizer.setRecognitionListener(
-            GenerationGuardedRecognitionListener(recognitionGeneration, { voiceSessionGeneration }, delegate)
+            GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
         )
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
