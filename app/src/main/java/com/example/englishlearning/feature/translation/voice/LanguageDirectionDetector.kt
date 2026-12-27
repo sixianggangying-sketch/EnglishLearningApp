@@ -30,6 +30,10 @@ internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean)
         error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
 }
 
+/** Ignore recognition callbacks delivered after Stop, a new session, or screen disposal. */
+internal fun isCurrentVoiceCallback(callbackGeneration: Int, sessionGeneration: Int): Boolean =
+    callbackGeneration == sessionGeneration
+
 /** A delayed restart is valid only for the same active voice session. */
 internal fun shouldRestartVoiceSession(
     continuousListening: Boolean,
