@@ -24,6 +24,13 @@ internal fun detectEnglishInputLanguage(text: String, fallbackEnglish: Boolean):
     }
 }
 
+/** Starting another voice request is unsafe while recognition, translation or permission UI is active. */
+internal fun canStartVoiceRequest(
+    isListening: Boolean,
+    isTranslating: Boolean,
+    isPermissionPending: Boolean
+): Boolean = !isListening && !isTranslating && !isPermissionPending
+
 /** Only transient recognition failures should automatically restart continuous listening. */
 internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean): Boolean {
     if (!continuousListening) return false
