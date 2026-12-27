@@ -117,6 +117,7 @@ private fun EnglishLearningApp(
                         val kind = if (beginner.any { it.id == lessonId }) CourseKind.BEGINNER else CourseKind.DAILY_TRAVEL
                         route = AppRoute.Lesson(lessonId, kind)
                     },
+                    { route = AppRoute.Review },
                     { route = AppRoute.Home }
                 )
             }
