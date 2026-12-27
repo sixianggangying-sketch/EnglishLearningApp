@@ -263,14 +263,15 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 translateOnDevice(context, recognized) { translatedTextResult, error ->
                     if (!isCurrentTranslationRequest(request, translationRequest)) return@translateOnDevice
                     isTranslating = false
-                    val finalText = translatedTextResult ?: translateOffline(recognized).first
+                    val resolution = resolveVoiceTranslation(translatedTextResult, translateOffline(recognized))
+                    val finalText = resolution.text
                     translatedText = finalText
-                    if (isUsableVoiceTranslation(finalText)) {
+                    if (resolution.usableForHistory) {
                         conversationTurns.add(ConversationTurn(recognized, finalText, englishDirection))
                     }
-                    poweredByGoogle = translatedTextResult != null
-                    status = if (translatedTextResult != null) "Powered by Google Translate · 设备端处理"
-                        else translateOffline(recognized).second + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
+                    poweredByGoogle = resolution.poweredByGoogle
+                    status = if (resolution.poweredByGoogle) resolution.sourceDescription
+                        else resolution.sourceDescription + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
                     val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
                     val spoken = ttsState.value
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
