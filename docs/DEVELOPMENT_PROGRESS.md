@@ -377,3 +377,16 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - `8a4a68d425fdf9efa7aaccc32d3a9af9b0aaf9f9` — apply eligibility policies in the voice screen; exact-SHA run not yet visible at last check.
 - The source/test/screen changes are committed; none of these three commits is marked CI-verified until its own exact-SHA run succeeds. No APK generated and no physical-device validation performed.
 - Next: poll runs #185–#188; inspect logs for any failed run and repair the root cause. Then continue the voice lifecycle audit, focusing on recognizer recreation and translation cancellation under rapid navigation/permission changes.
+
+## Current execution: failed recognizer-start callback closure
+- Rechecked PR #3 and the live branch. PR #3 remains open, draft, and unmerged; writable branch remains `feature/next-stage-foundation`.
+- Continued the recognizer lifecycle audit. Each automatic restart resets the per-listen terminal callback gate before calling Android `startListening`. If that call throws, a late terminal callback from the failed attempt could otherwise claim the freshly reset gate and be processed as if a new listen cycle had started.
+- Added an explicit `close()` operation to `RecognitionCompletionGate`; all four `startListening` exception paths now close the gate so late callbacks from a failed start are ignored. A subsequent successful user-initiated or automatic listen resets the gate as before.
+- Added a regression test proving a closed cycle rejects a terminal callback and that reset opens the next cycle.
+- Commits:
+  - `97e942dafbeb304e3cd1e51fcb7a91ea273448ac` — close the recognition gate after a failed start; exact-SHA Actions run #190 / `52112065172` was in progress at last check.
+  - `59da47aa6cba1fd8ae0bb49094329b7eaa834ee4` — apply closure to all recognizer-start failure paths; exact-SHA run not yet visible at last check.
+  - `887987e09e5b1aa65c627112537967f964b798ae` — test failed-start callback closure; exact-SHA run not yet visible at last check.
+- Earlier action-state commits remain pending: `f0fe10453d571ec17a3597edd42c5d80ad51fef1` run #185 / `52111794159`; `4df4e83c5926bebdbaa81d952da00a9bd1a4407e` run #186 / `52111915306`; `c754d74c949abcc0740ca0d1cbef19cd4286ad40` run #187 / `52111928158`; `8a4a68d425fdf9efa7aaccc32d3a9af9b0aaf9f9` run #188 / `52111935388`; progress commit `0bd7681e707390db1aa4efba08c97af795067520` run #189 / `52111948552`. All were in progress at last poll, with course-data and project-contract validation successful and unit tests running. Do not mark them verified until their exact-SHA workflows complete successfully.
+- No CI failure was observed at the latest poll. No APK generated; no physical-device validation performed.
+- Next: poll runs #185–#190 and locate exact-SHA runs for the two later commits; inspect logs and repair any failures. Continue voice lifecycle review, particularly permission-dialog ownership, recognizer recovery after service failure, and translation invalidation. Do not advance to text/photo translation until voice acceptance criteria are evidenced.
