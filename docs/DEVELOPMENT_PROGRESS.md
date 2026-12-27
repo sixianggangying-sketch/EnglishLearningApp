@@ -274,3 +274,22 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No CI failures observed at last poll; listed runs are still queued/in progress, so not yet verified.
 - No APK generated; no physical-device validation performed.
 - Next: poll runs `52108918006` and `52109070539`–`52109131775`; inspect logs on any failure. Continue review of recognizer permission/stop lifecycle and TTS rapid replay behavior. Voice remains active phase.
+
+## Current execution: TTS playback readiness and stale playback cleanup
+- Rechecked the previous run's outstanding exact-SHA Actions:
+  - `14bd4c35b171a706753d136f29bd3449306066cf` — run `52108918006`: **success**.
+  - `83624ebb64c256c9bfacba028079c0ad24293954` — run `52109070539`: **success**.
+  - `1696ffc778000c5f59457a384e0d29d0d52a72d7` — run `52109076890`: **success**.
+  - `3dbac6efeaa7044405c77a94f1f15e188e425dfe` — run `52109117803`: in progress at last poll; unit-test step completed successfully.
+  - `01a8500ce06f88d81857b0baa9bece3f99440bcc` — run `52109124414`: in progress at last poll; all test steps completed successfully.
+  - `2566ad38001b1324655dfa0184a3c33324b039b6` — run `52109131775`: in progress at last poll; unit tests were still running.
+  - `7a3ecd8a8800a268328c0e0a38bd32bd0d7941f5` — run `52109165698`: **success**.
+- Audited all three TTS playback entry points. Added a shared policy requiring both a ready TTS engine and an available target locale. When locale playback is unavailable, all paths now stop stale playback, clear the active utterance ID and show a visible fallback message.
+- Added regression coverage for uninitialized engines and missing/unsupported locale data.
+- Commits:
+  - `413ae26bf48eb59bd8dadd1ef8ddf233f502c83f` — centralize TTS playback readiness; run `52109412368` in progress.
+  - `4c25bf9dcc6e6a97587a7dc0ffce91f4ba02f6e1` — test TTS playback readiness; run `52109425805` in progress.
+  - `78fb75a7ebd9438b8490162909a5955635c92231` — clear stale playback when locale is unavailable; run `52109450878` in progress.
+- No confirmed CI failures in this execution. Do not mark the three latest commits verified until their own exact-SHA runs complete successfully.
+- No APK generated; no physical-device validation performed.
+- Next: poll the three exact-SHA runs above and close out the previous TTS-ID runs; then continue the voice lifecycle audit, especially translation task cleanup and conversation replay behavior. Voice remains the active phase.
