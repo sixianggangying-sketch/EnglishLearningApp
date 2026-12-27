@@ -218,7 +218,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         if (shouldRestartVoiceSession(
                             continuousListening,
                             voiceSessionGeneration == expectedGeneration,
-                            recognizerState.value === recognizer
+                            recognizer != null && recognizerState.value === recognizer
                         )) {
                             try {
                                 recognitionCompletionGate.reset()
@@ -258,7 +258,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             if (shouldRestartVoiceSession(
                             continuousListening,
                             voiceSessionGeneration == expectedGeneration,
-                            recognizerState.value === recognizer
+                            recognizer != null && recognizerState.value === recognizer
                         )) {
                                 try {
                                     recognitionCompletionGate.reset()
@@ -328,7 +328,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             if (shouldRestartVoiceSession(
                             continuousListening,
                             voiceSessionGeneration == expectedGeneration,
-                            recognizerState.value === recognizer
+                            recognizer != null && recognizerState.value === recognizer
                         )) {
                                 try {
                                     recognitionCompletionGate.reset()
