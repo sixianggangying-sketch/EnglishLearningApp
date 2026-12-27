@@ -55,6 +55,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
     var output by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("首次使用机器翻译需要通过 Wi-Fi 下载模型；下载后可在设备本地翻译。") }
     var isTranslating by remember { mutableStateOf(false) }
+    var translationRequest by remember { mutableStateOf(0) }
     var isDownloadingModel by remember { mutableStateOf(false) }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
@@ -96,13 +97,16 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             }
         }
         Text("输入内容", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
-        OutlinedTextField(value = input, onValueChange = { value -> input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        OutlinedTextField(value = input, onValueChange = { value -> translationRequest++; isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
+            translationRequest++
+            val request = translationRequest
             isTranslating = true
             poweredByGoogle = false
             note = "正在使用设备端翻译模型…首次使用可能需要下载模型。"
             translateOnDevice(context, input) { translated, error ->
+                if (request != translationRequest) return@translateOnDevice
                 isTranslating = false
                 if (translated != null) {
                     output = translated
