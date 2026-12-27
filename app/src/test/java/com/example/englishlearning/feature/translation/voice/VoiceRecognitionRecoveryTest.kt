@@ -72,6 +72,16 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun newerPermissionRequestInvalidatesOlderPermissionResult() {
+        val firstPermissionRequest = 31
+        val secondPermissionRequest = 32
+        assertFalse(isCurrentVoiceCallback(firstPermissionRequest, secondPermissionRequest))
+        assertTrue(isCurrentVoiceCallback(secondPermissionRequest, secondPermissionRequest))
+        val invalidatedAfterStop = 33
+        assertFalse(isCurrentVoiceCallback(secondPermissionRequest, invalidatedAfterStop))
+    }
+
+    @Test
     fun immutableListenerGenerationRejectsCallbacksFromPreviousSessions() {
         val capturedFirstSession = 41
         val currentSessionAfterRestart = 42
