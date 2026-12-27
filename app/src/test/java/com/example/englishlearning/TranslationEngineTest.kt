@@ -43,6 +43,15 @@ class TranslationEngineTest {
     }
 
     @Test
+    fun speechPlaybackAcceptsCompleteTranslationsAndRejectsUntranslatedFallbacks() {
+        assertTrue(isUsableVoiceTranslation("你好"))
+        assertTrue(isUsableVoiceTranslation("Good morning"))
+        assertFalse(isUsableVoiceTranslation("暂未收录这句话"))
+        assertFalse(isUsableVoiceTranslation("你好 [spaceship]"))
+        assertFalse(isUsableVoiceTranslation("   "))
+    }
+
+    @Test
     fun blankInputReturnsActionablePromptWithoutFakeTranslation() {
         val result = translateOffline("   ")
         assertEquals("", result.first)
