@@ -68,6 +68,10 @@ internal fun updatedPendingReviewKeys(existing: Set<String>, itemKey: String, re
     return existing - itemKey
 }
 
+/** Pick the next pending item not yet shown in the current review pass. */
+internal fun nextPendingReviewKey(pendingKeys: List<String>, skippedKeys: Set<String>): String? =
+    pendingKeys.firstOrNull { it !in skippedKeys }
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
