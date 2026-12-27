@@ -46,6 +46,22 @@ internal fun parseAssessmentAttemptRecords(raw: String): List<AssessmentAttemptR
         }
     }.toList().asReversed()
 
+/** Keep other lessons' mistakes while refreshing one lesson's submitted answers. */
+internal fun updatedMistakeKeys(
+    existing: Set<String>,
+    lessonId: String,
+    correctQuestionIndexes: Set<Int>,
+    questionCount: Int
+): Set<String> {
+    if (lessonId.isBlank() || questionCount <= 0) return existing
+    val updated = existing.toMutableSet()
+    repeat(questionCount) { index ->
+        val key = "$lessonId#$index"
+        if (index in correctQuestionIndexes) updated.remove(key) else updated.add(key)
+    }
+    return updated
+}
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
@@ -180,11 +196,9 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
     @Synchronized
     fun recordMistakes(lessonId: String, correctQuestionIndexes: Set<Int>, questionCount: Int) {
         if (lessonId.isBlank() || questionCount <= 0) return
-        val updated = ids(ProgressCollection.MISTAKES).toMutableSet()
-        repeat(questionCount) { index ->
-            val key = "$lessonId#$index"
-            if (index in correctQuestionIndexes) updated.remove(key) else updated.add(key)
-        }
+        val updated = updatedMistakeKeys(
+            ids(ProgressCollection.MISTAKES), lessonId, correctQuestionIndexes, questionCount
+        )
         replace(ProgressCollection.MISTAKES, updated)
     }
 
