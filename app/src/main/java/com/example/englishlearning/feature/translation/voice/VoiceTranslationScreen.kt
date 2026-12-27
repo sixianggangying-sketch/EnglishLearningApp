@@ -275,7 +275,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     val spoken = ttsState.value
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
-                        if (isTtsLanguageAvailable(languageResult)) {
+                        if (isTtsPlaybackAvailable(ttsReady, languageResult)) {
                             ttsUtteranceSequence++
                             val utteranceId = createTtsUtteranceId("live-translation", ttsUtteranceSequence)
                             activeTtsUtteranceId = utteranceId
@@ -285,6 +285,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
+                            spoken?.stop()
+                            activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，翻译文字仍可查看。"
                         }
                     }
@@ -474,7 +476,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     TextButton(onClick = {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                         val result = tts.setLanguage(language)
-                        if (isTtsLanguageAvailable(result)) {
+                        if (isTtsPlaybackAvailable(ttsReady, result)) {
                             ttsUtteranceSequence++
                             val utteranceId = createTtsUtteranceId("live-replay", ttsUtteranceSequence)
                             activeTtsUtteranceId = utteranceId
@@ -542,7 +544,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         TextButton(onClick = {
                             val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                             val result = tts.setLanguage(language)
-                            if (isTtsLanguageAvailable(result)) {
+                            if (isTtsPlaybackAvailable(ttsReady, result)) {
                                 ttsUtteranceSequence++
                                 val utteranceId = createTtsUtteranceId("conversation-${index}", ttsUtteranceSequence)
                                 activeTtsUtteranceId = utteranceId
@@ -552,6 +554,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                     status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                                 }
                             } else {
+                                tts.stop()
+                                activeTtsUtteranceId = null
                                 status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                             }
                         }, enabled = ttsReady) {
