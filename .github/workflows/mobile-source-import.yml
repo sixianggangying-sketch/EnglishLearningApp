@@ -25,7 +25,7 @@ jobs:
           COMMENT_BODY: \${{ github.event.comment.body }}
         run: |
           set -euo pipefail
-          URL="$(printf '%s' "$COMMENT_BODY" | grep -oE 'https://github\\.com/user-attachments/files/[0-9]+/EnglishLearningApp_v1\\.5\\.0_source(\\.[0-9]+)?\\.zip' | head -n 1 || true)"
+          URL="$(printf '%s' "$COMMENT_BODY" | grep -oE 'https://github[.]com/user-attachments/files/[0-9]+/EnglishLearningApp_v1[.]5[.]0_source([.][0-9]+)?[.]zip' | head -n 1 || true)"
           if [ -z "$URL" ]; then
             echo "No expected source ZIP attachment found in the issue comment."
             exit 1
