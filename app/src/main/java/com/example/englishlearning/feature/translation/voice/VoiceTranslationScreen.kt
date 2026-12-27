@@ -49,6 +49,12 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import java.io.File
 import java.util.Locale
 
+private data class ConversationTurn(
+    val source: String,
+    val translated: String,
+    val englishInput: Boolean
+)
+
 @Composable
 internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -62,6 +68,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var poweredByGoogle by remember { mutableStateOf(false) }
     var translationRequest by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
+    val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
@@ -137,6 +144,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     isTranslating = false
                     val finalText = translatedTextResult ?: translateOffline(recognized).first
                     translatedText = finalText
+                    if (finalText.isNotBlank() && !finalText.startsWith("暂未") && !finalText.startsWith("未收录")) {
+                        conversationTurns.add(ConversationTurn(recognized, finalText, englishDirection))
+                    }
                     poweredByGoogle = translatedTextResult != null
                     status = if (translatedTextResult != null) "Powered by Google Translate · 设备端处理"
                         else translateOffline(recognized).second + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
@@ -272,6 +282,47 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         }
                     }, enabled = ttsReady && translatedText.isNotBlank()) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
+                    }
+                }
+            }
+        }
+
+        if (conversationTurns.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("本次对话", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                TextButton(onClick = { conversationTurns.clear() }) { Text("清空记录") }
+            }
+            conversationTurns.forEachIndexed { index, turn ->
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                        .background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)
+                ) {
+                    Text(
+                        if (turn.englishInput) "英语 · ${index + 1}" else "中文 · ${index + 1}",
+                        color = Muted, fontSize = 12.sp
+                    )
+                    Text(turn.source, fontSize = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    Text(
+                        turn.translated,
+                        color = Accent,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 7.dp)
+                    )
+                    TextButton(onClick = {
+                        val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                        val result = tts.setLanguage(language)
+                        if (result != TextToSpeech.LANG_MISSING_DATA &&
+                            result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
+                            tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, "conversation-${index}")
+                        }
+                    }, enabled = ttsReady) {
+                        Icon(Icons.Outlined.VolumeUp, contentDescription = null)
+                        Text("重播译文")
                     }
                 }
             }
