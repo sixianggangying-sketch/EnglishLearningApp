@@ -127,4 +127,21 @@ class VoiceRecognitionRecoveryTest {
         assertFalse(isTtsLanguageAvailable(TextToSpeech.LANG_NOT_SUPPORTED))
         assertFalse(isTtsLanguageAvailable(TextToSpeech.ERROR))
     }
+
+
+    @Test
+    fun copyIsDisabledUntilTranslationHasNonBlankCompletedText() {
+        assertFalse(canCopyVoiceTranslation("", false))
+        assertFalse(canCopyVoiceTranslation("Hello", true))
+        assertTrue(canCopyVoiceTranslation("Hello", false))
+        assertFalse(canCopyVoiceTranslation("   ", false))
+    }
+
+    @Test
+    fun replayRequiresReadyTtsAndCompleteTranslation() {
+        assertTrue(canReplayVoiceTranslation(true, "Hello"))
+        assertFalse(canReplayVoiceTranslation(false, "Hello"))
+        assertFalse(canReplayVoiceTranslation(true, ""))
+        assertFalse(canReplayVoiceTranslation(true, "你好 [untranslated]"))
+    }
 }
