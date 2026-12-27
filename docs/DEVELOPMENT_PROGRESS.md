@@ -742,3 +742,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Current HEAD before this progress checkpoint: `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530`.
 - No APK built or installed; no physical-device validation performed.
 - Next: reconcile exact-SHA runs #258–#264, inspect any failed job logs and repair root causes. Continue cross-module integration review only where a reproducible defect is established; then prepare final integration/packaging gate. PR #3 must remain open and unmerged without explicit user approval.
+
+
+## Current execution continuation: photo preview memory bound and expanded CI queue
+- Added bounded image-preview decoding for camera/gallery input:
+  - `5f4fe53c39944edf25ee1eedc9fa9c5592d00fca`: replaced fixed 2x image sampling with a bounds-first decoder that chooses a power-of-two sample size until both dimensions are at most 1600 px. This reduces peak preview bitmap memory for high-resolution phone photos while retaining full resolution for smaller images.
+  - `160f82aad2bd8df406b2346cc5f434e8fa3b2be3`: added unit tests for small images, large images, invalid dimensions and non-positive maximum dimensions.
+- Current exact-SHA CI:
+  - `cf1b1605e36add1ee7d2ca8bcda3741e7e2cbc91` — run #258 / ID `52117779932`: in progress; unit tests running after all setup and static validation steps passed.
+  - `555409b600e7a0b7bf211c1d340f72123a4c1b0b` — run #259 / ID `52117787270`: in progress; unit tests running after all setup and static validation steps passed.
+  - `af95c2dfbb8758b9077a96cdfbf40b4c8bd20c7f` — run #260 / ID `52117802346`: in progress; unit tests running after setup and static validation passed.
+  - `d4890bb6cc6bbe831e47deef41bdf5828ec6f723` — run #261 / ID `52117817640`: in progress; unit tests running after setup and static validation passed.
+  - `a65b4e2c35783db9b385d7531d39bb4ff6f2248c` — run #262 / ID `52117822921`: in progress; unit tests running after setup and static validation passed.
+  - `3d49c1de833ef629b04b0e453a9bca31cd0854d9` — run #263 / ID `52117833874`: in progress; unit tests running after setup and static validation passed.
+  - `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530` — run #264 / ID `52117837430`: in progress; setup and static validation passed, unit tests pending/running.
+  - `8656fbfa26c21f1c816a1f677a20bad1167fc0fd` — run #265 / ID `52117865338`: in progress; setup and static validation passed, unit tests pending/running.
+  - `5f4fe53c39944edf25ee1eedc9fa9c5592d00fca` — run #266 / ID `52117893461`: queued.
+  - Exact-SHA runs for `160f82aad2bd8df406b2346cc5f434e8fa3b2be3` were not visible at this checkpoint; query again.
+- Current HEAD before this progress update: `160f82aad2bd8df406b2346cc5f434e8fa3b2be3`.
+- No APK built or installed; no physical-device validation performed.
+- Next: poll exact-SHA runs #258–#267; inspect any failed job logs, fix root causes, and re-check the latest branch HEAD and PR #3. Continue only with concrete cross-module defects; do not merge PR #3.
