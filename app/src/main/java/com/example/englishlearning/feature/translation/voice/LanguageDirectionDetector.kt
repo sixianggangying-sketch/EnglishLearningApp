@@ -41,5 +41,9 @@ internal fun shouldRestartVoiceSession(
     recognizerAvailable: Boolean
 ): Boolean = continuousListening && generationMatches && recognizerAvailable
 
+/** True only when Android reports that the TTS engine initialized successfully. */
+internal fun isTtsInitializationSuccessful(result: Int): Boolean =
+    result == TextToSpeech.SUCCESS
+
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
