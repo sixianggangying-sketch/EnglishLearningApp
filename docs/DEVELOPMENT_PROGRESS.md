@@ -891,3 +891,29 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #288 / `52119577828` — progress commit `c0ded9eba2b6a0b1023a01aef4b1df08a517b385`: queued.
 - Runs #280 and #281 remain confirmed **success**; run #282 confirmed **success**. The TTS safe-call commits are not yet CI-verified.
 - Next execution must poll #284–#288, inspect any failed job logs, then verify the exact latest branch SHA. Continue the voice-stage lifecycle audit only where code evidence supports a concrete defect. Do not build or claim an APK yet.
+
+## Voice lifecycle continuation: terminal callback fencing and bounded recovery (2026-12-27)
+- Reconciled the previous TTS work by exact SHA. Runs #284–#289 all completed **successfully**:
+  - #284 / `52119382239` — `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`
+  - #285 / `52119395572` — `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`
+  - #286 / `52119429597` — `efa384b21d85f33c45329064708f6b8278495f8f`
+  - #287 / `52119493890` — `2c1462b93dfac7f8cfdd8651fb622cd898ba6ac8`
+  - #288 / `52119577828` — `c0ded9eba2b6a0b1023a01aef4b1df08a517b385`
+  - #289 / `52119627837` — `644ac64e62fd47da02297c4a4042b1d601cca530`
+  - Each Android job passed course validation, project/feature-contract validation and unit tests. Run #283 remains a real failure caused by helper-order dependency and is not counted as passed; subsequent helper and test commits above passed.
+- Source audit found that nonterminal recognition callbacks (ready/begin/end/partial) were only fenced by session generation. A delayed partial callback arriving after the terminal result could repopulate the live partial-text panel while translation was underway. Added `RecognitionCompletionGate.isCompleted()` and reject nonterminal callbacks after the current cycle has completed:
+  - `f8f39052911eac1d62315d1639f86f50be9db96b`: expose terminal state from the atomic recognition gate.
+  - `f6980be0e07b7842d58dc20f893c0aa8b5003140`: ignore late ready/begin/end/partial callbacks after completion.
+  - `1f1c415cebc183028046e68a9e296faa4f0cb3d5`: add regression coverage for completed/reset gate state.
+- Source audit also found that `ERROR_RECOGNIZER_BUSY` was treated as an automatically recoverable error without a retry limit, which could repeatedly restart while another client owns the recognition service. Automatic recovery is now limited to no-match and speech-timeout outcomes; busy is left as a visible manual-retry condition:
+  - `63d0aa2f38bf35a6ac60812a3f8ecaf5c2be07ef`: remove busy from continuous auto-resume eligibility and document why.
+  - `871581d4890c2fcff2942924de5a31b42187e768`: add/adjust regression test so busy cannot trigger an unbounded restart loop.
+- Exact-SHA CI for the new callback/retry work:
+  - #290 / `52120366737` — `f8f39052911eac1d62315d1639f86f50be9db96b`: in progress at checkpoint; course and project validation passed, unit tests running.
+  - #291 / `52120377801` — `f6980be0e07b7842d58dc20f893c0aa8b5003140`: in progress; course and project validation passed, unit tests running.
+  - #292 / `52120387008` — `1f1c415cebc183028046e68a9e296faa4f0cb3d5`: in progress; course and project validation passed, unit tests running.
+  - #293 / `52120414544` — `63d0aa2f38bf35a6ac60812a3f8ecaf5c2be07ef`: in progress; course and project validation passed, unit tests running.
+  - #294 / `52120425180` — `871581d4890c2fcff2942924de5a31b42187e768`: in progress; course and project validation passed, unit tests running.
+- Manifest audit confirms Android package-visibility queries are present for both `android.speech.RecognitionService` and `android.intent.action.TTS_SERVICE`; no manifest change needed.
+- Current branch HEAD before this progress update: `871581d4890c2fcff2942924de5a31b42187e768`. PR #3 remains open/draft/unmerged; base `main`; no main writes. No APK built/installed; no device-level acceptance.
+- Next: poll #290–#294 exact-SHA runs and inspect logs for failures. Continue only with reproducible voice-lifecycle issues; then voice-stage acceptance and device testing are still required before moving to text/photo integration or APK packaging.
