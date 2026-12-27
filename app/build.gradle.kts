@@ -12,11 +12,42 @@ android {
         applicationId = "com.example.englishlearning"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "1.5.0"
+        versionCode = 27
+        versionName = "1.6.0"
+
+        // The app targets Android phones and tablets. Keep both ARM ABIs for
+        // broad device compatibility while excluding desktop/emulator ABIs
+        // that account for a large portion of the current APK's native payload.
+        ndk {
+            abiFilters += setOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures { compose = true }
+
+    buildTypes {
+        release {
+            // Enable code shrinking for production builds. Debug remains
+            // debuggable and is not minified so diagnostics stay reliable.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
 }
 
 dependencies {
