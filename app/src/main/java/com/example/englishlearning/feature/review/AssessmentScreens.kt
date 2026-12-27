@@ -44,6 +44,16 @@ internal object AssessmentEngine {
         AssessmentScore(questions.size, questions.indices.count { index ->
             answers[index] == questions[index].practice.answer
         })
+
+    /** Resolve saved lesson/question keys into the original questions for targeted review. */
+    fun mistakeQuestions(lessons: List<Lesson>, mistakeKeys: Set<String>): List<AssessmentQuestion> =
+        lessons.flatMap { lesson ->
+            lesson.practices.mapIndexedNotNull { index, practice ->
+                if ("${lesson.id}#$index" in mistakeKeys) {
+                    AssessmentQuestion(lesson.id, lesson.title, index, practice)
+                } else null
+            }
+        }
 }
 
 @Composable
