@@ -1012,3 +1012,17 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #313 / `52122617756`, SHA `08f2cd7307db5449a81c1f23ad91cec9e38d262b`: **in progress**.
 - Next: poll #306–#313, including the progress-document commit and the current HEAD, until terminal. Repair any failure from its job logs. Continue cross-module regression and verify the final branch HEAD against its own CI.
 - PR #3 remains open and unmerged; no main-branch writes. No APK built or installed; no physical-device acceptance performed.
+
+
+## Final CI poll for camera/TTS changes (2026-12-27)
+
+- #306 / `52122476809`, SHA `338e4cb4cfc05581516d7f35749ccc426044fa4e`: **success**.
+- #307 / `52122486784`, SHA `e6e90a5634897f761ba5e4969eee1f5e4cb69800`: **success**.
+- #308 / `52122496596`, SHA `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075`: **success**.
+- Still active at this poll:
+  - #309 / `52122531587`, SHA `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6`.
+  - #310 / `52122541365`, SHA `cedb4c65b5ff67708a1d534622d662680556df30`.
+  - #312 / `52122608070`, SHA `80624b8e105d50a5776eb1df675722dc8a1c50c7`.
+  - #313 / `52122617756`, SHA `08f2cd7307db5449a81c1f23ad91cec9e38d262b` (latest code commit).
+- For #309–#313, course-data and project/feature-contract validation steps had passed; unit-test steps were still running. No failures were observed at this poll. These runs must be checked again before the changes are called verified.
+- Latest code commit is `08f2cd7307db5449a81c1f23ad91cec9e38d262b`; latest branch HEAD after this documentation checkpoint will be recorded by the resulting docs commit. No APK or device acceptance is claimed.
