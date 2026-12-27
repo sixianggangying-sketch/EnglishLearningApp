@@ -82,6 +82,7 @@ private fun EnglishLearningApp(
                     if (lesson == null) {
                         route = AppRoute.Course(destination.returnTo)
                     } else {
+                        StudySessionTracker(progress)
                         LessonDetailPage(
                             lesson,
                             lesson.id in completed,
@@ -109,6 +110,7 @@ private fun EnglishLearningApp(
                     progress.count(ProgressCollection.UNFAMILIAR),
                     progress.count(ProgressCollection.HISTORY),
                     progress.count(ProgressCollection.MISTAKES),
+                    progress,
                     { route = AppRoute.Review },
                     { route = AppRoute.Home }
                 )
