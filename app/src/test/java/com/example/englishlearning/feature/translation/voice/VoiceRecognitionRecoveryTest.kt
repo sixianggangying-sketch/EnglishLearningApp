@@ -45,6 +45,21 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun immutableListenerGenerationRejectsCallbacksFromPreviousSessions() {
+        val capturedFirstSession = 41
+        val currentSessionAfterRestart = 42
+        assertFalse(isRecognitionSessionCurrent(capturedFirstSession, currentSessionAfterRestart))
+        assertTrue(isRecognitionSessionCurrent(currentSessionAfterRestart, currentSessionAfterRestart))
+    }
+
+    @Test
+    fun disposedSessionInvalidatesItsPreviouslyCapturedGeneration() {
+        val capturedSession = 9
+        val generationAfterDispose = 10
+        assertFalse(isRecognitionSessionCurrent(capturedSession, generationAfterDispose))
+    }
+
+    @Test
     fun ttsLanguageAvailabilityAcceptsAvailableLocalesOnly() {
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_AVAILABLE))
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_AVAILABLE))
