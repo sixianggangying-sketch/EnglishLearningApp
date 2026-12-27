@@ -312,6 +312,11 @@ internal fun resolveVoiceTranslation(
     )
 }
 
+/** Prefer the first non-blank OCR result, falling back to the secondary recognizer when needed. */
+internal fun resolveOcrFallback(primaryText: String?, secondaryText: String?): String? =
+    primaryText?.trim()?.takeIf { it.isNotEmpty() }
+        ?: secondaryText?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Guards asynchronous translation/OCR callbacks against stale requests and disposed screens. */
 internal class TranslationRequestTracker {
     private val generation = java.util.concurrent.atomic.AtomicInteger(0)
