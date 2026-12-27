@@ -88,6 +88,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var poweredByGoogle by remember { mutableStateOf(false) }
     var translationRequest by remember { mutableStateOf(0) }
     var voiceSessionGeneration by remember { mutableStateOf(0) }
+    var pendingPermissionGeneration by remember { mutableStateOf(0) }
     var recognitionGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
@@ -364,11 +365,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!isCurrentVoiceCallback(pendingPermissionGeneration, voiceSessionGeneration)) return@rememberLauncherForActivityResult
         if (granted) {
             continuousListening = pendingContinuous
             beginListening(pendingEnglishInput, pendingAutoDetect)
-        }
-        else {
+        } else {
             continuousListening = false
             status = "需要麦克风权限才能进行语音翻译。"
         }
@@ -382,6 +383,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             beginListening(englishInput, autoDetect)
         } else {
+            pendingPermissionGeneration = voiceSessionGeneration
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
