@@ -97,6 +97,26 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun failedRecognitionStartInvalidatesCallbacksFromThatCycle() {
+        val generationBeforeFailedStart = 70
+        val generationAfterFailedStart = 71
+        assertFalse(isRecognitionSessionCurrent(generationBeforeFailedStart, generationAfterFailedStart))
+    }
+
+    @Test
+    fun ttsCompletionCallbacksAreIgnoredAfterAnotherUtteranceStarts() {
+        assertTrue(isCurrentTtsUtterance("live-1", "live-1"))
+        assertFalse(isCurrentTtsUtterance("live-1", "live-2"))
+        assertFalse(isCurrentTtsUtterance(null, "live-2"))
+    }
+
+    @Test
+    fun ttsInitializationRequiresSuccessfulEngineResult() {
+        assertTrue(isTtsInitializationSuccessful(TextToSpeech.SUCCESS))
+        assertFalse(isTtsInitializationSuccessful(TextToSpeech.ERROR))
+    }
+
+    @Test
     fun staleTerminalCallbackFromPreviousListenCycleIsRejectedAfterRestart() {
         val firstListenCycle = 51
         val nextListenCycle = 52
