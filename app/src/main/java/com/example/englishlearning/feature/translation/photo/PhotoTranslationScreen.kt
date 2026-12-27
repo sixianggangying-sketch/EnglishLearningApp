@@ -169,6 +169,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 translationRequest++
                 isRecognizing = false
                 isTranslating = false
+                preview = null
                 recognizedText = ""
                 translatedText = ""
                 poweredByGoogle = false
@@ -195,6 +196,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 translationRequest++
                 isRecognizing = false
                 isTranslating = false
+                preview = null
                 recognizedText = ""
                 translatedText = ""
                 poweredByGoogle = false
