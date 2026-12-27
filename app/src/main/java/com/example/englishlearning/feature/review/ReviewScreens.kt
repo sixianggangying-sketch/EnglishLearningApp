@@ -124,113 +124,127 @@ internal fun ReviewPage(
     allLessons: List<Lesson>, progress: LearningProgressRepository,
     onLesson: (Lesson) -> Unit, onBack: () -> Unit
 ) {
-    var mode by remember { mutableStateOf("memory") }
     var memoryRefresh by remember { mutableIntStateOf(0) }
-    val unfamiliarKeys = progress.ids(ProgressCollection.UNFAMILIAR)
-    val favoriteKeys = progress.ids(ProgressCollection.FAVORITES)
-    val mistakeKeys = progress.ids(ProgressCollection.MISTAKES)
-    val historyKeys = progress.ids(ProgressCollection.HISTORY)
+    var mistakeRefresh by remember { mutableIntStateOf(0) }
+    var mistakeIndex by remember { mutableIntStateOf(0) }
+    var selectedAnswer by remember { mutableStateOf<String?>(null) }
+    var answerChecked by remember { mutableStateOf(false) }
+    var revealMemory by remember { mutableStateOf(false) }
+
+    val dueItems = remember(progress, allLessons, memoryRefresh) {
+        progress.dueMemoryItems(allLessons)
+    }
+    val mistakeKeys = remember(progress, mistakeRefresh) {
+        progress.ids(ProgressCollection.MISTAKES)
+    }
+    val mistakeQuestions = remember(allLessons, mistakeKeys) {
+        AssessmentEngine.mistakeQuestions(allLessons, mistakeKeys)
+    }
+    val currentMistake = mistakeQuestions.getOrNull(mistakeIndex)
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
-        Text("‹  返回我的", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
-        Text("学习复习", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 16.dp))
-        val dailyTasks = progress.dailyTasks(allLessons, LocalDate.now())
-        if (dailyTasks.isNotEmpty()) {
-            Text("今日任务", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
-            dailyTasks.forEach { task ->
-                Row(Modifier.fillMaxWidth().clickable { if (task.kind == DailyTaskKind.REVIEW) mode = "memory" else onLesson(allLessons.firstOrNull { it.id == task.lessonId } ?: return@clickable) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (task.completed) "✓" else "○", color = if (task.completed) Accent else Muted, fontSize = 18.sp)
-                    Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(task.title, fontWeight = FontWeight.Medium); Text(task.description, color = Muted, fontSize = 12.sp) }
-                    Text(if (task.completed) "已完成" else "›", color = if (task.completed) Accent else Muted)
-                }
-                HorizontalDivider(color = Color(0xFFF0F0F0))
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
-            FilterChip(selected = mode == "memory", onClick = { mode = "memory" }, label = { Text("记忆复习") })
-            FilterChip(selected = mode == "unfamiliar", onClick = { mode = "unfamiliar" }, label = { Text("不熟悉") })
-            FilterChip(selected = mode == "favorites", onClick = { mode = "favorites" }, label = { Text("收藏") })
-            FilterChip(selected = mode == "mistakes", onClick = { mode = "mistakes" }, label = { Text("错题") })
-            FilterChip(selected = mode == "history", onClick = { mode = "history" }, label = { Text("学过") })
-        }
-        when (mode) {
-            "memory" -> {
-                val dueItems = remember(progress, allLessons, memoryRefresh) { progress.dueMemoryItems(allLessons) }
-                if (dueItems.isEmpty()) {
-                    Text("今天没有到期的记忆内容。标记不熟悉的单词后，会自动加入复习计划。",
-                        color = Muted, modifier = Modifier.padding(vertical = 18.dp))
-                } else dueItems.forEach { entry ->
-                    Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)) {
-                        Text(entry.item.symbol.ifBlank { entry.item.name }, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                        Text(entry.item.translation, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                        Text(entry.lesson.title, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false); if (progress.dueMemoryItems(allLessons).isEmpty()) progress.markDailyMemoryReviewCompleted(); memoryRefresh++ }) { Text("还不熟") }
-                            Button(onClick = { progress.recordMemoryRecall(entry.key, true); if (progress.dueMemoryItems(allLessons).isEmpty()) progress.markDailyMemoryReviewCompleted(); memoryRefresh++ }) { Text("已经记住") }
-                        }
+        Text("‹  返回我的", color = Accent,
+            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
+        Text("今日复习", fontSize = 25.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
+
+        Text("记忆复习", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        if (dueItems.isEmpty()) {
+            Text("今天没有到期的记忆内容。", color = Muted,
+                modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+        } else {
+            val entry = dueItems.first()
+            Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp))
+                .padding(14.dp)) {
+                Text("\${memoryRefresh + 1} / \${dueItems.size}", color = Muted, fontSize = 11.sp)
+                Text(entry.item.symbol.ifBlank { entry.item.name }, fontWeight = FontWeight.SemiBold,
+                    fontSize = 20.sp, modifier = Modifier.padding(top = 7.dp))
+                Text(entry.lesson.title, color = Muted, fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+                if (revealMemory) {
+                    Text(entry.item.translation, color = Accent, fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 12.dp))
+                    if (entry.item.note.isNotBlank()) {
+                        Text(entry.item.note, color = Muted, fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 5.dp))
                     }
-                    Spacer(Modifier.height(8.dp))
-                }
-            }
-            "mistakes" -> {
-                val mistakeQuestions = AssessmentEngine.mistakeQuestions(allLessons, mistakeKeys)
-                if (mistakeQuestions.isEmpty()) {
-                    Text("目前没有待复习错题。", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
-                } else {
-                    Text("共 ${mistakeQuestions.size} 道错题，按原课程和题号排列。", color = Muted, fontSize = 12.sp,
-                        modifier = Modifier.padding(bottom = 8.dp))
-                    mistakeQuestions.forEach { entry ->
-                        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)) {
-                            Text(entry.lessonTitle, color = Muted, fontSize = 11.sp)
-                            Text("第 ${entry.sourceIndex + 1} 题 · ${entry.practice.question}",
-                                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 5.dp))
-                            Text("正确答案：${entry.practice.answer}", color = Accent, fontSize = 13.sp,
-                                modifier = Modifier.padding(top = 7.dp))
-                            if (entry.practice.explanation.isNotBlank()) {
-                                Text(entry.practice.explanation, color = Muted, fontSize = 12.sp,
-                                    modifier = Modifier.padding(top = 4.dp))
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            progress.recordMemoryRecall(entry.key, false)
+                            memoryRefresh++
+                            revealMemory = false
+                            if (progress.dueMemoryItems(allLessons).isEmpty()) {
+                                progress.markDailyMemoryReviewCompleted()
                             }
-                            Text("进入课程复习", color = Accent, fontSize = 12.sp,
-                                modifier = Modifier.clickable {
-                                    allLessons.firstOrNull { it.id == entry.lessonId }?.let(onLesson)
-                                }.padding(top = 10.dp))
-                        }
-                        Spacer(Modifier.height(8.dp))
+                        }) { Text("还不熟") }
+                        Button(onClick = {
+                            progress.recordMemoryRecall(entry.key, true)
+                            memoryRefresh++
+                            revealMemory = false
+                            if (progress.dueMemoryItems(allLessons).isEmpty()) {
+                                progress.markDailyMemoryReviewCompleted()
+                            }
+                        }) { Text("已经记住") }
                     }
-                }
-            }
-            "history" -> {
-                val matches = allLessons.filter { it.id in historyKeys }
-                if (matches.isEmpty()) Text("还没有学习记录。", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
-                matches.forEach { lesson ->
-                    Column(Modifier.fillMaxWidth().clickable { onLesson(lesson) }.padding(vertical = 12.dp)) {
-                        Text(lesson.title, fontWeight = FontWeight.SemiBold)
-                        Text("已学习", color = Muted, fontSize = 12.sp)
-                    }
-                    HorizontalDivider(color = Color(0xFFF0F0F0))
-                }
-            }
-            else -> {
-                val keys = if (mode == "unfamiliar") unfamiliarKeys else favoriteKeys
-                val matches = allLessons.flatMap { lesson ->
-                    lesson.items.mapIndexedNotNull { index, item ->
-                        val key = "${lesson.id}-$index"
-                        if (key in keys) Triple(lesson, item, key) else null
-                    }
-                }
-                if (matches.isEmpty()) {
-                    Text(if (mode == "unfamiliar") "还没有标记不熟悉的内容。" else "还没有收藏内容。",
-                        color = Muted, modifier = Modifier.padding(vertical = 18.dp))
                 } else {
-                    matches.forEach { (lesson, item, _) ->
-                        Column(Modifier.fillMaxWidth().clickable { onLesson(lesson) }.padding(vertical = 12.dp)) {
-                            Text(item.symbol.ifBlank { item.name }, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                            Text(lesson.title, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
-                            if (item.translation.isNotBlank()) Text(item.translation, color = Muted, fontSize = 13.sp)
-                        }
-                        HorizontalDivider(color = Color(0xFFF0F0F0))
-                    }
+                    OutlinedButton(onClick = { revealMemory = true },
+                        modifier = Modifier.padding(top = 12.dp)) { Text("显示释义") }
                 }
             }
         }
+
+        HorizontalDivider(color = Color(0xFFE9EDF2), modifier = Modifier.padding(vertical = 20.dp))
+        Text("错题练习", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        if (currentMistake == null) {
+            Text("目前没有待复习错题。", color = Muted,
+                modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+        } else {
+            Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp))
+                .padding(14.dp)) {
+                Text("第 \${mistakeIndex + 1} / \${mistakeQuestions.size} 题 · \${currentMistake.lessonTitle}",
+                    color = Muted, fontSize = 11.sp)
+                Text(currentMistake.practice.question, fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp, modifier = Modifier.padding(top = 9.dp, bottom = 8.dp))
+                currentMistake.practice.options.forEach { option ->
+                    Row(Modifier.fillMaxWidth().clickable {
+                        if (!answerChecked) selectedAnswer = option
+                    }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selectedAnswer == option,
+                            enabled = !answerChecked,
+                            onClick = { if (!answerChecked) selectedAnswer = option })
+                        Text(option, modifier = Modifier.padding(start = 6.dp))
+                    }
+                }
+                if (answerChecked) {
+                    val correct = selectedAnswer == currentMistake.practice.answer
+                    Text(if (correct) "回答正确，已从错题中移除。" else "还不正确，正确答案：\${currentMistake.practice.answer}",
+                        color = if (correct) Accent else MaterialTheme.colorScheme.error,
+                        fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                    if (currentMistake.practice.explanation.isNotBlank()) {
+                        Text(currentMistake.practice.explanation, color = Muted, fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 5.dp))
+                    }
+                    Button(onClick = {
+                        if (correct) {
+                            progress.resolveMistake(currentMistake.lessonId, currentMistake.sourceIndex)
+                            mistakeRefresh++
+                            mistakeIndex = 0
+                        } else {
+                            mistakeIndex = (mistakeIndex + 1).coerceAtMost(mistakeQuestions.lastIndex)
+                        }
+                        selectedAnswer = null
+                        answerChecked = false
+                    }, modifier = Modifier.padding(top = 12.dp)) {
+                        Text(if (correct) "继续复习" else "下一题")
+                    }
+                } else {
+                    Button(onClick = { answerChecked = true }, enabled = selectedAnswer != null,
+                        modifier = Modifier.padding(top = 10.dp)) { Text("确认答案") }
+                }
+            }
+        }
+        Text("只复习已经学过的内容；答对的错题会从待复习列表中移除。",
+            color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 24.dp))
     }
 }
