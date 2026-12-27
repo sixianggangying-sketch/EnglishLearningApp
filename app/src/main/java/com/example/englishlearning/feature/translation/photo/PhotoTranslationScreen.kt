@@ -112,12 +112,43 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         }
         fun finishWithLatinFallback(latinText: String) {
             if (!recognitionTracker.isCurrent(request)) return
-            recognizedText = latinText.trim()
+            recognizedText = resolveOcrFallback(latinText, null).orEmpty()
             translatedText = ""
             poweredByGoogle = false
             status = if (recognizedText.isBlank()) "识别失败，请重试或选择更清晰的图片。"
                 else "英文识别完成；中文识别暂不可用。"
             isRecognizing = false
+        }
+
+        fun finishWithChineseFallback() {
+            if (!recognitionTracker.isCurrent(request)) return
+            try {
+                chineseRecognizer.process(image)
+                    .addOnSuccessListener { chinese ->
+                        if (!recognitionTracker.isCurrent(request)) return@addOnSuccessListener
+                        recognizedText = resolveOcrFallback(null, chinese.text).orEmpty()
+                        translatedText = ""
+                        poweredByGoogle = false
+                        status = if (recognizedText.isBlank()) "图片文字识别失败，请换一张更清晰的图片。"
+                            else "中文识别完成；英文识别暂不可用。"
+                        isRecognizing = false
+                    }
+                    .addOnFailureListener {
+                        if (!recognitionTracker.isCurrent(request)) return@addOnFailureListener
+                        recognizedText = ""
+                        translatedText = ""
+                        poweredByGoogle = false
+                        isRecognizing = false
+                        status = "图片文字识别失败，请换一张图片重试。"
+                    }
+            } catch (_: Exception) {
+                if (!recognitionTracker.isCurrent(request)) return
+                recognizedText = ""
+                translatedText = ""
+                poweredByGoogle = false
+                isRecognizing = false
+                status = "图片文字识别暂不可用，请换一张图片重试。"
+            }
         }
 
         try {
@@ -143,18 +174,10 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                     }
                 }
                 .addOnFailureListener {
-                    if (!recognitionTracker.isCurrent(request)) return@addOnFailureListener
-                    isRecognizing = false
-                    status = "图片文字识别失败，请换一张图片重试。"
+                    finishWithChineseFallback()
                 }
         } catch (_: Exception) {
-            if (recognitionTracker.isCurrent(request)) {
-                isRecognizing = false
-                recognizedText = ""
-                translatedText = ""
-                poweredByGoogle = false
-                status = "图片文字识别暂不可用，请换一张图片重试。"
-            }
+            finishWithChineseFallback()
         }
     }
 
