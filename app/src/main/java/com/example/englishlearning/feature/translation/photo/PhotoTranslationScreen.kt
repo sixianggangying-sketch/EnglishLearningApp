@@ -91,12 +91,17 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         translationRequest++
         isTranslating = false
         isRecognizing = true
+        recognizedText = ""
         translatedText = ""
+        poweredByGoogle = false
         status = "正在识别图片文字…"
         val image = try {
             InputImage.fromFilePath(context, uri)
         } catch (_: Exception) {
             isRecognizing = false
+            recognizedText = ""
+            translatedText = ""
+            poweredByGoogle = false
             status = "无法读取图片方向或文件信息，请换一张图片重试。"
             return
         }
@@ -139,6 +144,13 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 }
             }.getOrNull()
             if (bitmap == null) {
+                recognitionRequest++
+                translationRequest++
+                isRecognizing = false
+                isTranslating = false
+                recognizedText = ""
+                translatedText = ""
+                poweredByGoogle = false
                 status = "无法读取这张图片，请重新选择。"
             } else {
                 preview = bitmap
@@ -158,6 +170,13 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 }
             }.getOrNull()
             if (bitmap == null) {
+                recognitionRequest++
+                translationRequest++
+                isRecognizing = false
+                isTranslating = false
+                recognizedText = ""
+                translatedText = ""
+                poweredByGoogle = false
                 status = "无法读取拍摄的照片，请重试。"
             } else {
                 preview = bitmap
