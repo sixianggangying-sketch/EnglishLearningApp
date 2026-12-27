@@ -694,3 +694,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No failures observed at this checkpoint. Do not report these runs as successful until completed.
 - Current HEAD before this checkpoint: `158a297f83792bccbc8e3c65698bcfa7248fc9dc`. PR #3 remains open, draft and unmerged.
 - Next: verify the new text model-preparation callback guard's exact-SHA CI, poll #249–#253, repair any failures from logs, and continue the cross-module translation regression review.
+
+
+## Final checkpoint for this execution
+- Follow-up text-screen callback guard commit `158a297f83792bccbc8e3c65698bcfa7248fc9dc` is associated with run #254 / `52116720669`: **in progress**; course data and project/feature contract validations passed, unit tests running.
+- Progress checkpoint commit `422b33f6bb1ec92ab0617472356cdd52bf4130d2`: exact-SHA workflow was not visible at the time of this check.
+- Runs #249–#253 remain in progress at the last poll; no failures observed and no success claims made.
+- Current HEAD: `422b33f6bb1ec92ab0617472356cdd52bf4130d2`; PR #3 remains open, draft and unmerged.
+- Next execution must first reconcile exact-SHA runs #249–#254 and discover the run for this progress commit, then continue text/photo integration and cross-module regression.
