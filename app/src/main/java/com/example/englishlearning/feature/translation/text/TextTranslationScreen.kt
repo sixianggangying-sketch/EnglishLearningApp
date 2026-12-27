@@ -64,8 +64,9 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
     }
     val tts = remember(context) {
         TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                ttsReady = true
+            ttsReady = isTtsInitializationSuccessful(status)
+            if (!ttsReady) {
+                note = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
             }
         }
     }
