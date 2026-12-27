@@ -33,4 +33,24 @@ class TranslationDirectionTest {
     fun traditionalChineseSelectsChineseToEnglish() {
         assertEquals(TranslationDirection.CHINESE_TO_ENGLISH, detectTranslationDirection("請問洗手間在哪裡？"))
     }
+    @Test
+    fun offlinePhraseTranslationHandlesBothDirections() {
+        assertEquals("你好", translateOffline("  Hello! ").first)
+        assertEquals("Good morning", translateOffline("早上好！").first)
+    }
+
+    @Test
+    fun offlineTranslationDoesNotPretendUnknownChineseIsTranslated() {
+        val result = translateOffline("这是一句词库没有收录的话")
+        assertEquals("暂未收录这句话", result.first)
+        assertEquals("当前离线词库主要覆盖常用问候、旅游和生活短语。", result.second)
+    }
+
+    @Test
+    fun offlineTranslationExplainsPartialEnglishWordFallback() {
+        val result = translateOffline("hello unknownword")
+        assertEquals("你好 [unknownword]", result.first)
+        assertEquals("离线逐词参考（方括号内为词库未收录内容，语序和语法可能不准确）", result.second)
+    }
+
 }
