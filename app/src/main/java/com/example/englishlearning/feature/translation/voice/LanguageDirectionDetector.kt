@@ -75,8 +75,9 @@ internal fun hadActiveVoiceWork(
     isListening: Boolean,
     isTranslating: Boolean,
     continuousListening: Boolean,
-    isPermissionPending: Boolean
-): Boolean = isListening || isTranslating || continuousListening || isPermissionPending
+    isPermissionPending: Boolean,
+    isTtsSpeaking: Boolean = false
+): Boolean = isListening || isTranslating || continuousListening || isPermissionPending || isTtsSpeaking
 
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
