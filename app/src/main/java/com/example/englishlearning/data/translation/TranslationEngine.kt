@@ -185,6 +185,12 @@ internal fun prepareOfflineTranslation(context: Context, onComplete: (Boolean, E
         }
 }
 
+internal class TranslationCompletionGate {
+    private val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun tryComplete(): Boolean = completed.compareAndSet(false, true)
+}
+
 internal fun translateOnDevice(
     context: Context,
     input: String,
@@ -196,24 +202,34 @@ internal fun translateOnDevice(
         onComplete(null, error)
         return
     }
-    val conditions = DownloadConditions.Builder().requireWifi().build()
-    translator.downloadModelIfNeeded(conditions)
-        .addOnSuccessListener {
-            translator.translate(input)
-                .addOnSuccessListener { result ->
-                    saveTranslationModelReady(context)
-                    translator.close()
-                    onComplete(result, null)
-                }
-                .addOnFailureListener { error ->
-                    translator.close()
-                    onComplete(null, error)
-                }
-        }
-        .addOnFailureListener { error ->
+    val completion = TranslationCompletionGate()
+    fun finish(result: String?, error: Exception?) {
+        if (!completion.tryComplete()) return
+        try {
             translator.close()
-            onComplete(null, error)
+        } finally {
+            onComplete(result, error)
         }
+    }
+    try {
+        val conditions = DownloadConditions.Builder().requireWifi().build()
+        translator.downloadModelIfNeeded(conditions)
+            .addOnSuccessListener {
+                try {
+                    translator.translate(input)
+                        .addOnSuccessListener { result ->
+                            saveTranslationModelReady(context)
+                            finish(result, null)
+                        }
+                        .addOnFailureListener { error -> finish(null, error) }
+                } catch (error: Exception) {
+                    finish(null, error)
+                }
+            }
+            .addOnFailureListener { error -> finish(null, error) }
+    } catch (error: Exception) {
+        finish(null, error)
+    }
 }
 
 /** A voice result is suitable for conversation history only when it is a complete translation. */
