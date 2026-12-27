@@ -2,16 +2,17 @@
 
 > Durable handoff record. Verify every entry against the live branch and GitHub Actions before acting.
 
-## Current phase: text/photo translation integration
+## Current phase: real-time voice interaction final audit and acceptance
 
 - Product: Android English learning app.
 - Only writable branch: `feature/next-stage-foundation`.
-- Voice interaction has passed the current source-level lifecycle audit and targeted exact-SHA CI checks; no major source-level blocker remains. Physical-device acceptance is intentionally deferred until the main text/photo feature set and integration are complete, per the user's instruction.
-- Current priority is text translation and photo translation: close concrete OCR/translation lifecycle gaps, align TTS/error feedback and copy/playback behavior, then perform cross-module regression and app integration.
-- Sequence: voice source/CI baseline → text translation → photo translation → cross-module consistency and full-app regression → final Debug/Release APK build and device acceptance.
-- Keep review features paused unless a defect blocks translation integration.
+- Voice source-level lifecycle protections have broad targeted regression coverage, but the current development gate remains voice-first: close any reproducible source-level gaps, verify exact-SHA CI, and record the physical-device acceptance requirement explicitly. Do not claim end-to-end voice completion without device evidence.
+- Current priority is the real-time voice interaction flow: recognizer availability and lifecycle, immutable callback generations, stop/dispose invalidation, permission races, continuous listening recovery, translation fallback/history eligibility, and TTS readiness/playback callbacks.
+- Text and photo translation work has already been implemented in later commits and should be preserved; it is not a reason to skip the voice acceptance gate. After voice is fully evidenced, resume cross-module translation regression and final integration.
+- Sequence: real-time voice source/tests/CI → physical-device voice acceptance → text/photo integration regression → full-app regression → final Debug/Release APK build and device acceptance.
+- Keep review features paused unless a defect blocks the active voice work.
 - PR #3 remains open, draft, and unmerged. Do not merge without explicit user approval.
-- APK installation and physical-device validation remain deferred until the main feature set and integration are complete.
+- APK installation and physical-device validation remain outstanding; no device acceptance is claimed.
 
 ## Verified voice implementation
 
@@ -1046,3 +1047,32 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - Exact-SHA run for `7ed02c86cab699a02758122913e51c31d688d0d9` had not yet appeared at this checkpoint; query again.
 - Next: poll #310, #312, #313, #317 and the latest photo-screen SHA; repair any failure. Continue consistency and full-app regression.
 - No APK built/installed and no physical-device acceptance performed.
+
+
+## Voice-first continuation checkpoint (2026-12-27)
+
+- Followed the active development automation's explicit phase order: real-time voice interaction remains the mainline until its source/test evidence and physical-device acceptance are complete. Existing text/photo translation commits are preserved; the phase header above has been corrected so the handoff does not incorrectly skip voice acceptance.
+- Exact-SHA CI reconciliation for the previous text/photo lifecycle changes and their progress records:
+  - #306 / `52122476809`, SHA `338e4cb4cfc05581516d7f35749ccc426044fa4e`: **success**.
+  - #307 / `52122486784`, SHA `e6e90a5634897f761ba5e4969eee1f5e4cb69800`: **success**.
+  - #308 / `52122496596`, SHA `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075`: **success**.
+  - #309 / `52122531587`, SHA `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6`: **success**.
+  - #310 / `52122541365`, SHA `cedb4c65b5ff67708a1d534622d662680556df30`: **success**.
+  - #312 / `52122608070`, SHA `80624b8e105d50a5776eb1df675722dc8a1c50c7`: **success**.
+  - #313 / `52122617756`, SHA `08f2cd7307db5449a81c1f23ad91cec9e38d262b`: **success**.
+  - #317 / `52122774798`, SHA `be764fe4d1bbf8922cd53ca3d1713d2c8fae4fa6`: **success**.
+  - #318 / `52122785040`, SHA `7ed02c86cab699a02758122913e51c31d688d0d9`: **success**.
+  - #319 / `52122811619`, SHA `56eb9721f44d0ddbd4826e11c701611498050f83`: **success**.
+- Voice audit found a late TTS initialization failure callback could overwrite a newer listening/translation/stopped status. Added a pure status guard, applied it to the voice screen, and added regression coverage:
+  - `1514d9c208ace9c8fb23671867f8ce34839e418c` — `shouldShowTtsInitializationFailure` policy.
+  - `c5c306922bf9358cfb88cec5530082c5259658f3` — guard the voice screen's TTS init callback.
+  - `a26d74d9f6cd664ea269c89a604a1a5686009edd` — test idle vs newer voice-session statuses.
+- Voice recognizer creation now checks `SpeechRecognizer.isRecognitionAvailable(context)` before creating the platform recognizer, rather than assuming the service exists:
+  - `774297c9bf975d9402146fba9d84ffb94053707b` — explicit service-availability gate; existing start-failure policy test covers the no-recognizer path.
+- New exact-SHA CI:
+  - #320 / `52123686458`, SHA `1514d9c208ace9c8fb23671867f8ce34839e418c`: **in progress**.
+  - #321 / `52123698948`, SHA `c5c306922bf9358cfb88cec5530082c5259658f3`: **in progress**.
+  - #322 / `52123711779`, SHA `a26d74d9f6cd664ea269c89a604a1a5686009edd`: **in progress**.
+  - #323 / `52123729412`, SHA `774297c9bf975d9402146fba9d84ffb94053707b`: queued at last check.
+- Next: poll #320–#323 to terminal states; inspect any failed job logs. Continue voice-only source audit for any concrete defect, then device acceptance remains a required gate. Preserve all existing translation work and do not start review features.
+- PR #3 remains open/draft/unmerged. No main writes. No APK built/installed and no physical-device acceptance performed.
