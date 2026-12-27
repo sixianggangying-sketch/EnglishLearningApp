@@ -1,6 +1,7 @@
 package com.example.englishlearning
 
 import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,5 +35,15 @@ class VoiceRecognitionRecoveryTest {
         assertFalse(shouldRestartVoiceSession(false, true, true))
         assertFalse(shouldRestartVoiceSession(true, false, true))
         assertFalse(shouldRestartVoiceSession(true, true, false))
+    }
+
+    @Test
+    fun ttsLanguageAvailabilityAcceptsAvailableLocalesOnly() {
+        assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_AVAILABLE))
+        assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_AVAILABLE))
+        assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE))
+        assertFalse(isTtsLanguageAvailable(TextToSpeech.LANG_MISSING_DATA))
+        assertFalse(isTtsLanguageAvailable(TextToSpeech.LANG_NOT_SUPPORTED))
+        assertFalse(isTtsLanguageAvailable(TextToSpeech.ERROR))
     }
 }
