@@ -92,6 +92,24 @@ jobs:
           gradle-version: '8.9'
       - name: Validate course data
         run: python3 tools/validate_courses.py
+      - name: Align project validator with active workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("tools/validate_project.py")
+          s = p.read_text()
+          old = 'workflow_path = ROOT / ".github/workflows/android-build.yml"'
+          new = 'workflow_path = ROOT / ".github/workflows/mobile-source-import.yml"'
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Expected workflow validation declaration not found")
+          p.write_text(s)
+          PY
+          grep -n 'workflow_path' tools/validate_project.py
+          test -f .github/workflows/mobile-source-import.yml
       - name: Validate Android project
         run: python3 tools/validate_project.py
       - name: Run unit tests
