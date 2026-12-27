@@ -443,3 +443,19 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Exact-SHA runs #196–#201 for the preceding permission lifecycle commits were still in progress at the latest poll; each had an Android job running and no failure was reported. Do not mark any of them successful until their own runs complete.
 - No APK generated; no physical-device validation performed.
 - Next: continue checking exact-SHA Actions for runs #196–#202; inspect failed job logs if any appear. Then continue the voice-state audit for permission denial, recognizer creation failure, TTS readiness, and translation cancellation. Keep the live voice phase active.
+
+## CI checkpoint: permission lifecycle batch
+- Rechecked the exact commit-associated Actions runs. Runs #196–#203 are all still `in_progress`; each currently reports its Android job as `in_progress`. No failure conclusion or failed job log is available at this checkpoint.
+- Exact-SHA mapping:
+  - #196 / `52112669510` — `2e441c109fc368fad85266d35f2f3ed3c92ad432`
+  - #197 / `52112682196` — `e36d59dab777e98a682dea25638e3c42854c3621`
+  - #198 / `52112695809` — `b311f05d9080a0a72bad204a8f714ed955409610`
+  - #199 / `52112700987` — `6c3371c6fa658618358302ff3a69570094b5cc23`
+  - #200 / `52112716807` — `b3ca943483234dc458c3451bea15dd923e2360e2`
+  - #201 / `52112738662` — `dc020a744460689a9629473a6df96ff7c1a12ea3`
+  - #202 / `52112766161` — `a5a802876ac014530abb4fb6c56c4155ba50dbda`
+  - #203 / `52112790493` — `b894d80e8328fa621961bea1cbdbcc8ad0eb26bf`
+- Current branch head at this checkpoint: `a8c521927f2a39d8a009b7eeaaea208994877441`. Its exact-SHA workflow was not yet visible when checked. This progress checkpoint itself also requires its own exact-SHA CI run.
+- The source review confirms separate permission request generations, stale-result rejection, disabled duplicate-start controls while permission is pending, recovery if the permission launcher throws, and an enabled Stop action while permission is pending. The corresponding regression tests are present in the voice recovery test suite.
+- No APK generated; no physical-device validation performed.
+- Next: poll #196–#203 and the exact-SHA run for this checkpoint. Repair any actual CI failure from its job log; then continue the voice lifecycle audit with recognizer service creation/recovery and translation/TTS cancellation.
