@@ -75,6 +75,14 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun translationCompletionGateAllowsOnlyOneTerminalCallback() {
+        val gate = TranslationCompletionGate()
+        assertTrue(gate.tryComplete())
+        assertFalse(gate.tryComplete())
+        assertFalse(gate.tryComplete())
+    }
+
+    @Test
     fun voiceTranslationUsesOfflineFallbackForMissingOrBlankOnlineResult() {
         val offline = "你好" to "离线常用表达"
         assertTrue(resolveVoiceTranslation(null, offline).text == "你好")
