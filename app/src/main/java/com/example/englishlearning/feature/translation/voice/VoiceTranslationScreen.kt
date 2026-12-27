@@ -221,6 +221,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             voiceSessionGeneration == expectedGeneration,
                             recognizer != null && recognizerState.value === recognizer
                         )) {
+                            // Keep the current-turn panel from presenting the previous turn as the new one.
+                            sourceText = ""
+                            translatedText = ""
+                            poweredByGoogle = false
+                            partialText = ""
                             try {
                                 recognitionCompletionGate.reset()
                                 recognitionCycleGeneration++
@@ -263,6 +268,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             voiceSessionGeneration == expectedGeneration,
                             recognizer != null && recognizerState.value === recognizer
                         )) {
+                                // Keep the current-turn panel from presenting the previous turn as the new one.
+                                sourceText = ""
+                                translatedText = ""
+                                poweredByGoogle = false
+                                partialText = ""
                                 try {
                                     recognitionCompletionGate.reset()
                                 recognitionCycleGeneration++
@@ -335,6 +345,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             voiceSessionGeneration == expectedGeneration,
                             recognizer != null && recognizerState.value === recognizer
                         )) {
+                                // Keep the current-turn panel from presenting the previous turn as the new one.
+                                sourceText = ""
+                                translatedText = ""
+                                poweredByGoogle = false
+                                partialText = ""
                                 try {
                                     recognitionCompletionGate.reset()
                                 recognitionCycleGeneration++
