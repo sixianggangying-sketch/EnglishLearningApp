@@ -53,4 +53,22 @@ class TranslationDirectionTest {
         assertEquals("离线逐词参考（方括号内为词库未收录内容，语序和语法可能不准确）", result.second)
     }
 
+    @Test
+    fun incompleteOfflineWordFallbackIsNotSavedAsVoiceConversationTranslation() {
+        assertEquals(false, isUsableVoiceTranslation("你好 [unknownword]"))
+    }
+
+    @Test
+    fun completeOfflineTranslationCanBeSavedAsVoiceConversationTranslation() {
+        assertEquals(true, isUsableVoiceTranslation("你好"))
+        assertEquals(true, isUsableVoiceTranslation("Where is the hotel?"))
+    }
+
+    @Test
+    fun emptyAndUnknownTranslationsCannotBeSavedAsVoiceConversationTurns() {
+        assertEquals(false, isUsableVoiceTranslation(""))
+        assertEquals(false, isUsableVoiceTranslation("暂未收录这句话"))
+        assertEquals(false, isUsableVoiceTranslation("未收录"))
+    }
+
 }
