@@ -312,6 +312,17 @@ internal fun resolveVoiceTranslation(
     )
 }
 
+/** Guards asynchronous translation/OCR callbacks against stale requests and disposed screens. */
+internal class TranslationRequestTracker {
+    private val generation = java.util.concurrent.atomic.AtomicInteger(0)
+    private val active = java.util.concurrent.atomic.AtomicBoolean(true)
+    fun begin(): Int = generation.incrementAndGet()
+    fun invalidate(): Int = generation.incrementAndGet()
+    fun isCurrent(request: Int): Boolean = active.get() && generation.get() == request
+    fun isActive(): Boolean = active.get()
+    fun close() { active.set(false); generation.incrementAndGet() }
+}
+
 internal fun isUsableVoiceTranslation(value: String): Boolean {
     val clean = value.trim()
     if (clean.isEmpty() || clean.startsWith("暂未") || clean.startsWith("未收录")) return false
