@@ -65,7 +65,10 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     var ttsReady by remember { mutableStateOf(false) }
     val tts = remember(context) {
         TextToSpeech(context) { result ->
-            ttsReady = result == TextToSpeech.SUCCESS
+            ttsReady = isTtsInitializationSuccessful(result)
+            if (!ttsReady) {
+                status = "设备语音朗读服务初始化失败，仍可查看和复制识别、翻译文字。"
+            }
         }
     }
     DisposableEffect(tts) {
