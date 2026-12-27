@@ -149,6 +149,7 @@ class VoiceRecognitionRecoveryTest {
         assertTrue(hadActiveVoiceWork(false, true, false, false))
         assertTrue(hadActiveVoiceWork(false, false, true, false))
         assertTrue(hadActiveVoiceWork(false, false, false, true))
+        assertTrue(hadActiveVoiceWork(false, false, false, false, isTtsSpeaking = true))
     }
 
     @Test
