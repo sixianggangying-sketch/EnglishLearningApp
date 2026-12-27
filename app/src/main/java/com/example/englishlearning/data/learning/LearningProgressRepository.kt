@@ -31,6 +31,21 @@ internal data class AssessmentAttemptRecord(
     val percent: Int get() = if (total <= 0) 0 else correct * 100 / total
 }
 
+/** Parse persisted attempt lines defensively and return newest-first records. */
+internal fun parseAssessmentAttemptRecords(raw: String): List<AssessmentAttemptRecord> =
+    raw.lineSequence().mapNotNull { line ->
+        val parts = line.split("|")
+        if (parts.size != 4) return@mapNotNull null
+        val timestamp = parts[0].toLongOrNull() ?: return@mapNotNull null
+        val total = parts[2].toIntOrNull() ?: return@mapNotNull null
+        val correct = parts[3].toIntOrNull() ?: return@mapNotNull null
+        if (timestamp <= 0L || total <= 0 || correct !in 0..total || parts[1].isBlank()) {
+            null
+        } else {
+            AssessmentAttemptRecord(timestamp, parts[1], total, correct)
+        }
+    }.toList().asReversed()
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
@@ -192,16 +207,7 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
 
     /** Read valid persisted attempts newest-first; malformed legacy lines are ignored. */
     fun assessmentAttempts(): List<AssessmentAttemptRecord> =
-        preferences.getString("assessment_attempts", "").orEmpty().lineSequence()
-            .mapNotNull { line ->
-                val parts = line.split("|")
-                if (parts.size != 4) return@mapNotNull null
-                val timestamp = parts[0].toLongOrNull() ?: return@mapNotNull null
-                val total = parts[2].toIntOrNull() ?: return@mapNotNull null
-                val correct = parts[3].toIntOrNull() ?: return@mapNotNull null
-                if (timestamp <= 0L || total <= 0 || correct !in 0..total) return@mapNotNull null
-                AssessmentAttemptRecord(timestamp, parts[1], total, correct)
-            }.toList().asReversed()
+        parseAssessmentAttemptRecords(preferences.getString("assessment_attempts", "").orEmpty())
 
     fun assessmentAttemptCount(): Int =
         preferences.getString("assessment_attempts", "").orEmpty().lineSequence().count { it.isNotBlank() }
