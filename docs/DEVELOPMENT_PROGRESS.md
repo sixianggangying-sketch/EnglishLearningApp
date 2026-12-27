@@ -1178,3 +1178,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No CI failures observed so far in this group. The unit-test steps for #333–#339 were still running at the last job poll; do not mark them passed until terminal.
 - Next: poll #333–#341 and inspect any failed job logs. Continue voice-first; device acceptance remains outstanding.
 - PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
+
+
+## Latest CI reconciliation before handoff (2026-12-27)
+
+- Newly completed exact-SHA runs:
+  - #331 / `52123913076`, SHA `f8162fca8024b699221bc1d933f0745d5f7397c6`: **success**.
+  - #332 / `52123971588`, SHA `86f4a446bf00f68ea0fb314c8f64cba3111f6f11`: **success**.
+  - #333 / `52124037916`, SHA `6ef476b708a62033d90059886903f96232323d69`: **success**.
+  - #335 / `52124119730`, SHA `df7ca109273428144ef6e2d069b22a577aa40378`: **success**.
+- Still running at the last poll:
+  - #334 / `52124089188`, SHA `d183eefb6959f0b1cc666d5a5f10c83445c80fd5`.
+  - #336 / `52124130995`, SHA `2bbd81aa5ac00bda43b80da63afe3bbb58e4abe8`.
+  - #337 / `52124141664`, SHA `4cfd5cade08a5c0fb76c6a9257411d9771cbfa7e`.
+  - #338 / `52124175756`, SHA `da923582564247d7fb38f8b6dc52b3dcd1e222cd`.
+  - #339 / `52124228614`, SHA `842c7e84dfc55445358e8f04eee31b8a803911e3`.
+  - #340 / `52124240005`, SHA `a6a38503a3821a63000ccbfa7c3a644a1d6aeff8`.
+  - #341 / `52124251250`, SHA `bc9ab3ad4175c2b7065cf00afb55ab1cc14a7f80`.
+  - #342 / `52124308543`, SHA `82048c96089f5a923ccb49fbc4b0ba1a173c1d5e`.
+- #320–#333 and #335 are confirmed successful in this execution. #334 and #336–#342 remain in progress; no failures have been observed. Poll these exact runs and the next progress-document SHA before declaring the batch complete.
+- Latest source changes in this execution are #339–#341 (background active-work policy and test); latest progress record is #342. PR #3 remains open/draft/unmerged. No main writes, no APK, and no physical-device acceptance.
