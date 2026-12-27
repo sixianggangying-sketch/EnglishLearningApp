@@ -8,6 +8,13 @@ import org.junit.Test
 
 class VoiceRecognitionRecoveryTest {
     @Test
+    fun voiceStartFailureExplainsMissingRecognizerOrListenerAndAcceptsReadyState() {
+        assertTrue(voiceRecognitionStartFailureMessage(false, false)!!.contains("没有可用的语音识别服务"))
+        assertTrue(voiceRecognitionStartFailureMessage(true, false)!!.contains("监听器尚未准备好"))
+        assertTrue(voiceRecognitionStartFailureMessage(true, true) == null)
+    }
+
+    @Test
     fun noMatchAndSpeechTimeoutResumeOnlyDuringContinuousListening() {
         assertTrue(shouldAutoResumeListening(SpeechRecognizer.ERROR_NO_MATCH, true))
         assertTrue(shouldAutoResumeListening(SpeechRecognizer.ERROR_SPEECH_TIMEOUT, true))
