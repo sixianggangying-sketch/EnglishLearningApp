@@ -933,3 +933,34 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Phase decision: proceed to **text translation → photo translation → cross-module consistency/full-app regression**. Do not spend more time on speculative voice refactoring unless a reproducible defect appears. Physical-device acceptance remains a later integration gate, not a claimed pass.
 - APK: none built or installed yet.
 - Next concrete work: audit text translation request/model-download/TTS lifecycle and stale callbacks; then audit photo OCR/translation request invalidation, recognizer cleanup, and failure recovery. Add focused tests only for reproducible gaps, and keep each commit's CI tied to its exact SHA.
+
+
+## Text/photo translation integration continuation (2026-12-27)
+
+- Reconfirmed the phase transition: voice source-level baseline is accepted; current active phase is text translation → photo translation → cross-module regression. Real-device voice acceptance remains a later integration gate.
+- Latest branch before this progress update: `d044e92b930e25bbfff834de8f76333d86eaa14f`. PR #3 remains open, draft, and unmerged, with base `main`. No main writes or merge.
+- Work packages completed in this execution:
+  1. **TTS service exception safety across translation screens.** Reused the existing `runTtsSafely` policy for text and photo translation `setLanguage` and `speak` calls; guarded both screens' TTS stop/shutdown cleanup with `runCatching`. Added success and exception-fallback unit tests.
+     - `7cc74fa4d3c05e92fdd765c6305839605dd16b88` — safe TTS invocation tests.
+     - `7d42d2ae077f959d0f54e953e0f990088ed76d80` — text translation TTS protection.
+     - `36cfa8563cfbb44ff7740f1a68ea6d235d4dc75c` — photo translation TTS protection.
+  2. **Bilingual OCR recovery.** Added a pure fallback resolver with regression tests; when Latin OCR fails synchronously or asynchronously, photo translation now attempts Chinese OCR instead of immediately failing. Existing Latin-success/Chinese-failure behavior continues to retain the Latin result.
+     - `75254168c309f4aafb1b9856feee23937b7c9b8b` — fallback resolver.
+     - `1b23346aa711d0d18d2058c35e601555426b2a2e` — fallback selection tests.
+     - `eef46056dbbb845474d53fe25ca64b58f4beac8a` — invoke Chinese OCR fallback after Latin OCR failure.
+  3. **Protect user-edited OCR text.** Editing recognized text now invalidates the in-flight recognition generation and clears the recognizing state, preventing a late OCR callback from overwriting what the user typed. Added a regression test for invalidated OCR requests.
+     - `dc440dd125eeb022c9f0836ccd13b05ec3a4fa4b` — invalidate recognition when the user edits OCR text.
+     - `d044e92b930e25bbfff834de8f76333d86eaa14f` — regression test for manual OCR edit invalidation.
+- Exact-SHA Actions state at the latest poll:
+  - #297 / `52121676419`, SHA `7cc74fa4d3c05e92fdd765c6305839605dd16b88`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #298 / `52121694237`, SHA `7d42d2ae077f959d0f54e953e0f990088ed76d80`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #299 / `52121705411`, SHA `36cfa8563cfbb44ff7740f1a68ea6d235d4dc75c`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #300 / `52121726894`, SHA `75254168c309f4aafb1b9856feee23937b7c9b8b`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #301 / `52121737028`, SHA `1b23346aa711d0d18d2058c35e601555426b2a2e`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #302 / `52121752653`, SHA `eef46056dbbb845474d53fe25ca64b58f4beac8a`: **in progress**; course and project/feature-contract validation passed, unit tests running.
+  - #303 / `52121782734`, SHA `dc440dd125eeb022c9f0836ccd13b05ec3a4fa4b`: **in progress**; Android SDK setup underway at last check.
+  - #304 / `52121792651`, SHA `d044e92b930e25bbfff834de8f76333d86eaa14f`: **in progress**; job setup underway at last check.
+- Earlier phase-transition progress commit `e421a4f406e468c342916fc880a5913321ea1953` — run #296 / `52121102582`: **success**; Android job, course validation, project/feature-contract validation and unit tests passed.
+- Do not mark #297–#304 as passed until each exact-SHA run completes. Inspect any failed Android job logs and repair the root cause.
+- APK: none built or installed. No physical-device acceptance performed.
+- Next: poll exact-SHA runs #297–#304. Continue the photo OCR/translation lifecycle audit (especially cancellation, repeated image selection, OCR completion after manual edits, and bitmap/resource cleanup), then continue text/photo consistency and full-app regression. Build APKs only when the integration gate is met.
