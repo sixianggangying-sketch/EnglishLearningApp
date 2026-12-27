@@ -570,3 +570,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Current branch HEAD remains `93b24cdfb2d9adcb67395f4c08fd6c9990d61edd`; PR #3 remains open, draft and unmerged.
 - Next action: inspect build configuration and CI artifact capabilities, then prepare a controlled Debug APK build for device acceptance. Build Release only at final delivery. If the repository/CI cannot produce a retrievable APK, document the exact limitation and provide the next practical verification step.
 - Work completed in this execution: CI reconciliation and stage acceptance criteria review; no source-code behavior change was made because no new reproducible defect was established.
+
+## Current execution: Debug APK delivery path
+- Confirmed the voice-stage recent code and regression commits have successful exact-SHA CI results (#209 rerun and #216–#223). No new reproducible source defect was established, so the work shifted from edge-case polishing to a concrete device-acceptance deliverable.
+- Updated `.github/workflows/android-validation.yml` to run `assembleDebug` after unit tests and upload the generated Debug APK as a 14-day GitHub Actions artifact on `feature/**` branch pushes. This gives the next device-acceptance step a retrievable install package without building Release on every commit.
+  - Commit: `1599d5e4bc293dec034669f119af526a8713ba22` — run #225 / `52114213633`, queued at last check. Do not call the APK build or workflow change verified until this exact-SHA run completes successfully and the artifact is present.
+- Voice-stage acceptance decision: code and CI evidence are in place; actual phone acceptance remains outstanding. Do not continue indefinite micro-fixes absent a reproduced issue. The next practical gate is to obtain the Debug APK artifact, install it on a physical Android phone, and verify the short acceptance checklist (Chinese/English speech, continuous restart, Stop, playback, permission denial, and basic network/service failure handling).
+- No APK artifact has yet been produced or downloaded by this execution; no physical-device test has been performed.
+- Current branch HEAD: `1599d5e4bc293dec034669f119af526a8713ba22`; PR #3 remains open, draft and unmerged.
+- Next action: poll exact-SHA run #225; if successful, confirm and retrieve its Debug APK artifact. If the build fails, inspect the job log and fix only the actual build blocker. Once the APK is available, request the user's phone-side install/test evidence before transitioning to text translation.
