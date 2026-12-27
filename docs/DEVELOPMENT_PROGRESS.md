@@ -519,3 +519,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #208 / `52112995418`, #209 / `52113022270`, #211 / `52113050619`, #212 / `52113078704`, and #213 / `52113240020` were still in progress at the latest poll. No failures observed.
 - No APK generated; no physical-device validation performed.
 - Next: poll #208, #209, #211–#213 and the exact-SHA workflow for `c7ee9954...`; inspect failure logs if any. Continue auditing cancellation, delayed callbacks and TTS failure handling before considering the voice phase complete.
+
+## End-of-execution checkpoint
+- This execution completed four substantive voice work packages: (1) per-listen-cycle callback generation isolation, (2) Stop invalidation of the active listen cycle, (3) fallback to the standard recognizer if on-device recognizer creation throws, and (4) require a non-null current recognizer before any delayed automatic restart.
+- Commits created in this execution: `90564d46405a373044322b713b837456eb6e86be`, `15b73495efca8f9911569c0b7ac448d9826fc22f`, `5562d2dca9ce9c89f17d657a53d32ca432364139`, `4185ffee4db5869202ea12d076646f424f1673ec`, `9eb664e596549b5b75a25e5cea1423295819de3c`, `c9dbbc17182010c71469b7eaf7ac80865aa2e0cc`, `fd2031a0a9f86e9b9c773a4be96af721c8e6b87c`, `88a8a3d5afe470eec02476f35e7cd093c8a5597f`, `c7ee9954faa98ea7a58ded9a710120f63892902a`, `e82e65fed9a3edec970eb76ec549dff7b4433082`.
+- Exact-SHA CI confirmed successful during this execution: #203 (`b894d80...`), #204 (`a8c5219...`), #205 (`0144832...`), #206 (`90564d4...`), #207 (`15b7349...`), #210 (`9eb664e...`), and #208 (`5562d2d...`).
+- Still pending at the last poll: #209 (`4185ffe...`), #211 (`c9dbbc1...`), #212 (`fd2031a...`), #213 (`88a8a3d...`) were in progress; #214 (`c7ee995...`) was queued. The progress commit `e82e65f...` had no run visible yet. No failure conclusion was observed. Pending is not success.
+- No APK generated; no physical-device validation performed.
+- Current branch HEAD: `e82e65fed9a3edec970eb76ec549dff7b4433082`; PR #3 remains open, draft, and unmerged.
+- Next execution first action: poll #209 and #211–#214 plus the exact-SHA run for `e82e65f...`; inspect any failed Android job logs and fix the root cause. Then continue auditing TTS initialization/playback failure and lifecycle cancellation, followed by broader voice acceptance tests. Do not move to text/photo translation until voice source, tests, CI and device evidence meet the acceptance criteria.
