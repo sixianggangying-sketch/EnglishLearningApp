@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
+import android.speech.tts.TextToSpeech
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
@@ -60,6 +61,18 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     var isRecognizing by remember { mutableStateOf(false) }
     var isTranslating by remember { mutableStateOf(false) }
     var poweredByGoogle by remember { mutableStateOf(false) }
+    var ttsReady by remember { mutableStateOf(false) }
+    val tts = remember(context) {
+        TextToSpeech(context) { result ->
+            ttsReady = result == TextToSpeech.SUCCESS
+        }
+    }
+    DisposableEffect(tts) {
+        onDispose {
+            tts.stop()
+            tts.shutdown()
+        }
+    }
 
     val latinRecognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val chineseRecognizer = remember { TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build()) }
@@ -233,6 +246,24 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 Text(translatedText, fontSize = 19.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 4.dp))
                 if (poweredByGoogle) Text("Powered by Google Translate", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    TextButton(onClick = {
+                        if (!ttsReady || translatedText.isBlank()) return@TextButton
+                        val chinese = translatedText.any { it.code in 0x4E00..0x9FFF }
+                        val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
+                        val languageResult = tts.setLanguage(language)
+                        if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+                            languageResult == TextToSpeech.LANG_NOT_SUPPORTED || languageResult == TextToSpeech.ERROR) {
+                            Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
+                        } else {
+                            tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result")
+                        }
+                    }, enabled = ttsReady && !translatedText.startsWith("暂未")) {
+                        Icon(Icons.Outlined.VolumeUp, contentDescription = "朗读翻译结果")
+                        Spacer(Modifier.width(5.dp))
+                        Text("朗读结果")
+                    }
+                }
             }
         }
         Text(
