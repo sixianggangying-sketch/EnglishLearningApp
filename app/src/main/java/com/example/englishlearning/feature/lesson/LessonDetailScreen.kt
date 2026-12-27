@@ -31,11 +31,6 @@ internal fun LessonDetailPage(
     onComplete: () -> Unit, onBack: () -> Unit, practiceOnly: Boolean = false
 ) {
     val context = LocalContext.current
-    val savedFavorites = remember(lesson.id) {
-        mutableStateListOf<String>().apply {
-            addAll(progress.ids(ProgressCollection.FAVORITES))
-        }
-    }
     val savedUnfamiliar = remember(lesson.id) {
         mutableStateListOf<String>().apply {
             addAll(progress.ids(ProgressCollection.UNFAMILIAR))
@@ -72,8 +67,7 @@ internal fun LessonDetailPage(
         if (!practiceOnly) Text(lesson.goal, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 9.dp, bottom = 20.dp))
         if (!practiceOnly) lesson.items.forEachIndexed { itemIndex, item ->
             val itemKey = "${lesson.id}-$itemIndex"
-            val favorite = itemKey in savedFavorites
-            val unfamiliar = itemKey in savedUnfamiliar
+            val pendingReview = itemKey in savedUnfamiliar
             Column(Modifier.fillMaxWidth().padding(bottom = 15.dp).background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Text(item.symbol.ifBlank { item.name }, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
                 if (item.ipa.isNotBlank()) Text("音标  ${item.ipa}", color = Accent, fontSize = 16.sp,
@@ -100,25 +94,15 @@ internal fun LessonDetailPage(
                         Text(if (ttsReady) "点击听标准英语发音" else ttsMessage, color = Muted, fontSize = 12.sp)
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
-                    Text(
-                        if (favorite) "★ 已收藏" else "☆ 收藏",
-                        color = if (favorite) Accent else Muted,
-                        modifier = Modifier.clickable {
-                            if (favorite) savedFavorites.remove(itemKey) else savedFavorites.add(itemKey)
-                            progress.replace(ProgressCollection.FAVORITES, savedFavorites.toSet())
-                        }.padding(vertical = 5.dp)
-                    )
-                    Text(
-                        if (unfamiliar) "✓ 标记为不熟悉" else "标记为不熟悉",
-                        color = if (unfamiliar) Accent else Muted,
-                        modifier = Modifier.clickable {
-                            if (unfamiliar) savedUnfamiliar.remove(itemKey) else savedUnfamiliar.add(itemKey)
-                            progress.replace(ProgressCollection.UNFAMILIAR, savedUnfamiliar.toSet())
-                            progress.setMemoryItemActive(itemKey, !unfamiliar)
-                        }.padding(vertical = 5.dp)
-                    )
-                }
+                Text(
+                    if (pendingReview) "✓ 已加入待复习" else "+ 加入待复习",
+                    color = if (pendingReview) Accent else Muted,
+                    modifier = Modifier.clickable {
+                        if (pendingReview) savedUnfamiliar.remove(itemKey) else savedUnfamiliar.add(itemKey)
+                        progress.replace(ProgressCollection.UNFAMILIAR, savedUnfamiliar.toSet())
+                        progress.setMemoryItemActive(itemKey, !pendingReview)
+                    }.padding(top = 10.dp, vertical = 5.dp)
+                )
             }
         }
         if (lesson.practices.isNotEmpty()) {
@@ -133,37 +117,37 @@ internal fun LessonDetailPage(
                     }
                 }
                 if (submitted) Text(
-                    if (answers[index] == practice.answer) "回答正确。" else "正确答案：${practice.answer}。${practice.explanation}",
-                    color = if (answers[index] == practice.answer) Color(0xFF25834A) else Muted,
-                    fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp)
+                    if (answers[index] == practice.answer) "回答正确" else "正确答案：${practice.answer}",
+                    color = if (answers[index] == practice.answer) Accent else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
                 )
             }
-            Button(onClick = {
-                submitted = true
-                val correctIndexes = lesson.practices.indices.filterTo(mutableSetOf()) {
-                    answers[it] == lesson.practices[it].answer
+            if (!submitted) {
+                Button(
+                    onClick = {
+                        submitted = true
+                        val correctIndexes = answers.filter { (index, answer) ->
+                            lesson.practices.getOrNull(index)?.answer == answer
+                        }.keys
+                        progress.recordMistakes(lesson.id, correctIndexes, lesson.practices.size)
+                        if (correctIndexes.size == lesson.practices.size) onComplete()
+                    },
+                    enabled = answers.size == lesson.practices.size,
+                    modifier = Modifier.fillMaxWidth().padding(top = 14.dp)
+                ) { Text("提交答案") }
+            } else {
+                val correctCount = lesson.practices.indices.count { answers[it] == lesson.practices[it].answer }
+                Text("本次答对 $correctCount / ${lesson.practices.size} 题",
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
+                if (correctCount == lesson.practices.size) {
+                    Text("本课已完成", color = Accent, modifier = Modifier.padding(top = 5.dp))
+                } else {
+                    OutlinedButton(onClick = {
+                        submitted = false
+                        answers.clear()
+                    }, modifier = Modifier.padding(top = 10.dp)) { Text("重新练习") }
                 }
-                progress.recordMistakes(lesson.id, correctIndexes, lesson.practices.size)
-                if (lesson.practices.indices.all { answers[it] == lesson.practices[it].answer }) {
-                    progress.markDailyPracticeCompleted(lesson.id)
-                    onComplete()
-                }
-            },
-                enabled = answers.size == lesson.practices.size && !submitted,
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("提交答案") }
-            if (submitted && lesson.practices.indices.any { answers[it] != lesson.practices[it].answer }) {
-                OutlinedButton(
-                    onClick = { answers.clear(); submitted = false },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("重新练习") }
             }
-        } else if (!practiceOnly) {
-            Button(onClick = onComplete, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) { Text("标记本课已完成") }
         }
-        if (isCompleted || (submitted && lesson.practices.isNotEmpty() && lesson.practices.indices.all { answers[it] == lesson.practices[it].answer }))
-            Text("本课已完成", color = Accent, modifier = Modifier.padding(top = 12.dp))
-        if (!practiceOnly && lesson.review.isNotBlank()) Text("课后复习：${lesson.review}", color = Muted, fontSize = 13.sp,
-            modifier = Modifier.padding(top = 20.dp, bottom = 30.dp))
     }
 }
