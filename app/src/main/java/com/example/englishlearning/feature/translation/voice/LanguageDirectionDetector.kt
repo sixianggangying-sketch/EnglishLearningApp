@@ -77,3 +77,6 @@ internal class GenerationGuardedRecognitionListener(
 /** Translation results may update the UI only while their request remains the latest one. */
 internal fun isCurrentTranslationRequest(callbackRequest: Int, activeRequest: Int): Boolean =
     callbackRequest == activeRequest
+
+/** TextToSpeech.speak returns SUCCESS when the request is accepted by the engine. */
+internal fun isTtsSpeakAccepted(result: Int): Boolean = result == TextToSpeech.SUCCESS
