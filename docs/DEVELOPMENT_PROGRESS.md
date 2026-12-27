@@ -680,3 +680,17 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No APK was built or installed; physical-device acceptance remains deferred until text/photo and cross-module integration are complete.
 - PR #3 remains open, draft and unmerged. Only `feature/next-stage-foundation` was modified.
 - Next: poll exact-SHA CI #249–#251 and locate the test-commit workflow; fix any compile/test failures from logs. Continue checking OCR and translation lifecycle/error paths, then perform cross-module regression review.
+
+
+## Follow-up lifecycle review and CI checkpoint
+- The text-screen lifecycle review found one additional late-callback path: offline model preparation could still update loading/readiness state after navigation away. Added an active-screen guard to the model-preparation callback and removed a redundant request-generation increment before starting a new translation.
+- Commit `158a297f83792bccbc8e3c65698bcfa7248fc9dc`: exact-SHA workflow was not visible at last check; query again before treating it as unverified.
+- Exact-SHA CI for lifecycle work remains:
+  - `59778e920d1ec27a51aea642f06fa00456e4ee88` — run #249 / `52116621566`: **in progress**, course/project validations passed, unit tests running.
+  - `35d2b3eb68f6d076ee7628c8c0b11b36fa221225` — run #250 / `52116625501`: **in progress**, course/project validations passed, unit tests running.
+  - `9d1e114f6cec16ebbb86dc022c752ffb44205c97` — run #251 / `52116629994`: **in progress**, course/project validations passed, unit tests running.
+  - `c17653aec1dba752831005f782d2cab4f8bcd538` — run #252 / `52116633747`: **in progress**, course/project validations passed, unit tests running.
+  - `9189962843fdad4db2e9effc46e272fc4ca9454f` — run #253 / `52116684223`: **in progress**, course/project validations passed, unit tests running.
+- No failures observed at this checkpoint. Do not report these runs as successful until completed.
+- Current HEAD before this checkpoint: `158a297f83792bccbc8e3c65698bcfa7248fc9dc`. PR #3 remains open, draft and unmerged.
+- Next: verify the new text model-preparation callback guard's exact-SHA CI, poll #249–#253, repair any failures from logs, and continue the cross-module translation regression review.
