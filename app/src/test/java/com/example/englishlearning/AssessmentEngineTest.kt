@@ -81,10 +81,10 @@ class AssessmentEngineTest {
     @Test
     fun assessmentHistoryParserRejectsInvalidRangesAndBlankTypes() {
         val records = parseAssessmentAttemptRecords(
-            "-1|UNIT|2|1\\n" +
-                "10||2|1\\n" +
-                "20|UNIT|2|-1\\n" +
-                "30|STAGE|2|3\\n" +
+            "-1|UNIT|2|1\n" +
+                "10||2|1\n" +
+                "20|UNIT|2|-1\n" +
+                "30|STAGE|2|3\n" +
                 "40|UNIT|2|0"
         )
         assertEquals(1, records.size)
