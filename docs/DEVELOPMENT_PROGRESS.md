@@ -345,3 +345,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The previous `8accfe56...` workflow is still running in the GitHub queue at last poll; it had passed course/project validation and was waiting on unit tests.
 - No APK generated; no physical-device validation performed.
 - Next: poll all exact-SHA runs and inspect logs if a failure appears. Continue the live-voice acceptance review and only proceed to text translation once voice behavior has full test and CI evidence.
+
+## Current execution: incomplete voice-result replay guard
+- Rechecked PR #3 and confirmed the writable branch HEAD before editing. PR #3 remains open, draft, and unmerged.
+- The current-result “再听一次” button previously allowed playback of any nonblank translation, including the bracketed untranslated tokens retained for visible offline-reference feedback.
+- Updated the replay control to require the existing `isUsableVoiceTranslation` policy. Incomplete offline references remain visible and copyable, but cannot be replayed as if they were complete translations.
+- Commit: `3f4bbe5aac5dc6ae44a4583f2e1c5beff3b873b8` — prevent replay of incomplete voice translations. Exact-SHA Actions run #183 / `52110815031` was queued at the latest check; do not mark this commit verified until that exact-SHA run succeeds.
+- No APK generated; no physical-device validation performed.
+- Next: inspect exact-SHA run #183 and repair any failure from its job log. Continue voice acceptance review, including recognizer teardown/recreation and real bilingual recognition behavior. Do not advance to text/photo translation until voice behavior has sufficient test and device evidence.
