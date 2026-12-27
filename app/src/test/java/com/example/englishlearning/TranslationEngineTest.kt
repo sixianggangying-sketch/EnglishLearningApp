@@ -7,6 +7,14 @@ import org.junit.Test
 
 class TranslationEngineTest {
     @Test
+    fun translationCompletionGateAllowsOnlyOneTerminalCallback() {
+        val gate = TranslationCompletionGate()
+        assertTrue(gate.tryComplete())
+        assertFalse(gate.tryComplete())
+        assertFalse(gate.tryComplete())
+    }
+
+    @Test
     fun offlineReadinessRequiresBothLanguageDirections() {
         assertFalse(areBothTranslationDirectionsReady(true, false))
         assertFalse(areBothTranslationDirectionsReady(false, true))
