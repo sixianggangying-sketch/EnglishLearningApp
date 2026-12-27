@@ -176,7 +176,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                val hadActiveWork = hadActiveVoiceWork(isListening, isTranslating, continuousListening, isPermissionPending)
+                val hadActiveWork = hadActiveVoiceWork(
+                    isListening, isTranslating, continuousListening, isPermissionPending, activeTtsUtteranceId != null
+                )
                 continuousListening = false
                 voiceSessionGeneration++
                 recognitionCycleGeneration++
