@@ -841,3 +841,27 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Latest source correction is `f80c3de6b263653610fbfff4dd29705ad0a2598a`; exact-SHA run #280 / `52119131168` was in progress, with course and project validation already passed and unit tests running. This is the first commit in this sequence that explicitly binds the validated recognizer and listener to non-null local references.
 - The immediately following progress-document commit `57a7a5347188136b4e86456c7ec7502274d41047` has run #281 / `52119181338`, in progress at the last poll.
 - The next execution must poll #277, #279, #280 and #281; if #280 fails, read its diagnostics and fix the remaining root cause. Do not mark the startup-readiness or Android language-switch changes verified until a corrected exact-SHA run succeeds.
+
+## Verified voice startup correction and TTS exception handling (2026-12-27)
+- The compile correction is now verified:
+  - `f80c3de6b263653610fbfff4dd29705ad0a2598a` — run #280 / `52119131168`: **completed success**. Android job, course-data validation, project/feature-contract validation and unit tests all succeeded.
+  - `57a7a5347188136b4e86456c7ec7502274d41047` — run #281 / `52119181338`: **completed success** with the same validation and unit-test steps.
+- Exact-SHA failure history remains explicit:
+  - #271 SHA `efd7632c14e33020a3a06a95e7b7d9f8b343ae5f`: missing helper landed in the following commit.
+  - #272–#275 SHAs `a741857fbfc50f858d9e78efbbc752a45c5ffe7c`, `44c339e8cdc5f43745e4448219b7072280e85994`, `b2849b5eed2ccfce06f88613056e9c1c604c79b0`, `f5ad515379d3179feeeceda9c5b37179c215a304`: nullable recognizer/listener compile errors.
+  - #276 SHA `7b6a2d09e58741ad8825e3ba71ade937c3170d4d`: API-gating helper was not yet present in that commit, plus nullable references.
+  - #277–#279 SHAs `cfc0412c08c04f07385567758b77572a97d63663`, `816b1db5a0ae8c743a330f323d1de260fd68ba91`, `d53f2b41297b413ae36a20b421ca38c99c09fa8c`: nullable recognizer/listener compile errors.
+  - The root cause was fixed on SHA `f80c3de6b263653610fbfff4dd29705ad0a2598a`, and its exact-SHA CI passed as noted above. No failed run is being relabeled as successful.
+- Additional voice work now submitted:
+  - `f5ff17bad6ca0aed2036c82f95e93bad8fcac94b`: wrap all TTS language-selection and speak requests so a service exception is converted into the same explicit failure path as a rejected TTS result; protect shutdown/stop cleanup from exceptions.
+  - `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`: add the shared `runTtsSafely` helper.
+  - `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`: test successful TTS calls and exception fallback.
+  - `efa384b21d85f33c45329064708f6b8278495f8f`: cover the remaining conversation-row replay language/stop calls with the same exception-safe handling.
+- Exact-SHA Actions at this checkpoint:
+  - #282 / `52119300466` — `b9232e7c3b03cfb7eeda5a3a6ceb36b3ff620c15`: in progress.
+  - #283 / `52119366855` — `f5ff17bad6ca0aed2036c82f95e93bad8fcac94b`: in progress.
+  - #284 / `52119382239` — `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`: in progress.
+  - #285 / `52119395572` — `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`: in progress.
+  - #286 / `52119429597` — `efa384b21d85f33c45329064708f6b8278495f8f`: in progress.
+- The current branch HEAD before this progress update is `efa384b21d85f33c45329064708f6b8278495f8f`. No APK has been built or installed; no device acceptance has been performed.
+- Next: poll exact-SHA runs #282–#286; inspect any failed logs and repair. Continue the voice lifecycle audit, especially continuous listening, language switching on supported OEM recognizers, permission denial/retry and TTS failure paths. Keep PR #3 open and unmerged.
