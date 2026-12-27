@@ -92,3 +92,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Earlier Actions run #119 (ID `52106774155`) for progress-doc commit `1ac0b81fa838d7e8a78f13340df767a2a526c9c5` was in progress at last check.
 - No APK generated; no physical-device validation performed.
 - Next: check exact-SHA CI for `55156a38...`, `1ac0b81...`, `4b0bcec...`, `e5f76c8...`, and `d330b1b...`. Fix any failure from its job logs, then continue auditing translation fallback/history and stale recognition callbacks. Keep voice interaction as the active phase.
+
+## Current execution: CI verification and offline-result quality
+- Exact-SHA CI now confirms:
+  - `55156a38e2c1dd5d122af765815597285c87d897` — run #118 / `52106750143`: **success**.
+  - `1ac0b81fa838d7e8a78f13340df767a2a526c9c5` — run #119 / `52106774155`: **success**.
+  - `e5f76c88894f73d63eb1ca07e423ba1b1dbbea01` — run #121 / `52106880265`: **success**.
+- Still in progress at the latest check:
+  - `4b0bcec6df75b4d2f82f98319f6ada7db6212c03` — run #120 / `52106867483`.
+  - `d330b1b346637ead8e7e4df0f09de9d31df21995` — run #122 / `52106897985`.
+  - `dcc4ff3e8a6334565b5dd4df689e67ff57f2cd31` — run #123 / `52106929981`.
+- Identified a voice-history quality bug: English offline word-by-word fallback can include bracketed untranslated tokens (for example, `你好 [unknownword]`). These partial references were previously eligible to enter conversation history and be auto-read.
+- Added `isUsableVoiceTranslation` to reject blank/unknown results and any output containing bracketed untranslated tokens; kept the visible fallback text so users can still see that partial reference.
+- Added tests for incomplete fallback rejection, complete translation acceptance, blank and unknown output rejection.
+- Updated voice translation history and single-turn auto-read to use the shared completeness policy.
+- Commits:
+  - `16f068e013f874761a04eb9a594bc4f0afaaeb31` — add complete-result policy; exact-SHA run #124 / `52107072225` was in progress at last check.
+  - `d008901851e7672d7e418806f581315bc9c54a07` — add regression tests; exact-SHA run #125 / `52107082779` was in progress at last check.
+  - `dc8a699717902d4b5335845c6a0d21ce20a30d31` — apply policy to voice history and auto-read; exact-SHA run not yet visible at last check.
+- The exact-SHA run for `dcc4ff3e...` is still pending/in progress. Do not mark uncompleted CI as successful.
+- No APK generated; no physical-device validation performed.
+- Next: poll all outstanding exact-SHA Actions runs (including `4b0bcec...`, `d330b1b...`, `dcc4ff3...`, `16f068e...`, `d008901...`, and `dc8a699...`); inspect and repair any failures. Continue the voice phase with callback lifecycle, TTS readiness and translation-history behavior. Do not start text/photo phase until voice completion has test and device evidence.
