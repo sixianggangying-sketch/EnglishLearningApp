@@ -459,3 +459,22 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The source review confirms separate permission request generations, stale-result rejection, disabled duplicate-start controls while permission is pending, recovery if the permission launcher throws, and an enabled Stop action while permission is pending. The corresponding regression tests are present in the voice recovery test suite.
 - No APK generated; no physical-device validation performed.
 - Next: poll #196–#203 and the exact-SHA run for this checkpoint. Repair any actual CI failure from its job log; then continue the voice lifecycle audit with recognizer service creation/recovery and translation/TTS cancellation.
+
+## Current execution: per-listen-cycle callback isolation
+- Confirmed the microphone permission lifecycle CI results:
+  - `2e441c109fc368fad85266d35f2f3ed3c92ad432` — run #196 / `52112669510`: **success**.
+  - `e36d59dab777e98a682dea25638e3c42854c3621` — run #197 / `52112682196`: **success**.
+  - `b311f05d9080a0a72bad204a8f714ed955409610` — run #198 / `52112695809`: **success**.
+  - `6c3371c6fa658618358302ff3a69570094b5cc23` — run #199 / `52112700987`: **success**.
+  - `b3ca943483234dc458c3451bea15dd923e2360e2` — run #200 / `52112716807`: **success**.
+  - `dc020a744460689a9629473a6df96ff7c1a12ea3` — run #201 / `52112738662`: **success**.
+- Runs #202 / `52112766161`, #203 / `52112790493`, #204 / `52112810885`, and #205 / `52112844661` remained in progress at the latest check. No failures were reported. The newest CI run was still running its Android job/unit tests.
+- Further audit found a deeper race not covered by the previous session-generation guard: repeated listen cycles inside one continuous session reused the same listener generation. A late terminal callback from the previous cycle could arrive after the completion gate was reset for the next cycle.
+- Added a distinct recognition-cycle generation. Each automatic restart now increments it and installs a newly generation-guarded listener before calling `startListening`. Session Stop and screen disposal invalidate the active cycle as well.
+- Added a regression test proving a callback captured by the prior listen cycle is rejected after the next cycle starts.
+- Commits:
+  - `90564d46405a373044322b713b837456eb6e86be` — separate recognition-cycle generation; run #206 / `52112973217`, in progress at last check.
+  - `15b73495efca8f9911569c0b7ac448d9826fc22f` — bind automatic restarts to fresh guarded listeners; run #207 / `52112985661`, queued at last check.
+  - `5562d2dca9ce9c89f17d657a53d32ca432364139` — regression test for stale prior-cycle terminal callbacks; exact-SHA run not yet visible at last check.
+- No APK generated; no physical-device validation performed.
+- Next: poll #202–#207 and the exact-SHA run for the latest test commit. Inspect any failure logs and repair root causes. Continue auditing recognizer service recovery, TTS readiness, and cancellation/teardown behavior. Voice phase remains active; do not advance to text/photo translation until voice acceptance evidence is complete.
