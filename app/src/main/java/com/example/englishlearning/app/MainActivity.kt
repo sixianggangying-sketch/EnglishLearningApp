@@ -91,7 +91,8 @@ private fun EnglishLearningApp(
                                 if (lesson.id !in completed) completed.add(lesson.id)
                                 progress.markLessonCompleted(lesson.id)
                             },
-                            { route = AppRoute.Course(destination.returnTo) }
+                            { route = if (destination.practiceOnly) AppRoute.Profile else AppRoute.Course(destination.returnTo) },
+                            destination.practiceOnly
                         )
                     }
                 }
@@ -120,7 +121,7 @@ private fun EnglishLearningApp(
                     { route = AppRoute.Review },
                     { lessonId ->
                         val kind = if (beginner.any { it.id == lessonId }) CourseKind.BEGINNER else CourseKind.DAILY_TRAVEL
-                        route = AppRoute.Lesson(lessonId, kind)
+                        route = AppRoute.Lesson(lessonId, kind, practiceOnly = true)
                     },
                     { route = AppRoute.Review },
                     { route = AppRoute.Home },
