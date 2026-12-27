@@ -480,7 +480,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("语音翻译", translatedText))
                         Toast.makeText(context, "已复制翻译结果", Toast.LENGTH_SHORT).show()
-                    }) { Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制") }
+                    }, enabled = canCopyVoiceTranslation(translatedText, isTranslating)) {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制")
+                    }
                     TextButton(onClick = {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                         val result = tts.setLanguage(language)
@@ -498,7 +500,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
-                    }, enabled = ttsReady && isUsableVoiceTranslation(translatedText)) {
+                    }, enabled = canReplayVoiceTranslation(ttsReady, translatedText)) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
                     }
                 }
@@ -566,7 +568,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 activeTtsUtteranceId = null
                                 status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                             }
-                        }, enabled = ttsReady) {
+                        }, enabled = canReplayVoiceTranslation(ttsReady, turn.translated)) {
                             Icon(Icons.Outlined.VolumeUp, contentDescription = null)
                             Text("重播译文")
                         }
