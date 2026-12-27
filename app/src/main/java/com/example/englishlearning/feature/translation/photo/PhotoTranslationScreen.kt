@@ -243,6 +243,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                     val imageFile = File.createTempFile("photo_", ".jpg", imageDir)
                     FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
                 }.onSuccess { uri ->
+                    runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
                     invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
                     isRecognizing = false
                     isTranslating = false
@@ -277,6 +278,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         OutlinedTextField(
             value = recognizedText,
             onValueChange = { value ->
+                runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
                 recognitionTracker.invalidate()
                 translationTracker.invalidate()
                 isRecognizing = false
