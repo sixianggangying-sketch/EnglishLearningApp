@@ -271,6 +271,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             activeTtsUtteranceId = "live-translation"
                             val speakResult = spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
                             if (!isTtsSpeakAccepted(speakResult ?: TextToSpeech.ERROR)) {
+                                activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
@@ -426,6 +427,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     continuousListening = false
                     voiceSessionGeneration++
                     recognizerState.value?.cancel()
+                    ttsState.value?.stop()
+                    activeTtsUtteranceId = null
                     isListening = false
                     isTranslating = false
                     translationRequest++
@@ -464,6 +467,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             activeTtsUtteranceId = "live-replay"
                             val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "live-replay")
                             if (!isTtsSpeakAccepted(speakResult)) {
+                                activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
