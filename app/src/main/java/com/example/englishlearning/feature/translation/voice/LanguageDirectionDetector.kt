@@ -105,6 +105,10 @@ internal class GenerationGuardedRecognitionListener(
 internal fun isCurrentTranslationRequest(callbackRequest: Int, activeRequest: Int): Boolean =
     callbackRequest == activeRequest
 
+/** A cleared conversation history must not be repopulated by an older pending translation. */
+internal fun isCurrentConversationHistoryGeneration(callbackGeneration: Int, activeGeneration: Int): Boolean =
+    callbackGeneration == activeGeneration
+
 /** TextToSpeech.speak returns SUCCESS when the request is accepted by the engine. */
 internal fun isTtsSpeakAccepted(result: Int): Boolean = result == TextToSpeech.SUCCESS
 
