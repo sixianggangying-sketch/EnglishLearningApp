@@ -74,8 +74,8 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     }
     DisposableEffect(tts) {
         onDispose {
-            tts.stop()
-            tts.shutdown()
+            runCatching { tts.stop() }
+            runCatching { tts.shutdown() }
         }
     }
 
@@ -307,12 +307,12 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                         if (!ttsReady || translatedText.isBlank()) return@TextButton
                         val chinese = translatedText.any { it.code in 0x4E00..0x9FFF }
                         val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
-                        val languageResult = tts.setLanguage(language)
+                        val languageResult = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                         if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
                             languageResult == TextToSpeech.LANG_NOT_SUPPORTED || languageResult == TextToSpeech.ERROR) {
                             Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
                         } else {
-                            val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result")
+                            val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result") }
                             if (!isTtsSpeakAccepted(speakResult)) {
                                 Toast.makeText(context, "设备朗读服务未能开始播放，翻译文字仍可查看。", Toast.LENGTH_SHORT).show()
                             }
