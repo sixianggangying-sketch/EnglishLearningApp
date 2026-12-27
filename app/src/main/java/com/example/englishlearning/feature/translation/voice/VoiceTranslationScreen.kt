@@ -176,6 +176,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
+                val hadActiveWork = hadActiveVoiceWork(isListening, isTranslating, continuousListening, isPermissionPending)
                 continuousListening = false
                 voiceSessionGeneration++
                 recognitionCycleGeneration++
@@ -187,7 +188,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 isTranslating = false
                 partialText = ""
                 activeTtsUtteranceId = null
-                status = "应用进入后台，已停止语音聆听。"
+                if (hadActiveWork) status = "应用进入后台，已停止语音聆听。"
                 recognitionCompletionGate.close()
                 runCatching { recognizerState.value?.cancel() }
                 runCatching { ttsState.value?.stop() }
