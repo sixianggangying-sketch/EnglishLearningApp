@@ -60,6 +60,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var sourceText by remember { mutableStateOf("") }
     var translatedText by remember { mutableStateOf("") }
     var poweredByGoogle by remember { mutableStateOf(false) }
+    var translationRequest by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     var ttsReady by remember { mutableStateOf(false) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
@@ -128,8 +129,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 poweredByGoogle = false
                 isTranslating = true
                 val englishDirection = activeEnglishInput
+                translationRequest++
+                val request = translationRequest
                 status = "语音识别完成，正在翻译…"
                 translateOnDevice(context, recognized) { translatedTextResult, error ->
+                    if (request != translationRequest) return@translateOnDevice
                     isTranslating = false
                     val finalText = translatedTextResult ?: translateOffline(recognized).first
                     translatedText = finalText
@@ -166,6 +170,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = "当前手机没有可用的语音识别服务，请安装或启用系统语音输入服务。"
             return
         }
+        translationRequest++
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         sourceText = ""
