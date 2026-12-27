@@ -1,6 +1,8 @@
 package com.example.englishlearning
 
 import android.content.SharedPreferences
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 /** Stable, typed names for locally persisted learning collections. */
 enum class ProgressCollection(internal val preferenceKey: String) {
@@ -13,11 +15,13 @@ enum class ProgressCollection(internal val preferenceKey: String) {
 
 /**
  * Single persistence boundary for learning progress.
- * Read-modify-write operations are synchronized so concurrent UI actions cannot
- * overwrite one another inside this repository instance. Existing preference
- * keys are deliberately preserved for upgrade compatibility.
+ * Existing collection keys remain unchanged so upgrades preserve saved data.
+ * Study-time events are stored separately and are only written while a lesson
+ * screen is in the foreground.
  */
 internal class LearningProgressRepository(private val preferences: SharedPreferences) {
+    private val dateFormat = DateTimeFormatter.ISO_LOCAL_DATE
+
     @Synchronized
     fun ids(collection: ProgressCollection): Set<String> =
         preferences.getStringSet(collection.preferenceKey, emptySet())?.toSet() ?: emptySet()
@@ -49,5 +53,45 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         replace(ProgressCollection.MISTAKES, updated)
     }
 
+    /** Add foreground lesson time; short visits are accumulated rather than rounded away. */
+    @Synchronized
+    fun recordStudyDuration(durationMillis: Long, date: LocalDate = LocalDate.now()) {
+        if (durationMillis <= 0L) return
+        val dayKey = "study_day_${date.format(dateFormat)}"
+        val previousDayMillis = preferences.getLong(dayKey, 0L)
+        preferences.edit()
+            .putLong(dayKey, previousDayMillis + durationMillis)
+            .putLong("study_total_millis", preferences.getLong("study_total_millis", 0L) + durationMillis)
+            .apply()
+    }
+
     fun count(collection: ProgressCollection): Int = ids(collection).size
+
+    fun todayStudyMinutes(date: LocalDate = LocalDate.now()): Int =
+        (preferences.getLong("study_day_${date.format(dateFormat)}", 0L) / 60_000L).toInt()
+
+    fun totalStudyMinutes(): Int =
+        (preferences.getLong("study_total_millis", 0L) / 60_000L).toInt()
+
+    fun dailyGoalMinutes(): Int = preferences.getInt("daily_goal_minutes", 10)
+
+    @Synchronized
+    fun setDailyGoalMinutes(minutes: Int) {
+        preferences.edit().putInt("daily_goal_minutes", minutes.coerceIn(5, 120)).apply()
+    }
+
+    fun studyStreakDays(today: LocalDate = LocalDate.now()): Int {
+        var day = today
+        // A streak remains active if the user studied today or yesterday.
+        if (studyMillis(day) == 0L) day = day.minusDays(1)
+        var streak = 0
+        while (studyMillis(day) > 0L) {
+            streak++
+            day = day.minusDays(1)
+        }
+        return streak
+    }
+
+    private fun studyMillis(date: LocalDate): Long =
+        preferences.getLong("study_day_${date.format(dateFormat)}", 0L)
 }
