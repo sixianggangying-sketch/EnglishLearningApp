@@ -16,6 +16,14 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun newVoiceRequestIsBlockedWhilePermissionPromptIsPending() {
+        assertTrue(canStartVoiceRequest(false, false, false))
+        assertFalse(canStartVoiceRequest(false, false, true))
+        assertFalse(canStartVoiceRequest(true, false, false))
+        assertFalse(canStartVoiceRequest(false, true, false))
+    }
+
+    @Test
     fun recognizerBusyIsTreatedAsTransientDuringContinuousListening() {
         assertTrue(shouldAutoResumeListening(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, true))
     }
