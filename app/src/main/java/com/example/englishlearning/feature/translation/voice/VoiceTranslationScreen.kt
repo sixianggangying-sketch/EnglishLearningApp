@@ -132,8 +132,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             override fun onError(error: Int) {
                 isListening = false
                 isTranslating = false
-                val recoverable = error == SpeechRecognizer.ERROR_NO_MATCH ||
-                    error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+                val recoverable = shouldAutoResumeListening(error, continuousListening)
                 status = when (error) {
                     SpeechRecognizer.ERROR_AUDIO -> "麦克风音频出现问题，请重试。"
                     SpeechRecognizer.ERROR_CLIENT -> "语音识别服务已停止，请重新开始。"
