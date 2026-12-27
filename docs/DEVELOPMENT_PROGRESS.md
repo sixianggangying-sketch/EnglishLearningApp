@@ -179,3 +179,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Prior callback/TTS runs #129–#134 are now completed successfully. No CI failure found in this check.
 - No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA runs #135–#140; inspect any failed job logs. Then audit recognizer teardown/recreation and translation request invalidation under stop/dispose, and continue TTS completion/error handling. Voice phase remains active.
+
+## Current execution: CI completion and TTS playback request handling
+- Rechecked previous exact-SHA CI:
+  - `034ad03f31e5350fd35f291f93ea934e17642936` — run #135 / `52107599186`: **success**.
+  - `b3940ddad77ebf8918235e7553a8181616d0ad44` — run #136 / `52107617412`: **success**.
+  - `214326dd412c6433d0c4d93151e9b14579751ed9` — run #137 / `52107637307`: **success**.
+  - `05b01a28a11727e7b04ac074bcf5d18e193d6c1b` — run #138 / `52107656468`: **success**.
+  - `7815490f4f5c01a8da62c0f2cffc95c49817fe27` — run #139 / `52107667437`: **success**.
+  - `8a1411a9cf8a3f8221b34ff68fade5382ae37349` — run #140 / `52107676735`: **success**.
+  - `ee177bb5a14122c08efe7f22baa2057b023d27ca` — run #141 / `52107699042`: **success**.
+- Inspected job results: no failed steps were reported for runs #135–#141.
+- TTS playback audit found that locale availability was checked, but the return value from `TextToSpeech.speak` was ignored in all three playback paths.
+- Added `isTtsSpeakAccepted` and unit tests for SUCCESS vs ERROR.
+- Applied speak-request acceptance checks to single-turn auto-read, current-result replay and conversation replay. When the engine rejects a playback request, the UI now says that text remains available.
+- Commits:
+  - `62c1666a30758791307a5cb5016bee68df63f626` — TTS speak acceptance policy; exact-SHA run #142 / `52107942591` in progress.
+  - `35b4f3502b77d85a6c297f8fe683778ed5668a8e` — TTS speak acceptance test; exact-SHA run #143 / `52107953174` in progress.
+  - `75ebb3d92edc2c29cdbf8b1a66682517ba94ebf6` — apply playback failure feedback to all three paths; exact-SHA run #144 / `52107974238` queued/in progress.
+- No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA runs #142–#144 and inspect any failed job logs. Continue auditing TTS completion callbacks and recognizer teardown/recreation. Voice remains the active phase; do not move to text/photo translation yet.
