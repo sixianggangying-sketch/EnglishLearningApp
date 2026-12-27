@@ -865,3 +865,14 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #286 / `52119429597` — `efa384b21d85f33c45329064708f6b8278495f8f`: in progress.
 - The current branch HEAD before this progress update is `efa384b21d85f33c45329064708f6b8278495f8f`. No APK has been built or installed; no device acceptance has been performed.
 - Next: poll exact-SHA runs #282–#286; inspect any failed logs and repair. Continue the voice lifecycle audit, especially continuous listening, language switching on supported OEM recognizers, permission denial/retry and TTS failure paths. Keep PR #3 open and unmerged.
+
+## Latest CI reconciliation: TTS safety work (2026-12-27)
+- Run #282 / `52119300466`, exact SHA `b9232e7c3b03cfb7eeda5a3a6ceb36b3ff620c15`: **completed success**; Android job, course validation, project/feature-contract validation and unit tests all passed.
+- Runs still active at the last poll:
+  - #283 / `52119366855` — `f5ff17bad6ca0aed2036c82f95e93bad8fcac94b`
+  - #284 / `52119382239` — `c3e294ba8a4fae2838d30287ad8e9ee7a129420a`
+  - #285 / `52119395572` — `8f9bf231cfc275d3f1d226c8cf9d491fded26f1a`
+  - #286 / `52119429597` — `efa384b21d85f33c45329064708f6b8278495f8f`
+  - All four had passed course and project/feature-contract validation; unit-test steps were still running/pending at the last poll.
+  - Progress record HEAD `2c1462b93dfac7f8cfdd8651fb622cd898ba6ac8` has run #287 / `52119493890`, still in progress at the last poll.
+- Next run must poll #283–#287 and verify the exact current branch HEAD CI. The TTS exception-safe changes are not yet CI-verified at this checkpoint.
