@@ -67,7 +67,6 @@ internal fun LessonDetailPage(
         if (!practiceOnly) Text(lesson.goal, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 9.dp, bottom = 20.dp))
         if (!practiceOnly) lesson.items.forEachIndexed { itemIndex, item ->
             val itemKey = "${lesson.id}-$itemIndex"
-            val favorite = itemKey in savedFavorites
             val unfamiliar = itemKey in savedUnfamiliar
             Column(Modifier.fillMaxWidth().padding(bottom = 15.dp).background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Text(item.symbol.ifBlank { item.name }, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
