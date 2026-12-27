@@ -395,3 +395,13 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Exact-SHA validation completed successfully for `f0fe10453d571ec17a3597edd42c5d80ad51fef1` — Actions run #185 / `52111794159`; course-data validation, project/feature-contract validation, and unit tests all passed.
 - Runs #186 / `52111915306`, #187 / `52111928158`, #188 / `52111935388`, #189 / `52111948552`, #190 / `52112065172`, #191 / `52112075813`, and #192 / `52112085223` remained in progress at the latest poll. #187 had completed unit tests successfully and was in post-job cleanup; the others were still executing unit tests or earlier setup. No failure observed. The exact-SHA run for the latest progress commit was not yet visible.
 - Do not infer CI success for later commits from the successful #185 run. Continue polling each exact SHA independently.
+
+## CI verification follow-up
+- Exact-SHA Actions now completed successfully:
+  - `4df4e83c5926bebdbaa81d952da00a9bd1a4407e` — run #186 / `52111915306`: **success**.
+  - `c754d74c949abcc0740ca0d1cbef19cd4286ad40` — run #187 / `52111928158`: **success**.
+  - `8a4a68d425fdf9efa7aaccc32d3a9af9b0aaf9f9` — run #188 / `52111935388`: **success**.
+  - `0bd7681e707390db1aa4efba08c97af795067520` — run #189 / `52111948552`: **success**.
+- Still running at the latest poll: `97e942dafbeb304e3cd1e51fcb7a91ea273448ac` run #190 / `52112065172`; `59da47aa6cba1fd8ae0bb49094329b7eaa834ee4` run #191 / `52112075813`; `887987e09e5b1aa65c627112537967f964b798ae` run #192 / `52112085223`; `e06a1a3813fb706969ebbeebbaba8e1801270302` run #193 / `52112098805`; and `33e0ccbe052cd82f4a09ca49dd0e8558bd5788c2` run #194 / `52112119765`. Each had passed course-data and project/feature-contract checks; unit tests were still running. No failure observed.
+- The new failed-start callback-closure commits are not yet CI-verified. Continue exact-SHA polling; do not infer success from adjacent commits.
+- Next: inspect permission-request generation and repeated start/stop ownership, then review recognizer creation failure recovery and ensure UI controls cannot enter an unusable session. No APK or physical-device validation performed.
