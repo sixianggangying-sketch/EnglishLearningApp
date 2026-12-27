@@ -31,12 +31,13 @@ internal fun canStartVoiceRequest(
     isPermissionPending: Boolean
 ): Boolean = !isListening && !isTranslating && !isPermissionPending
 
-/** Only transient recognition failures should automatically restart continuous listening. */
+/** Only normal no-speech outcomes should automatically restart continuous listening. */
 internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean): Boolean {
     if (!continuousListening) return false
+    // ERROR_RECOGNIZER_BUSY can persist while another client owns the service; retrying it
+    // indefinitely creates a restart loop. Let the user retry once the service is available.
     return error == SpeechRecognizer.ERROR_NO_MATCH ||
-        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
-        error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
 }
 
 /** Accept one terminal result/error per active SpeechRecognizer listen cycle. */
