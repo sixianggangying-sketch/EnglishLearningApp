@@ -6,51 +6,66 @@
 
 - Product: Android English learning app.
 - Only writable branch: `feature/next-stage-foundation`.
-- Current development priority is the voice interaction / voice translation flow. Do not switch back to review features while this phase remains incomplete.
-- The correct sequence is: voice direction detection → continuous listening and automatic translation/resume → error and permission handling → face-to-face conversation UI → TTS/history polish and device validation → text translation → photo translation → cross-app regression and APK delivery.
-- PR #3 is open, draft, and not merged. Do not merge without explicit user approval.
-- No APK was generated in this iteration; physical-device validation has not been performed.
+- Current priority is real-time voice interaction / voice translation. Do not switch to review features while this phase remains incomplete.
+- Sequence: automatic language/direction detection → continuous listening and automatic translation/resume → error/permission/lifecycle handling → face-to-face conversation UI → TTS/history polish and device validation → text translation → photo translation → cross-app regression and APK delivery.
+- PR #3 remains open, draft, and unmerged. Do not merge without explicit user approval.
+- No APK was generated in this run; physical-device validation has not been performed.
 
-## Verified existing voice implementation
+## Verified voice implementation
 
-- `VoiceTranslationScreen.kt` contains Android `SpeechRecognizer` integration, partial and final recognition callbacks, optional automatic direction detection, translation via the on-device ML Kit engine with local phrase fallback, continuous listening restart after translation, stop/cancel controls, TTS replay, and bilingual conversation turns.
-- `LanguageDirectionDetector.kt` counts Han and Latin letters and selects the dominant script, retaining a fallback for ties or text without either script.
-- The conversation UI has a face-to-face alignment switch and clear-history action.
-- This source inspection is not proof of complete end-to-end behavior. Real-device tests remain outstanding, and the existing implementation still needs deeper state/lifecycle and failure-path review.
+- `VoiceTranslationScreen.kt` uses Android `SpeechRecognizer`, partial/final recognition callbacks, optional automatic Chinese/English direction detection, ML Kit on-device translation with local phrase fallback, continuous listening restart, stop/cancel, TTS replay, and bilingual conversation turns.
+- `LanguageDirectionDetector.kt` counts Han and Latin letters and selects the dominant script, retaining the prior direction on ties/no-script input.
+- The face-to-face conversation layout has alignment switching and clear-history controls.
+- Source presence is not end-to-end completion evidence. Permission, lifecycle, callback races, TTS and device behavior still need deeper validation.
 
-## Work completed in this iteration
+## Work completed
 
-- Extracted the continuous-listening auto-resume decision into `shouldAutoResumeListening`.
-- The policy permits automatic resume only for transient no-match, speech-timeout, and recognizer-busy errors while continuous listening is enabled.
-- Permission, network, audio, and client errors do not auto-resume; they remain visible failures that require user action or a retry.
-- Updated `VoiceTranslationScreen.kt` to use this centralized policy.
-- Added `VoiceRecognitionRecoveryTest.kt` covering transient errors, non-continuous mode, and permission/network/audio/client failures.
+### Previous voice recovery policy
+
+- Extracted `shouldAutoResumeListening`: only no-match, speech-timeout and recognizer-busy errors can auto-resume, and only while continuous listening is active.
+- Added tests for transient errors and non-recoverable permission/network/audio/client errors.
 - Commits:
-  - `2408536266c614e937ed63accb5ed98a1aebbd43` — extract voice recovery policy.
-  - `cc549a2374490472ff08e9188440607725b17950` — use recovery policy in live voice screen.
-  - `3ab6d196d28d982a6fe905e6cc5e0c02d72c1e32` — add recovery policy tests.
+  - `2408536266c614e937ed63accb5ed98a1aebbd43`
+  - `cc549a2374490472ff08e9188440607725b17950`
+  - `3ab6d196d28d982a6fe905e6cc5e0c02d72c1e32`
+
+### Current run: stale callback and lifecycle protection
+
+- Added pure policy `shouldRestartVoiceSession(continuousListening, generationMatches, recognizerAvailable)`.
+- All three delayed restart paths (recognition error, blank recognition result, and post-translation restart) now check the session generation and recognizer identity before restarting. A stop or new listening session invalidates previously scheduled restarts.
+- Incremented the voice session generation when a new listening session begins and when the user presses Stop.
+- Added a regression test covering valid restart and each invalidation condition.
+- On screen disposal, invalidate the current translation request and disable continuous listening before cancelling/destroying the recognizer. This prevents a late translation callback from updating the disposed screen.
+- Commits:
+  - `7aa195eb0f38fac17fa2ffa4c8c38499ddd8611b` — extract stale-session restart guard.
+  - `0be74bcf5b7db0db45b99ff2dfd251b74ca5f242` — guard all delayed restart paths and invalidate on stop/new session.
+  - `c8e87c6f767c14db414b67a6fe0c0b340f19bb8a` — test stale-session restart guard.
+  - `4220acd3460e1e1e2ef0e3cfefd1a92872257782` — invalidate translation callback on screen disposal.
 
 ## CI verification
 
-- Previous review-related commits through `4c72e3ae504bd90ae26ce9d3cb93721241b7182a` are covered by successful run #109 (run ID `52104223262`).
-- The three voice commits above require exact-SHA CI verification. Do not infer their status from run #109.
-- Latest known branch head at the start of this handoff update: `3ab6d196d28d982a6fe905e6cc5e0c02d72c1e32`.
+- Run #113, ID `52105144679`, exact SHA `841abf962b1d859e65477dfb134633397a234bc8`: **success**, including unit tests.
+- Run #114, ID `52105540696`, exact SHA `7aa195eb0f38fac17fa2ffa4c8c38499ddd8611b`: in progress at last check.
+- Run #115, ID `52105553204`, exact SHA `0be74bcf5b7db0db45b99ff2dfd251b74ca5f242`: in progress at last check.
+- Run #116, ID `52105569273`, exact SHA `c8e87c6f767c14db414b67a6fe0c0b340f19bb8a`: queued at last check.
+- Latest disposal change `4220acd3460e1e1e2ef0e3cfefd1a92872257782`: exact-SHA run not yet visible at last check.
+- Do not claim the four latest voice commits passed until their own exact-SHA runs complete successfully.
 
-## Next work — remain on voice phase
+## Next work — stay on voice phase
 
-1. Verify the exact SHA CI run for the latest voice commit and inspect any failed job logs.
-2. Audit recognition callback races and lifecycle handling: delayed restart callbacks, stop during translation, screen disposal, and switching modes while callbacks are pending.
-3. Audit translation completion and fallback handling for empty/unknown text, cancellation, and stale callbacks; add focused tests where logic can be extracted safely.
-4. Review TTS readiness/language availability and playback error UX, then verify the conversation history and face-to-face alignment.
-5. Only after voice behavior is covered by tests and device validation, proceed to the text translation module, then photo translation.
+1. Poll runs #114–#116 and locate the exact-SHA run for `4220acd...`; inspect failed job logs and repair root causes.
+2. Review TTS initialization races, language availability and playback failures; surface a clear fallback status rather than silently doing nothing.
+3. Audit translation empty/unknown/error fallback behavior and ensure no invalid phrase is added to conversation history.
+4. Review conversation history, replay language and face-to-face layout; add focused tests for extracted logic.
+5. Continue with device validation when a suitable Android device is available. Only after voice is complete and evidenced, proceed to text translation, then photo translation.
 
 ## Product constraints
 
 - Keep the app simple for a near-beginner.
 - Preserve automatic Chinese/English direction detection, continuous listening, and face-to-face dialogue.
-- Do not add complex review intervals. Existing review changes are historical work and are not the current development phase.
-- Never claim real-device validation without performing it.
+- Do not add complex review intervals. Review changes are historical and are not the current phase.
+- Never claim real-device validation or APK generation without performing it.
 
 ## Handoff protocol
 
-At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before every write, fetch the latest branch and target file SHA. Write only to `feature/next-stage-foundation`. Do not stack dependent changes on an unverified or failed commit. Complete multiple meaningful voice-flow improvements in the available run time, then save code and progress.
+At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before every write, fetch latest branch and target file SHA. Write only to `feature/next-stage-foundation`; never modify main or merge PR #3 without explicit approval. Continue multiple meaningful voice-flow work packages within the platform's available run time, and save progress before ending.
