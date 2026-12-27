@@ -177,8 +177,8 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         val key = "assessment_attempts"
         val entry = "${System.currentTimeMillis()}|${type}|${total}|${correct.coerceIn(0, total)}"
         val previous = preferences.getString(key, "").orEmpty()
-        val updated = (if (previous.isBlank()) listOf(entry) else previous.split("\\n") + entry).takeLast(200)
-        preferences.edit().putString(key, updated.joinToString("\\n")).apply()
+        val updated = (if (previous.isBlank()) listOf(entry) else previous.split("\n") + entry).takeLast(200)
+        preferences.edit().putString(key, updated.joinToString("\n")).apply()
     }
 
     fun assessmentAttemptCount(): Int =
