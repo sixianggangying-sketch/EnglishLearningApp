@@ -131,7 +131,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     DisposableEffect(tts) {
         ttsState.value = tts
         val mainHandler = Handler(Looper.getMainLooper())
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+        runTtsSafely(false) { tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 mainHandler.post {
                     if (ttsInitializationActive.value && isCurrentTtsUtterance(utteranceId, activeTtsUtteranceId)) {
@@ -162,7 +162,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             override fun onError(utteranceId: String?, errorCode: Int) {
                 onError(utteranceId)
             }
-        })
+        }) }
         onDispose {
             ttsInitializationActive.value = false
             ttsReady = false
