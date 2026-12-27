@@ -87,6 +87,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var poweredByGoogle by remember { mutableStateOf(false) }
     var translationRequest by remember { mutableStateOf(0) }
     var voiceSessionGeneration by remember { mutableStateOf(0) }
+    var recognitionGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
@@ -122,15 +123,23 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         recognizerState.value = recognizer
         recognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
                 isListening = true
                 partialText = ""
                 status = if (activeEnglishInput) "正在聆听英语…" else "正在聆听中文…"
             }
-            override fun onBeginningOfSpeech() { status = "正在识别，请继续说话…" }
+            override fun onBeginningOfSpeech() {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                status = "正在识别，请继续说话…"
+            }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { status = "语音输入结束，正在处理…" }
+            override fun onEndOfSpeech() {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
+                status = "语音输入结束，正在处理…"
+            }
             override fun onError(error: Int) {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
                 isListening = false
                 isTranslating = false
                 val recoverable = shouldAutoResumeListening(error, continuousListening)
@@ -168,6 +177,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
             override fun onResults(results: Bundle?) {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
                 isListening = false
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 val recognized = matches?.firstOrNull().orEmpty().trim()
@@ -247,6 +257,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) {
+                if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
                 partialText = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -254,6 +265,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         onDispose {
             // Ignore any translation callback that completes after this screen leaves composition.
             translationRequest++
+            voiceSessionGeneration++
             continuousListening = false
             recognizer?.cancel()
             recognizer?.destroy()
@@ -269,6 +281,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
         translationRequest++
         voiceSessionGeneration++
+        recognitionGeneration = voiceSessionGeneration
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
