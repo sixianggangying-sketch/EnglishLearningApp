@@ -45,6 +45,14 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun permissionResultAfterStopCannotRestartRecognition() {
+        val permissionRequestGeneration = 20
+        val generationAfterStop = 21
+        assertFalse(isCurrentVoiceCallback(permissionRequestGeneration, generationAfterStop))
+        assertTrue(isCurrentVoiceCallback(permissionRequestGeneration, permissionRequestGeneration))
+    }
+
+    @Test
     fun immutableListenerGenerationRejectsCallbacksFromPreviousSessions() {
         val capturedFirstSession = 41
         val currentSessionAfterRestart = 42
