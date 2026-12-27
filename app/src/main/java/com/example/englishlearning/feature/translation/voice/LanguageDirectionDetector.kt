@@ -50,6 +50,10 @@ internal fun isTtsInitializationSuccessful(result: Int): Boolean =
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
 
+/** Playback is allowed only after engine initialization and locale availability both succeed. */
+internal fun isTtsPlaybackAvailable(engineReady: Boolean, languageResult: Int): Boolean =
+    engineReady && isTtsLanguageAvailable(languageResult)
+
 /** A listener wrapper that permanently binds callbacks to the generation that installed it. */
 internal fun isRecognitionSessionCurrent(capturedGeneration: Int, currentGeneration: Int): Boolean =
     capturedGeneration == currentGeneration
