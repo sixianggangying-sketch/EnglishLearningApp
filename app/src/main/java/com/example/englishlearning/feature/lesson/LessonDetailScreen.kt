@@ -115,6 +115,7 @@ internal fun LessonDetailPage(
                         modifier = Modifier.clickable {
                             if (unfamiliar) savedUnfamiliar.remove(itemKey) else savedUnfamiliar.add(itemKey)
                             progress.replace(ProgressCollection.UNFAMILIAR, savedUnfamiliar.toSet())
+                            progress.setMemoryItemActive(itemKey, !unfamiliar)
                         }.padding(vertical = 5.dp)
                     )
                 }
