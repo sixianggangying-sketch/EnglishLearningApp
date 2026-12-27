@@ -6,7 +6,7 @@
 
 - Product: Android English learning app.
 - Only writable branch: `feature/next-stage-foundation`.
-- Voice interaction has source-level implementation and targeted CI evidence; physical-device acceptance is deferred until the main text/photo feature set and integration are complete, per the user's instruction.
+- Voice interaction has passed the current source-level lifecycle audit and targeted exact-SHA CI checks; no major source-level blocker remains. Physical-device acceptance is intentionally deferred until the main text/photo feature set and integration are complete, per the user's instruction.
 - Current priority is text translation and photo translation: close concrete OCR/translation lifecycle gaps, align TTS/error feedback and copy/playback behavior, then perform cross-module regression and app integration.
 - Sequence: voice source/CI baseline → text translation → photo translation → cross-module consistency and full-app regression → final Debug/Release APK build and device acceptance.
 - Keep review features paused unless a defect blocks translation integration.
@@ -917,3 +917,19 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Manifest audit confirms Android package-visibility queries are present for both `android.speech.RecognitionService` and `android.intent.action.TTS_SERVICE`; no manifest change needed.
 - Current branch HEAD before this progress update: `871581d4890c2fcff2942924de5a31b42187e768`. PR #3 remains open/draft/unmerged; base `main`; no main writes. No APK built/installed; no device-level acceptance.
 - Next: poll #290–#294 exact-SHA runs and inspect logs for failures. Continue only with reproducible voice-lifecycle issues; then voice-stage acceptance and device testing are still required before moving to text/photo integration or APK packaging.
+
+
+## Phase transition checkpoint — voice source baseline accepted; text/photo integration active (2026-12-27)
+
+- Rechecked branch `feature/next-stage-foundation`: HEAD `2903dee0626c42fce6f9380ef79721386b7009e6`. PR #3 remains open, draft, and unmerged; base is `main`. No main-branch writes and no merge.
+- Voice source-level gate: the callback-completion fence, immutable generation-bound listener, stale translation callback protection, stop/restart invalidation, TTS exception handling, recognizer readiness handling, and bounded retry policy have targeted regression coverage. No major source-level blocker was found in this audit. This is not physical-device acceptance; OEM recognition-service behavior, microphone permissions, real continuous listening, and TTS playback still need device validation later.
+- Exact-SHA Actions reconciliation for the latest voice work:
+  - #290 / `52120366737`, SHA `f8f39052911eac1d62315d1639f86f50be9db96b`: **success**; Android job, course validation, project/feature-contract validation, and unit tests passed.
+  - #291 / `52120377801`, SHA `f6980be0e07b7842d58dc20f893c0aa8b5003140`: **success**; all Android validation and unit-test steps passed.
+  - #292 / `52120387008`, SHA `1f1c415cebc183028046e68a9e296faa4f0cb3d5`: **success**; all Android validation and unit-test steps passed.
+  - #293 / `52120414544`, SHA `63d0aa2f38bf35a6ac60812a3f8ecaf5c2be07ef`: **failure** in unit tests only. The existing test still expected recognizer-busy to be transient; the implementation intentionally removed unbounded busy retries.
+  - #294 / `52120425180`, SHA `871581d4890c2fcff2942924de5a31b42187e768`: **success**; regression test was updated to assert busy does not trigger automatic retry, and all Android validation/unit-test steps passed.
+  - #295 / `52120517538`, SHA `2903dee0626c42fce6f9380ef79721386b7009e6`: **success**; latest progress-doc commit validated.
+- Phase decision: proceed to **text translation → photo translation → cross-module consistency/full-app regression**. Do not spend more time on speculative voice refactoring unless a reproducible defect appears. Physical-device acceptance remains a later integration gate, not a claimed pass.
+- APK: none built or installed yet.
+- Next concrete work: audit text translation request/model-download/TTS lifecycle and stale callbacks; then audit photo OCR/translation request invalidation, recognizer cleanup, and failure recovery. Add focused tests only for reproducible gaps, and keep each commit's CI tied to its exact SHA.
