@@ -90,6 +90,14 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun staleTerminalCallbackFromPreviousListenCycleIsRejectedAfterRestart() {
+        val firstListenCycle = 51
+        val nextListenCycle = 52
+        assertFalse(isRecognitionSessionCurrent(firstListenCycle, nextListenCycle))
+        assertTrue(isRecognitionSessionCurrent(nextListenCycle, nextListenCycle))
+    }
+
+    @Test
     fun immutableListenerGenerationRejectsCallbacksFromPreviousSessions() {
         val capturedFirstSession = 41
         val currentSessionAfterRestart = 42
