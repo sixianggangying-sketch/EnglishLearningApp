@@ -123,7 +123,8 @@ private fun EnglishLearningApp(
                         route = AppRoute.Lesson(lessonId, kind)
                     },
                     { route = AppRoute.Review },
-                    { route = AppRoute.Home }
+                    { route = AppRoute.Home },
+                    { route = AppRoute.Settings }
                 )
             }
         }
