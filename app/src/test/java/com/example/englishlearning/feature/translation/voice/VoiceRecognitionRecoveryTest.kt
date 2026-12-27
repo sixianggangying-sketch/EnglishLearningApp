@@ -38,6 +38,15 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun recognitionCompletionGateRejectsDuplicateTerminalCallbacksAndResetsForNextListen() {
+        val gate = RecognitionCompletionGate()
+        assertTrue(gate.tryComplete())
+        assertFalse(gate.tryComplete())
+        gate.reset()
+        assertTrue(gate.tryComplete())
+    }
+
+    @Test
     fun staleRecognitionCallbacksAreIgnoredAfterSessionChanges() {
         assertTrue(isCurrentVoiceCallback(7, 7))
         assertFalse(isCurrentVoiceCallback(6, 7))
