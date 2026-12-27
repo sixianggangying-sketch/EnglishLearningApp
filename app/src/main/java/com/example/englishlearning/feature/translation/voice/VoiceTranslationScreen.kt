@@ -94,6 +94,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
     var activeTtsUtteranceId by remember { mutableStateOf<String?>(null) }
+    var ttsUtteranceSequence by remember { mutableStateOf(0) }
     val ttsInitializationActive = remember(context) { mutableStateOf(true) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
@@ -275,8 +276,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
                         if (isTtsLanguageAvailable(languageResult)) {
-                            activeTtsUtteranceId = "live-translation"
-                            val speakResult = spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
+                            ttsUtteranceSequence++
+                            val utteranceId = createTtsUtteranceId("live-translation", ttsUtteranceSequence)
+                            activeTtsUtteranceId = utteranceId
+                            val speakResult = spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                             if (!isTtsSpeakAccepted(speakResult ?: TextToSpeech.ERROR)) {
                                 activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
@@ -472,13 +475,17 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                         val result = tts.setLanguage(language)
                         if (isTtsLanguageAvailable(result)) {
-                            activeTtsUtteranceId = "live-replay"
-                            val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "live-replay")
+                            ttsUtteranceSequence++
+                            val utteranceId = createTtsUtteranceId("live-replay", ttsUtteranceSequence)
+                            activeTtsUtteranceId = utteranceId
+                            val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                             if (!isTtsSpeakAccepted(speakResult)) {
                                 activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
+                            tts.stop()
+                            activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
                     }, enabled = ttsReady && translatedText.isNotBlank()) {
@@ -536,10 +543,12 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                             val result = tts.setLanguage(language)
                             if (isTtsLanguageAvailable(result)) {
-                                val utteranceId = "conversation-${index}"
+                                ttsUtteranceSequence++
+                                val utteranceId = createTtsUtteranceId("conversation-${index}", ttsUtteranceSequence)
                                 activeTtsUtteranceId = utteranceId
                                 val speakResult = tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                                 if (!isTtsSpeakAccepted(speakResult)) {
+                                    activeTtsUtteranceId = null
                                     status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                                 }
                             } else {
