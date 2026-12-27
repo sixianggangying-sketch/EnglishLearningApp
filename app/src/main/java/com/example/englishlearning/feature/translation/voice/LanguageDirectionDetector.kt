@@ -117,3 +117,13 @@ internal fun canCopyVoiceTranslation(translatedText: String, isTranslating: Bool
 /** Replay is available only for a complete translation and an initialized TTS engine. */
 internal fun canReplayVoiceTranslation(ttsReady: Boolean, translatedText: String): Boolean =
     ttsReady && isUsableVoiceTranslation(translatedText)
+
+/** Explain why a voice session cannot start; null means both dependencies are ready. */
+internal fun voiceRecognitionStartFailureMessage(
+    recognizerAvailable: Boolean,
+    listenerReady: Boolean
+): String? = when {
+    !recognizerAvailable -> "当前手机没有可用的语音识别服务，请安装或启用系统语音输入服务。"
+    !listenerReady -> "语音识别监听器尚未准备好，请稍后重试。"
+    else -> null
+}
