@@ -53,4 +53,15 @@ class AssessmentEngineTest {
         )
         assertEquals(listOf(0, 1, 2), questions.map { it.sourceIndex })
     }
+
+    @Test
+    fun mistakeQuestionsResolveOnlySavedOriginalQuestionIndexes() {
+        val lessons = listOf(lesson("done-a", 3), lesson("done-b", 2))
+        val mistakes = AssessmentEngine.mistakeQuestions(
+            lessons, setOf("done-a#1", "done-b#0", "unknown#4")
+        )
+        assertEquals(listOf("done-a", "done-b"), mistakes.map { it.lessonId })
+        assertEquals(listOf(1, 0), mistakes.map { it.sourceIndex })
+        assertEquals(listOf("Question 1", "Question 0"), mistakes.map { it.practice.question })
+    }
 }
