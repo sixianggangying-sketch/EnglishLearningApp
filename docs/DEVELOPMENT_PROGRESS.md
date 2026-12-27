@@ -1155,3 +1155,26 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - #320–#328 are now confirmed **success** (see the preceding checkpoint); #323's service-availability gate and #320–#322 TTS status race are verified. #325–#328 replay gating and conversation-clear fencing are also verified.
 - Next: poll #331–#337 to terminal states and inspect any failures. Continue the voice acceptance audit; real device validation is still required before declaring the voice module fully accepted.
 - PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
+
+
+## Voice background TTS-state completion (2026-12-27)
+
+- Extended the background-transition active-work policy to include active TTS playback. If the app is backgrounded while a user-initiated replay is speaking, the existing ON_STOP handler now correctly reports that voice activity was stopped after calling TTS stop.
+  - `842c7e84dfc55445358e8f04eee31b8a803911e3` — include active TTS in `hadActiveVoiceWork`.
+  - `a6a38503a3821a63000ccbfa7c3a644a1d6aeff8` — pass the current utterance state from the voice screen.
+  - `bc9ab3ad4175c2b7065cf00afb55ab1cc14a7f80` — regression test for active TTS playback.
+- CI reconciliation:
+  - #331 / `52123913076`, SHA `f8162fca8024b699221bc1d933f0745d5f7397c6`: **success**.
+  - #332 / `52123971588`, SHA `86f4a446bf00f68ea0fb314c8f64cba3111f6f11`: **success**.
+  - #333 / `52124037916`, SHA `6ef476b708a62033d90059886903f96232323d69`: **in progress**.
+  - #334 / `52124089188`, SHA `d183eefb6959f0b1cc666d5a5f10c83445c80fd5`: **in progress**.
+  - #335 / `52124119730`, SHA `df7ca109273428144ef6e2d069b22a577aa40378`: **in progress**.
+  - #336 / `52124130995`, SHA `2bbd81aa5ac00bda43b80da63afe3bbb58e4abe8`: **in progress**.
+  - #337 / `52124141664`, SHA `4cfd5cade08a5c0fb76c6a9257411d9771cbfa7e`: **in progress**.
+  - #338 / `52124175756`, SHA `da923582564247d7fb38f8b6dc52b3dcd1e222cd`: **in progress**.
+  - #339 / `52124228614`, SHA `842c7e84dfc55445358e8f04eee31b8a803911e3`: **in progress**.
+  - #340 / `52124240005`, SHA `a6a38503a3821a63000ccbfa7c3a644a1d6aeff8`: queued at last check.
+  - Exact-SHA run for `bc9ab3ad4175c2b7065cf00afb55ab1cc14a7f80` had not yet appeared at last check; query again.
+- No CI failures observed so far in this group. The unit-test steps for #333–#339 were still running at the last job poll; do not mark them passed until terminal.
+- Next: poll #333–#341 and inspect any failed job logs. Continue voice-first; device acceptance remains outstanding.
+- PR #3 remains open/draft/unmerged. No main writes. No APK built or installed; no physical-device acceptance performed.
