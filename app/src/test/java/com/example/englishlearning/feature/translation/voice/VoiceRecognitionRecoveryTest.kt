@@ -75,6 +75,15 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun ttsPlaybackRequiresReadyEngineAndSupportedLocale() {
+        assertTrue(isTtsPlaybackAvailable(true, TextToSpeech.LANG_AVAILABLE))
+        assertTrue(isTtsPlaybackAvailable(true, TextToSpeech.LANG_COUNTRY_AVAILABLE))
+        assertFalse(isTtsPlaybackAvailable(false, TextToSpeech.LANG_AVAILABLE))
+        assertFalse(isTtsPlaybackAvailable(true, TextToSpeech.LANG_MISSING_DATA))
+        assertFalse(isTtsPlaybackAvailable(true, TextToSpeech.LANG_NOT_SUPPORTED))
+    }
+
+    @Test
     fun ttsLanguageAvailabilityAcceptsAvailableLocalesOnly() {
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_AVAILABLE))
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_AVAILABLE))
