@@ -91,7 +91,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
-    val ttsInitializationActive = remember { mutableStateOf(true) }
+    val ttsInitializationActive = remember(context) { mutableStateOf(true) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
     val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
     val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
