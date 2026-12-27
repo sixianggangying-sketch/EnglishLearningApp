@@ -31,7 +31,7 @@ internal fun MyPage(
     completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
     progress: LearningProgressRepository,
     allLessons: List<Lesson>,
-    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onBack: () -> Unit
+    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit, onBack: () -> Unit
 ) {
     var dailyGoal by remember(progress) { mutableFloatStateOf(progress.dailyGoalMinutes().toFloat()) }
     val todayMinutes = progress.todayStudyMinutes()
@@ -80,7 +80,7 @@ internal fun MyPage(
             )
             if (dailyTasks.isEmpty()) Text("课程内容暂不可用，任务将在课程加载后生成。", color = Muted, fontSize = 12.sp)
             else dailyTasks.forEach { task ->
-                Row(Modifier.fillMaxWidth().clickable { onTaskLesson(task.lessonId) }.padding(vertical = 10.dp),
+                Row(Modifier.fillMaxWidth().clickable { if (task.kind == DailyTaskKind.REVIEW) onTaskReview() else onTaskLesson(task.lessonId) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(if (task.completed) "✓" else "○", color = if (task.completed) Accent else Muted, fontSize = 20.sp)
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
@@ -197,6 +197,7 @@ internal fun ReviewPage(
     onLesson: (Lesson) -> Unit, onBack: () -> Unit
 ) {
     var mode by remember { mutableStateOf("memory") }
+    var memoryRefresh by remember { mutableIntStateOf(0) }
     val unfamiliarKeys = progress.ids(ProgressCollection.UNFAMILIAR)
     val favoriteKeys = progress.ids(ProgressCollection.FAVORITES)
     val mistakeKeys = progress.ids(ProgressCollection.MISTAKES)
@@ -213,7 +214,7 @@ internal fun ReviewPage(
         }
         when (mode) {
             "memory" -> {
-                val dueItems = progress.dueMemoryItems(allLessons)
+                val dueItems = remember(progress, allLessons, memoryRefresh) { progress.dueMemoryItems(allLessons) }
                 if (dueItems.isEmpty()) {
                     Text("今天没有到期的记忆内容。标记不熟悉的单词后，会自动加入复习计划。",
                         color = Muted, modifier = Modifier.padding(vertical = 18.dp))
@@ -223,8 +224,8 @@ internal fun ReviewPage(
                         Text(entry.item.translation, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                         Text(entry.lesson.title, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false) }) { Text("还不熟") }
-                            Button(onClick = { progress.recordMemoryRecall(entry.key, true) }) { Text("已经记住") }
+                            OutlinedButton(onClick = { progress.recordMemoryRecall(entry.key, false); memoryRefresh++ }) { Text("还不熟") }
+                            Button(onClick = { progress.recordMemoryRecall(entry.key, true); memoryRefresh++ }) { Text("已经记住") }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
