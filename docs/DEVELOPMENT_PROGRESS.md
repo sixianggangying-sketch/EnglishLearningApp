@@ -591,3 +591,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Do not claim the three new commits have passed CI until each exact-SHA run completes successfully. Poll #227 and #228, then confirm the run for `e0b6d88b38a91ca310f9b218ea5bcad680479706`.
 - Current branch HEAD at checkpoint: `e0b6d88b38a91ca310f9b218ea5bcad680479706`; PR #3 remains open, draft and unmerged.
 - No APK was requested for installation; no physical-device testing was performed in this execution.
+
+## Follow-up execution: bidirectional offline translation and UI consistency
+- Confirmed exact-SHA CI:
+  - `877a8fcdca254f8ac281d8a33322c29acfe27f8b`: run #227 / `52114979303` completed successfully; validation, unit tests and Debug APK build/upload all passed.
+  - `e0b6d88b38a91ca310f9b218ea5bcad680479706`: run #229 / `52115009213` completed successfully; validation and unit tests passed with APK packaging removed from this workflow.
+  - `f016433c1bcf40f66c497ea86c09636fa68711bf`: run #230 / `52115033497` completed successfully; validation and unit tests passed.
+  - `546a6b7a1f3cc77d783826440c8bc103f1f15fde`: run #228 / `52114994291` had passed validation and unit tests; APK packaging was still running at last poll. It predates the workflow change and still includes APK steps.
+- New concrete defect found: model-preparation UI previously downloaded only English→Chinese while setting a single global `model_ready` flag. It could therefore claim offline translation was ready for both directions after only one direction's model was present.
+- Fixed model preparation to download both ML Kit language-pair models sequentially and only mark the full offline setup ready after both succeed. Individual successful translations now persist readiness for their own direction, and the UI reports full readiness only when both are present.
+  - `b950a858ceb7e46ba31e2f04446f482d9b08a404`: run #231 / `52115313413`, in progress at last poll.
+  - `80d78a35419fc4f81b354e6804f7ebb82a6349e6`: run #234 / `52115377147`, in progress at last poll.
+  - `228864c3c6e3008845452454a01d550038d1dfad`: run #236 / `52115404243`, queued at last poll.
+- Aligned text and photo translation primary action labels to “开始翻译” rather than implying a separate online Google Translate app; attribution still identifies Google ML Kit/Translate support where applicable.
+  - `d97e1d60264a05dea61d7c540df8974559a320b1`: run #232 / `52115323519`, queued at last poll.
+  - `c00baa822c7d3436c2a042c7d56285b2e92b0527`: workflow dispatch was not yet visible at last poll.
+  - `51d928ca209123903c3b3f73421c26f8d3696129`: run #235 / `52115393050`, in progress at last poll.
+- Added a pure readiness rule and regression test verifying that both language directions are required before showing full offline readiness. Commit `6a74160395db912e1972bb1ab50b593ce2b6afc4`; exact-SHA run not yet visible at last poll.
+- Earlier progress entries that say “do not advance until phone acceptance” are superseded by the user's explicit instruction to defer APK installation and physical-device acceptance until the main text/photo and integration work is complete.
+- Current branch HEAD at checkpoint: `6a74160395db912e1972bb1ab50b593ce2b6afc4`; PR #3 remains open, draft and unmerged.
+- APK installation and physical-device acceptance remain deferred. The next work is to inspect voice/text/photo shared translation behavior, TTS and copy consistency, camera/gallery error recovery, then poll every exact-SHA CI run and address any failures.
