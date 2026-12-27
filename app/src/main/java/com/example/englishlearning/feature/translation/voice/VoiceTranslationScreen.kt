@@ -251,6 +251,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = "正在启动语音识别…"
         } catch (_: Exception) {
             isListening = false
+            continuousListening = false
             status = "无法启动语音识别，请稍后重试。"
         }
     }
@@ -260,7 +261,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             continuousListening = pendingContinuous
             beginListening(pendingEnglishInput, pendingAutoDetect)
         }
-        else status = "需要麦克风权限才能进行语音翻译。"
+        else {
+            continuousListening = false
+            status = "需要麦克风权限才能进行语音翻译。"
+        }
     }
 
     fun requestAndListen(englishInput: Boolean, autoDetect: Boolean = false, continuous: Boolean = false) {
