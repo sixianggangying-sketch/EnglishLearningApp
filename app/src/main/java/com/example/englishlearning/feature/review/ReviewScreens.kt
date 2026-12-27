@@ -130,6 +130,7 @@ internal fun ReviewPage(
     var selectedAnswer by remember { mutableStateOf<String?>(null) }
     var answerChecked by remember { mutableStateOf(false) }
     var revealMemory by remember { mutableStateOf(false) }
+    var skippedMemoryKeys by remember { mutableStateOf(emptySet<String>()) }
 
     val dueItems = remember(progress, allLessons, memoryRefresh) {
         progress.dueMemoryItems(allLessons)
@@ -149,11 +150,21 @@ internal fun ReviewPage(
             modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
 
         Text("记忆复习", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        val nextMemoryKey = nextPendingReviewKey(dueItems.map { it.key }, skippedMemoryKeys)
+        val entry = dueItems.firstOrNull { it.key == nextMemoryKey }
         if (dueItems.isEmpty()) {
-            Text("今天没有到期的记忆内容。", color = Muted,
+            Text("目前没有待复习的记忆内容。", color = Muted,
                 modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+        } else if (entry == null) {
+            Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp))
+                .padding(14.dp)) {
+                Text("本轮已看完", fontWeight = FontWeight.SemiBold)
+                Text("还有 ${dueItems.size} 项保留在待复习列表中。", color = Muted,
+                    fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
+                OutlinedButton(onClick = { skippedMemoryKeys = emptySet(); revealMemory = false },
+                    modifier = Modifier.padding(top = 10.dp)) { Text("再复习一轮") }
+            }
         } else {
-            val entry = dueItems.first()
             Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp))
                 .padding(14.dp)) {
                 Text("待复习 ${dueItems.size} 项", color = Muted, fontSize = 11.sp)
@@ -172,18 +183,17 @@ internal fun ReviewPage(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
                             progress.recordMemoryRecall(entry.key, false)
-                            memoryRefresh++
+                            skippedMemoryKeys = skippedMemoryKeys + entry.key
                             revealMemory = false
-                            if (progress.dueMemoryItems(allLessons).isEmpty()) {
-                                progress.markDailyMemoryReviewCompleted()
-                            }
                         }) { Text("还不熟") }
                         Button(onClick = {
                             progress.recordMemoryRecall(entry.key, true)
+                            skippedMemoryKeys = skippedMemoryKeys - entry.key
                             memoryRefresh++
                             revealMemory = false
                             if (progress.dueMemoryItems(allLessons).isEmpty()) {
                                 progress.markDailyMemoryReviewCompleted()
+                                skippedMemoryKeys = emptySet()
                             }
                         }) { Text("已经记住") }
                     }
