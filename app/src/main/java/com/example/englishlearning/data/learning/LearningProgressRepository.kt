@@ -62,6 +62,12 @@ internal fun updatedMistakeKeys(
     return updated
 }
 
+/** Pure pending-review transition used by the repository and unit tests. */
+internal fun updatedPendingReviewKeys(existing: Set<String>, itemKey: String, remembered: Boolean): Set<String> {
+    if (itemKey.isBlank() || !remembered) return existing
+    return existing - itemKey
+}
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
@@ -165,10 +171,10 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
     @Synchronized
     fun recordMemoryRecall(itemKey: String, remembered: Boolean, date: LocalDate = LocalDate.now()) {
         if (itemKey.isBlank() || !remembered) return
-        val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toMutableSet() ?: mutableSetOf()
-        activeKeys.remove(itemKey)
+        val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toSet() ?: emptySet()
+        val updatedKeys = updatedPendingReviewKeys(activeKeys, itemKey, remembered)
         preferences.edit()
-            .putStringSet("memory_active", activeKeys)
+            .putStringSet("memory_active", updatedKeys)
             .remove("memory_due_$itemKey")
             .remove("memory_interval_$itemKey")
             .apply()
