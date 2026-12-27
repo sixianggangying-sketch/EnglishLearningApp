@@ -104,6 +104,11 @@ private fun EnglishLearningApp(
                     },
                     { route = AppRoute.Profile }
                 )
+                AppRoute.Settings -> SettingsPage(
+                    onAbout = { route = AppRoute.About },
+                    onBack = { route = AppRoute.Profile }
+                )
+                AppRoute.About -> AboutPage(onBack = { route = AppRoute.Settings })
                 AppRoute.Profile -> MyPage(
                     completed.size,
                     progress.count(ProgressCollection.FAVORITES),
