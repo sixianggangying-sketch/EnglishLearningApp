@@ -295,6 +295,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         )
         Button(
             onClick = {
+                runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
                 translationTracker.invalidate()
                 val request = translationTracker.begin()
                 isTranslating = true
