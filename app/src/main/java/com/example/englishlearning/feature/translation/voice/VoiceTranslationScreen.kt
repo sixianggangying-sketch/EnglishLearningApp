@@ -372,8 +372,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             recognitionCycleGeneration++
             permissionRequestGeneration++
             continuousListening = false
-            recognizer?.cancel()
-            recognizer?.destroy()
+            // A failure in cancel must not prevent destroy during disposal.
+            runCatching { recognizer?.cancel() }
+            runCatching { recognizer?.destroy() }
             recognizerState.value = null
             recognitionDelegateState.value = null
         }
