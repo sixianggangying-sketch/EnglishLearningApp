@@ -28,8 +28,12 @@ import java.util.Locale
 @Composable
 internal fun MyPage(
     completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
+    progress: LearningProgressRepository,
     onReview: () -> Unit, onBack: () -> Unit
 ) {
+    var dailyGoal by remember(progress) { mutableFloatStateOf(progress.dailyGoalMinutes().toFloat()) }
+    val todayMinutes = progress.todayStudyMinutes()
+    val goalProgress = (todayMinutes / dailyGoal).coerceIn(0f, 1f)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
@@ -56,10 +60,36 @@ internal fun MyPage(
             "$favorites 项收藏 · $unfamiliar 项不熟悉", onReview)
 
         Text("学习数据", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Text("当前统计来自本机已保存的课程记录。学习时长、连续学习天数和每日目标尚未开始采集，因此暂不显示估算数字，避免误导。", 
-            color = Muted, fontSize = 13.sp, lineHeight = 19.sp,
-            modifier = Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp))
+            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
+        Column(
+            Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                ProfileMetric("今日学习", todayMinutes.toString(), "分钟")
+                ProfileMetric("连续学习", progress.studyStreakDays().toString(), "天")
+                ProfileMetric("累计学习", progress.totalStudyMinutes().toString(), "分钟")
+            }
+            LinearProgressIndicator(
+                progress = { goalProgress },
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                color = Accent,
+                trackColor = Color(0xFFE4EAF2)
+            )
+            Text("今日目标：$todayMinutes / ${dailyGoal.toInt()} 分钟",
+                fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 8.dp))
+            Text("每日学习目标", fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 16.dp))
+            Slider(
+                value = dailyGoal,
+                onValueChange = {
+                    dailyGoal = it
+                    progress.setDailyGoalMinutes(it.toInt())
+                },
+                valueRange = 5f..120f,
+                steps = 22
+            )
+            Text("设置为 ${dailyGoal.toInt()} 分钟 / 天", color = Muted, fontSize = 12.sp)
+        }
         Text("学习记录保存在本机，无需注册账号。", color = Muted, fontSize = 12.sp,
             modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
     }
