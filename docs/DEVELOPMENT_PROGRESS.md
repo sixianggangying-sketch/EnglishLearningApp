@@ -325,9 +325,9 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Added `TranslationCompletionGate` backed by an atomic compare-and-set; translation and offline-model preparation now converge on one terminal completion path. Synchronous failures during model download or translate setup are converted into the normal failure callback. Translator cleanup failure does not suppress the terminal callback; model-ready persistence failure is surfaced as a failure.
 - Added a regression test confirming only one terminal translation completion is accepted.
 - Commits:
-  - `3f1987b5ae8d2d11aca5c2876e682bc9d44fe772` — exception-safe ML Kit translation task completion; run `52109892748` in progress at last poll.
-  - `fe2516695b50abb80d73fab3d9bc59a3353255f1` — one-shot completion gate regression test; run `52109906298` in progress at last poll.
-  - `f183ffa41f76d34b41b746af455f2bd6c533d789` — harden translator close and model-ready persistence failure handling; run `52109929449` in progress at last poll.
+  - `3f1987b5ae8d2d11aca5c2876e682bc9d44fe772` — exception-safe ML Kit translation task completion; run `52109892748`: **success**.
+  - `fe2516695b50abb80d73fab3d9bc59a3353255f1` — one-shot completion gate regression test; run `52109906298`: **success**.
+  - `f183ffa41f76d34b41b746af455f2bd6c533d789` — harden translator close and model-ready persistence failure handling; run `52109929449`: **success**.
   - `fd3ebfca8879c10dbe5ddd7242aac8e0417763f3` — independently observed concurrent commit hardening offline-model preparation completion/cleanup; run `52109979264` in progress. Its changes were reviewed and preserved; no overlapping write was attempted.
 - No failed CI steps were observed at the last poll. Exact-SHA jobs remain in progress, so the above new commits are not yet marked CI-verified.
 - No APK generated; no physical-device validation performed.
