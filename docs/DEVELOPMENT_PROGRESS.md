@@ -647,3 +647,15 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Current HEAD before this progress update: `5f547678fcfa1e68d1d6f51eb9282cecd572fd64`; PR #3 remains open, draft and unmerged.
 - No APK built or installed; physical-device validation remains deferred by user request.
 - Next: poll exact-SHA runs #243–#245 and locate the run for `5f547678...`; inspect any failures and repair from logs. Continue the concrete text/photo integration audit, then update this record with the progress-document commit and its exact-SHA CI state.
+
+
+## CI checkpoint after OCR/TTS integration changes
+- Exact-SHA Actions status at this checkpoint:
+  - `b1f7b1e8c454965eae362e422fce8868130c4288` — run #243 / `52116223698`: **in progress**, Android job at unit tests; project/course validation steps passed.
+  - `41f7c610036b4a55a31a890e4b97be7f4afc08ca` — run #244 / `52116254070`: **in progress**, Android job at unit tests; project/course validation steps passed.
+  - `353d6cb72351b629d421bd8320c6ea429f81ec64` — run #245 / `52116272466`: **in progress**, Android job at unit tests; project/course validation steps passed.
+  - `5f547678fcfa1e68d1d6f51eb9282cecd572fd64` — run #246 / `52116285806`: **in progress**, Android job at unit tests; project/course validation steps passed.
+  - Progress-record commit `1fdec3706c52549bd2f8b4bf7c912298662034cc`: no exact-SHA run visible at this checkpoint.
+- No failures were observed in the four active runs, but none had completed; do not mark them successful until the exact runs complete.
+- Current HEAD before this checkpoint update: `1fdec3706c52549bd2f8b4bf7c912298662034cc`. PR #3 remains open, draft and unmerged.
+- Next run first action: poll runs #243–#246 and locate the workflow for `1fdec370...`; read Android job logs for any failure. Then continue text/photo integration review only where a concrete issue is supported by code or CI evidence.
