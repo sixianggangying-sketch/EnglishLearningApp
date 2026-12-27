@@ -252,7 +252,18 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         Text("实时语音对话", fontSize = 25.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 16.dp))
         Text("自动判断中英输入方向；也可使用下方按钮固定语言", color = Muted, fontSize = 13.sp,
-            modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+            modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("自动识别中英", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                Text("根据识别文字自动切换翻译方向", color = Muted, fontSize = 12.sp)
+            }
+            Switch(checked = autoDetectLanguage, onCheckedChange = { autoDetectLanguage = it })
+        }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(onClick = { requestAndListen(true, false) }, enabled = !isListening && !isTranslating,
