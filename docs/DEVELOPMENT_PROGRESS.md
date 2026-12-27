@@ -762,3 +762,37 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Current HEAD before this progress update: `160f82aad2bd8df406b2346cc5f434e8fa3b2be3`.
 - No APK built or installed; no physical-device validation performed.
 - Next: poll exact-SHA runs #258–#267; inspect any failed job logs, fix root causes, and re-check the latest branch HEAD and PR #3. Continue only with concrete cross-module defects; do not merge PR #3.
+
+## Current execution: real-time voice lifecycle hardening (2026-12-27)
+- Stage order correction: the active priority is **A. real-time voice interaction**. Text/photo translation improvements remain completed work, but they do not prove that the voice stage is complete. Do not advance to final integration/package acceptance until the voice source, tests and exact-SHA CI evidence satisfy its gate.
+- Reconciled the previous text/photo and shared translation work: exact-SHA push runs #258–#268 all completed **successfully**, including their Android jobs and the course-data, project/feature-contract and unit-test steps:
+  - `cf1b1605e36add1ee7d2ca8bcda3741e7e2cbc91` #258 / `52117779932`
+  - `555409b600e7a0b7bf211c1d340f72123a4c1b0b` #259 / `52117787270`
+  - `af95c2dfbb8758b9077a96cdfbf40b4c8bd20c7f` #260 / `52117802346`
+  - `d4890bb6cc6bbe831e47deef41bdf5828ec6f723` #261 / `52117817640`
+  - `a65b4e2c35783db9b385d7531d39bb4ff6f2248c` #262 / `52117822921`
+  - `3d49c1de833ef629b04b0e453a9bca31cd0854d9` #263 / `52117833874`
+  - `e323a4eab04fe0ca88ac2cff3219e0ee6fca8530` #264 / `52117837430`
+  - `8656fbfa26c21f1c816a1f677a20bad1167fc0fd` #265 / `52117865338`
+  - `5f4fe53c39944edf25ee1eedc9fa9c5592d00fca` #266 / `52117893461`
+  - `160f82aad2bd8df406b2346cc5f434e8fa3b2be3` #267 / `52117906935`
+  - `1d605090873e21823add045372c41c1ffa5d602c` #268 / `52117935399`
+- Voice work packages completed in this execution:
+  1. `04408b2e952fdd923615eb33409a4a5b62fea576`: clear stale partial recognition text when SpeechRecognizer reports an error.
+  2. `0b1580e0bf5ca569c05812e1133160b3a94fbd94`: clear the previous turn's visible source/translation/source attribution before each of the three guarded continuous-listening restart paths, so the previous translation is not presented as the current turn.
+  3. `efd7632c14e33020a3a06a95e7b7d9f8b343ae5f`: reset continuous-listening state when recognizer/listener startup is unavailable and remove the button's unconditional “continuous listening enabled” status override.
+  4. `a741857fbfc50f858d9e78efbbc752a45c5ffe7c`: centralize recognizer/listener readiness failure messages in a pure helper.
+  5. `44c339e8cdc5f43745e4448219b7072280e85994`: add unit coverage for missing recognizer, unready listener and the ready case.
+  6. `b2849b5eed2ccfce06f88613056e9c1c604c79b0`: stop any previous TTS utterance before opening the microphone, preventing the app's own spoken translation from being picked up as new input.
+- Exact-SHA Actions state at this checkpoint:
+  - `04408b2e952fdd923615eb33409a4a5b62fea576` — run #269 / `52118848217`: in progress; project/course validation passed, unit tests running.
+  - `0b1580e0bf5ca569c05812e1133160b3a94fbd94` — run #270 / `52118858966`: in progress; Android SDK setup underway.
+  - `efd7632c14e33020a3a06a95e7b7d9f8b343ae5f` — run #271 / `52118874443`: in progress; validation underway.
+  - `a741857fbfc50f858d9e78efbbc752a45c5ffe7c` — run #272 / `52118883324`: in progress; Gradle setup underway.
+  - `44c339e8cdc5f43745e4448219b7072280e85994` — run #273 / `52118891779`: in progress; Android SDK setup underway.
+  - `b2849b5eed2ccfce06f88613056e9c1c604c79b0` — run #274 / `52118910386`: queued.
+  - No failures were observed at the checkpoint. Do not claim these six commits are CI-verified until each exact-SHA run completes successfully.
+- Source-level follow-up still required: review recognition-session transitions under rapid stop/restart and translation callbacks; check the permission-result path, TTS utterance cancellation and continuous-listening re-entry; add regression tests for any reproducible defect. Then perform voice-focused end-to-end acceptance where possible.
+- No APK was built or installed; no physical-device validation was performed.
+- Branch at checkpoint: `feature/next-stage-foundation`, HEAD `b2849b5eed2ccfce06f88613056e9c1c604c79b0`. PR #3 remains open, draft and unmerged. No main-branch writes or PR merge.
+- Next execution first action: poll exact-SHA runs #269–#274 and inspect Android job logs if any fail; then continue the voice lifecycle audit. Do not move to final packaging until the voice-stage gate is met.
