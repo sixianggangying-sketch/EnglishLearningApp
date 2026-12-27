@@ -209,8 +209,7 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
     fun assessmentAttempts(): List<AssessmentAttemptRecord> =
         parseAssessmentAttemptRecords(preferences.getString("assessment_attempts", "").orEmpty())
 
-    fun assessmentAttemptCount(): Int =
-        preferences.getString("assessment_attempts", "").orEmpty().lineSequence().count { it.isNotBlank() }
+    fun assessmentAttemptCount(): Int = assessmentAttempts().size
 
     fun assessmentAccuracyPercent(): Int {
         val attempts = assessmentAttempts()
