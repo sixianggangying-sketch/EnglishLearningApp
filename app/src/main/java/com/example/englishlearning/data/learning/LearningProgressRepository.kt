@@ -188,6 +188,15 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         replace(ProgressCollection.MISTAKES, updated)
     }
 
+    /** Remove one mistake only after the learner answers that saved question correctly. */
+    @Synchronized
+    fun resolveMistake(lessonId: String, questionIndex: Int) {
+        if (lessonId.isBlank() || questionIndex < 0) return
+        val updated = ids(ProgressCollection.MISTAKES).toMutableSet()
+        updated.remove("$lessonId#$questionIndex")
+        replace(ProgressCollection.MISTAKES, updated)
+    }
+
     /** Records assessment mistakes against the original lesson question indexes. */
     @Synchronized
     fun recordAssessmentMistakes(lessonId: String, correctQuestionIndexes: Set<Int>, questionCount: Int) {
