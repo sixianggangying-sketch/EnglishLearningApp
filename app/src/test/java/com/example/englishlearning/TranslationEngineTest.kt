@@ -7,6 +7,14 @@ import org.junit.Test
 
 class TranslationEngineTest {
     @Test
+    fun offlineReadinessRequiresBothLanguageDirections() {
+        assertFalse(areBothTranslationDirectionsReady(true, false))
+        assertFalse(areBothTranslationDirectionsReady(false, true))
+        assertFalse(areBothTranslationDirectionsReady(false, false))
+        assertTrue(areBothTranslationDirectionsReady(true, true))
+    }
+
+    @Test
     fun offlineTranslationNormalizesEnglishCaseWhitespaceAndPunctuation() {
         assertEquals("你好", translateOffline("  HELLO!!! ").first)
         assertEquals("离线常用表达", translateOffline("  HELLO!!! ").second)
