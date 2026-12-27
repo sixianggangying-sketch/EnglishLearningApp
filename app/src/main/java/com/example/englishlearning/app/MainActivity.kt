@@ -111,7 +111,12 @@ private fun EnglishLearningApp(
                     progress.count(ProgressCollection.HISTORY),
                     progress.count(ProgressCollection.MISTAKES),
                     progress,
+                    allLessons,
                     { route = AppRoute.Review },
+                    { lessonId ->
+                        val kind = if (beginner.any { it.id == lessonId }) CourseKind.BEGINNER else CourseKind.DAILY_TRAVEL
+                        route = AppRoute.Lesson(lessonId, kind)
+                    },
                     { route = AppRoute.Home }
                 )
             }
