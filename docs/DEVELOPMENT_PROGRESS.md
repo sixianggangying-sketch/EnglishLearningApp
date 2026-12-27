@@ -155,3 +155,27 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Important follow-up review note: the current recognition listener reads Compose state variables when callbacks arrive. Although generation checks exist, the callback generation is not yet captured immutably per recognizer session; a future callback-lifecycle refactor must ensure old callbacks cannot observe a newly updated generation. Do not claim the stale-callback protection is fully proven until this is corrected and tested.
 - No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA runs #129–#134; investigate any failures. Refactor recognizer listener ownership so each session's listener captures an immutable generation, add a deterministic regression test, then re-check stop/restart and disposal. Keep voice as the active phase.
+
+## Current execution: immutable recognition listener and translation callback guards
+- CI follow-up:
+  - `b8684249e6fbc9a5d66a762c2892553e669ffe8e` — run #132 / `52107379185`: **success**.
+  - `686e27b5711832b8d8f5c1e2b775c21a2092e36d` — run #133 / `52107389125`: **success**.
+  - `d64c135ddd3cffe60b9a5d63ccea16029bcd83d2` — run #134 / `52107398761`: **success**.
+- Recognition listener lifecycle refactor:
+  - Added `GenerationGuardedRecognitionListener`, which captures an immutable session generation when installed and rejects callbacks when the active generation changes.
+  - The screen now retains the delegate and installs a fresh generation-bound wrapper immediately before each new recognition session starts. Continuous-listening restarts stay within the same session; Stop, new sessions and disposal invalidate the captured generation.
+  - Added deterministic policy tests for old-session callback rejection and disposal invalidation.
+  - Commits: `034ad03f31e5350fd35f291f93ea934e17642936` (guarded listener), `b3940ddad77ebf8918235e7553a8181616d0ad44` (per-session installation), `214326dd412c6433d0c4d93151e9b14579751ed9` (regression tests).
+- Translation callback ordering:
+  - Extracted `isCurrentTranslationRequest`, applied it to ML Kit translation completion, and added tests that older requests cannot replace newer results.
+  - Commits: `05b01a28a11727e7b04ac074bcf5d18e193d6c1b` (policy), `7815490f4f5c01a8da62c0f2cffc95c49817fe27` (screen guard), `8a1411a9cf8a3f8221b34ff68fade5382ae37349` (tests).
+- Exact-SHA CI at last check:
+  - `034ad03f...` — run #135 / `52107599186`: in progress.
+  - `b3940dda...` — run #136 / `52107617412`: in progress.
+  - `214326dd...` — run #137 / `52107637307`: in progress.
+  - `05b01a28...` — run #138 / `52107656468`: in progress.
+  - `7815490f...` — run #139 / `52107667437`: queued.
+  - `8a1411a9...` — exact-SHA run not yet visible.
+- Prior callback/TTS runs #129–#134 are now completed successfully. No CI failure found in this check.
+- No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA runs #135–#140; inspect any failed job logs. Then audit recognizer teardown/recreation and translation request invalidation under stop/dispose, and continue TTS completion/error handling. Voice phase remains active.
