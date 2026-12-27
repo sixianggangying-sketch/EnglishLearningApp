@@ -994,3 +994,21 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - The exact-SHA run for `cedb4c65b5ff67708a1d534622d662680556df30` had not yet appeared in the run listing at the last check; query again before recording its run number/state.
 - Next: poll #306–#310 to terminal state; read failure logs and fix any root cause. Continue the cross-module regression audit, particularly input edits during TTS playback, cancellation/re-entry and stale model-download callbacks.
 - PR #3 remains open/draft/unmerged; branch remains `feature/next-stage-foundation`. No main writes. No APK built or installed; no physical-device acceptance performed.
+
+
+## Follow-up: stop stale speech before replacement translations (2026-12-27)
+
+- Extended the TTS lifecycle correction: starting a new text or photo translation now stops any speech still playing from the previous result before beginning the replacement request.
+  - `80624b8e105d50a5776eb1df675722dc8a1c50c7` — text translation stops prior speech before a new translation.
+  - `08f2cd7307db5449a81c1f23ad91cec9e38d262b` — photo translation stops prior speech before a new translation.
+- The same shared exception-safe TTS wrapper is used, so a speech service exception cannot prevent the new translation request from starting.
+- Exact-SHA CI at this checkpoint:
+  - #306 / `52122476809`, SHA `338e4cb4cfc05581516d7f35749ccc426044fa4e`: **in progress**.
+  - #307 / `52122486784`, SHA `e6e90a5634897f761ba5e4969eee1f5e4cb69800`: **in progress**.
+  - #308 / `52122496596`, SHA `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075`: **in progress**.
+  - #309 / `52122531587`, SHA `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6`: **in progress**.
+  - #310 / `52122541365`, SHA `cedb4c65b5ff67708a1d534622d662680556df30`: **in progress**.
+  - The run for SHA `80624b8e105d50a5776eb1df675722dc8a1c50c7` was queued (#312 / `52122608070`) at the last check.
+  - The exact-SHA run for `08f2cd7307db5449a81c1f23ad91cec9e38d262b` had not yet appeared; query again before recording its run number or status.
+- Next: poll #306–#313, including the progress-document commit and the current HEAD, until terminal. Repair any failure from its job logs. Continue cross-module regression and verify the final branch HEAD against its own CI.
+- PR #3 remains open and unmerged; no main-branch writes. No APK built or installed; no physical-device acceptance performed.
