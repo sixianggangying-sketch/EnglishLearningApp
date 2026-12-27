@@ -68,7 +68,7 @@ class AssessmentEngineTest {
     @Test
     fun assessmentHistoryParserIgnoresMalformedRecordsAndReturnsNewestFirst() {
         val records = parseAssessmentAttemptRecords(
-            "100|UNIT|4|3\\ninvalid\\n200|STAGE|5|5\\n300|UNIT|0|0\\n400|STAGE|2|3"
+            "100|UNIT|4|3\ninvalid\n200|STAGE|5|5\n300|UNIT|0|0\n400|STAGE|2|3"
         )
         assertEquals(listOf(200L, 100L), records.map { it.timestampMillis })
         assertEquals(listOf(100, 75), records.map { it.percent })
