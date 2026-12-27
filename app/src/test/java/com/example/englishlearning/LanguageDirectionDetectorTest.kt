@@ -38,4 +38,10 @@ class LanguageDirectionDetectorTest {
         assertTrue(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.SUCCESS))
         assertFalse(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.ERROR))
     }
+
+    @Test
+    fun ttsSpeakRequestMustBeAccepted() {
+        assertTrue(isTtsSpeakAccepted(android.speech.tts.TextToSpeech.SUCCESS))
+        assertFalse(isTtsSpeakAccepted(android.speech.tts.TextToSpeech.ERROR))
+    }
 }
