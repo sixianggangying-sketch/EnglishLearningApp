@@ -83,6 +83,15 @@ class TranslationEngineTest {
         assertFalse(fallback.poweredByGoogle)
     }
     @Test
+    fun invalidatedOcrRequestCannotOverwriteManualTextEdits() {
+        val recognitionTracker = TranslationRequestTracker()
+        val request = recognitionTracker.begin()
+        assertTrue(recognitionTracker.isCurrent(request))
+        recognitionTracker.invalidate()
+        assertFalse(recognitionTracker.isCurrent(request))
+    }
+
+    @Test
     fun ocrFallbackPrefersPrimaryNonBlankText() {
         assertEquals("English", resolveOcrFallback(" English ", "中文"))
         assertEquals("中文", resolveOcrFallback("   ", " 中文 "))
