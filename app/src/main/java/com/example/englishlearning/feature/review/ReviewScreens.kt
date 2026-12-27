@@ -41,8 +41,6 @@ internal fun MyPage(completed: Int, favorites: Int, unfamiliar: Int, history: In
         }
         Spacer(Modifier.height(14.dp))
         ProfileAction("学习复习", "今日任务、收藏、不熟悉内容与错题", dueCount.toString() + " 项待复习 · " + unfamiliar + " 项不熟悉", onReview)
-        Spacer(Modifier.height(14.dp))
-        ProfileAction("学习记录", "查看已经学习过的课程", history.toString() + " 节已学习 · " + mistakes + " 道错题", onReview)
         Text("学习数据仅根据本机实际记录显示。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
     }
 }
