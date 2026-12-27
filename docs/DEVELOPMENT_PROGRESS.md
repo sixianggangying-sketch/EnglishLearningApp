@@ -2,14 +2,16 @@
 
 > Durable handoff record. Verify every entry against the live branch and GitHub Actions before acting.
 
-## Current phase: live voice interaction
+## Current phase: text/photo translation integration
 
 - Product: Android English learning app.
 - Only writable branch: `feature/next-stage-foundation`.
-- Current priority is real-time voice interaction / voice translation. Do not switch to review features while this phase remains incomplete.
-- Sequence: automatic language/direction detection → continuous listening and automatic translation/resume → error/permission/lifecycle handling → face-to-face conversation UI → TTS/history polish and device validation → text translation → photo translation → cross-app regression and APK delivery.
+- Voice interaction has source-level implementation and targeted CI evidence; physical-device acceptance is deferred until the main text/photo feature set and integration are complete, per the user's instruction.
+- Current priority is text translation and photo translation: close concrete OCR/translation lifecycle gaps, align TTS/error feedback and copy/playback behavior, then perform cross-module regression and app integration.
+- Sequence: voice source/CI baseline → text translation → photo translation → cross-module consistency and full-app regression → final Debug/Release APK build and device acceptance.
+- Keep review features paused unless a defect blocks translation integration.
 - PR #3 remains open, draft, and unmerged. Do not merge without explicit user approval.
-- No APK was generated in this run; physical-device validation has not been performed.
+- APK installation and physical-device validation remain deferred until the main feature set and integration are complete.
 
 ## Verified voice implementation
 
@@ -630,3 +632,18 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No APK build/install or physical-device acceptance was performed; these remain deferred until the main feature set and integration are complete.
 - Current branch HEAD at checkpoint: `17c615e3222cee7e45b0e597596fa54bdc4ab8ea`; PR #3 remains open, draft and unmerged.
 - Next action: poll exact-SHA runs #237–#240 and the new test commit; then review TTS initialization/error feedback and voice/text/photo translation lifecycle consistency for concrete remaining defects.
+
+
+## Current execution: OCR failure recovery and translation TTS consistency
+- Reconciled the prior commits against exact-SHA GitHub Actions:
+  - `e600e37011c84d53dcca593ba6fa247fb14e299a` — run #239 / `52115660418`: **success**.
+  - `6651571dea0c2df24b4afe7e99abce6dcfabc5bc` — run #240 / `52115663981`: **success**.
+  - `17c615e3222cee7e45b0e597596fa54bdc4ab8ea` — run #241 / `52115673334`: **success**.
+  - `f87586057554b1aba6b1038a13003691ef50da1b` — run #242 / `52115698603`: **success**.
+- Work package 1: photo OCR now catches synchronous exceptions thrown by either ML Kit recognizer invocation. If the Chinese recognizer throws after Latin OCR succeeds, the screen preserves the Latin result and exits the loading state instead of remaining stuck. Commit `b1f7b1e8c454965eae362e422fce8868130c4288`; run #243 / `52116223698` was in progress at last check.
+- Work package 2: text translation now reports TTS initialization failure clearly while keeping translation text available. Commit `41f7c610036b4a55a31a890e4b97be7f4afc08ca`; run #244 / `52116254070` was in progress at last check.
+- Work package 3: photo translation now uses the shared TTS initialization success policy and reports initialization failure clearly. Commit `353d6cb72351b629d421bd8320c6ea429f81ec64`; run #245 / `52116272466` was in progress at last check.
+- Work package 4: failed/unreadable gallery and camera images now clear the previous preview as well as stale OCR/translation text, avoiding a misleading old image beside the error state. Commit `5f547678fcfa1e68d1d6f51eb9282cecd572fd64`; exact-SHA Actions run was not visible at last check.
+- Current HEAD before this progress update: `5f547678fcfa1e68d1d6f51eb9282cecd572fd64`; PR #3 remains open, draft and unmerged.
+- No APK built or installed; physical-device validation remains deferred by user request.
+- Next: poll exact-SHA runs #243–#245 and locate the run for `5f547678...`; inspect any failures and repair from logs. Continue the concrete text/photo integration audit, then update this record with the progress-document commit and its exact-SHA CI state.
