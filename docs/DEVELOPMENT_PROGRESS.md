@@ -253,3 +253,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No new CI failures confirmed at checkpoint. New runs are queued/in progress and are not yet verified.
 - No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA CI above; inspect failed job logs if any. Continue checking recognizer cancellation/restart race and TTS callback behavior under rapid replay and Stop.
+
+## Current execution: permission-result race and unique TTS request IDs
+- Exact-SHA CI closure from prior work:
+  - `80712f6b5de1c083cd72e94289ab703c8143a350` — run / `52108813133`: **success**.
+  - `f5cf4fda387589f987121217ca2bbfdf0b3e3fdd` — run / `52108821210`: **success**.
+  - `4100b92ba59d59abc81238fb9489c3804e4bed1e` — run / `52108829028`: **success**.
+  - `2177a3a9f79ce959e18c15d7773a0a9f88dd0637` — run / `52108866976`: **success**.
+  - `8a4e6a0420102ad5a6182d6ccb5c7edb9be752eb` — run / `52108883701`: **success**.
+  - `14bd4c35b171a706753d136f29bd3449306066cf` — run / `52108918006`: in progress at last poll; no failed step reported.
+- Found and fixed a real permission race: if microphone permission dialog was open and user pressed Stop, a later permission grant could previously restart listening. Permission callbacks are now bound to the voice-session generation; stale grant/deny results are ignored. Added regression test for permission result after Stop.
+- Found and fixed TTS utterance identity weakness: fixed IDs could be reused for repeated replay of the same row, allowing an old callback to match a newer utterance. Added monotonically sequenced IDs for auto-read, replay and conversation-row playback; added unit tests for uniqueness.
+- Also clear active utterance ownership when speak is rejected or target language is unavailable, and stop old playback before reporting unsupported language in replay paths.
+- Commits:
+  - `83624ebb64c256c9bfacba028079c0ad24293954` — reject stale microphone permission results; run / `52109070539` in progress.
+  - `1696ffc778000c5f59457a384e0d29d0d52a72d7` — permission-race regression test; run / `52109076890` in progress.
+  - `3dbac6efeaa7044405c77a94f1f15e188e425dfe` — unique TTS utterance ID helper; run / `52109117803` in progress.
+  - `01a8500ce06f88d81857b0baa9bece3f99440bcc` — use unique IDs across playback entry points; run / `52109124414` queued.
+  - `2566ad38001b1324655dfa0184a3c33324b039b6` — unique-ID regression tests; run / `52109131775` queued.
+- No CI failures observed at last poll; listed runs are still queued/in progress, so not yet verified.
+- No APK generated; no physical-device validation performed.
+- Next: poll runs `52108918006` and `52109070539`–`52109131775`; inspect logs on any failure. Continue review of recognizer permission/stop lifecycle and TTS rapid replay behavior. Voice remains active phase.
