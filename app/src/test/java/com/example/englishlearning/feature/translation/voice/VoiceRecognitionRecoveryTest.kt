@@ -90,6 +90,13 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun stopInvalidatesCurrentRecognitionCycle() {
+        val activeListenCycle = 61
+        val generationAfterStop = 62
+        assertFalse(isRecognitionSessionCurrent(activeListenCycle, generationAfterStop))
+    }
+
+    @Test
     fun staleTerminalCallbackFromPreviousListenCycleIsRejectedAfterRestart() {
         val firstListenCycle = 51
         val nextListenCycle = 52
