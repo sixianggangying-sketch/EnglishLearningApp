@@ -3,7 +3,7 @@ package com.example.englishlearning
 import android.content.Context
 import android.graphics.Rect
 import com.google.mlkit.vision.text.Text as MlKitText
-import com.google.mlkit.nl.translate.DownloadConditions
+import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
