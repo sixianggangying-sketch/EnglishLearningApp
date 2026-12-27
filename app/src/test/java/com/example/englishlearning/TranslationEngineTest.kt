@@ -67,4 +67,20 @@ class TranslationEngineTest {
         assertEquals("早上好", fallback.text)
         assertFalse(fallback.poweredByGoogle)
     }
+    @Test
+    fun requestTrackerRejectsSupersededAndDisposedCallbacks() {
+        val tracker = TranslationRequestTracker()
+        val first = tracker.begin()
+        assertTrue(tracker.isCurrent(first))
+        val second = tracker.begin()
+        assertFalse(tracker.isCurrent(first))
+        assertTrue(tracker.isCurrent(second))
+        tracker.invalidate()
+        assertFalse(tracker.isCurrent(second))
+        val third = tracker.begin()
+        tracker.close()
+        assertFalse(tracker.isCurrent(third))
+        assertFalse(tracker.isActive())
+    }
+
 }
