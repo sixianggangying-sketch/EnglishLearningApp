@@ -109,6 +109,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         OutlinedTextField(value = input, onValueChange = { value -> runTtsSafely(TextToSpeech.ERROR) { tts.stop() }; requestTracker.invalidate(); isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
+            runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
             val request = requestTracker.begin()
             isTranslating = true
             poweredByGoogle = false
