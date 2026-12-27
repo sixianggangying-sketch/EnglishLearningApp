@@ -96,6 +96,7 @@ private fun EnglishLearningApp(
                         )
                     }
                 }
+                is AppRoute.Assessment -> AssessmentPage(destination.type, allLessons, progress) { route = AppRoute.Profile }
                 AppRoute.Review -> ReviewPage(
                     allLessons,
                     progress,
@@ -119,6 +120,7 @@ private fun EnglishLearningApp(
                     progress,
                     allLessons,
                     { route = AppRoute.Review },
+                    { type -> route = AppRoute.Assessment(type) },
                     { lessonId ->
                         val kind = if (beginner.any { it.id == lessonId }) CourseKind.BEGINNER else CourseKind.DAILY_TRAVEL
                         route = AppRoute.Lesson(lessonId, kind, practiceOnly = true)
