@@ -86,6 +86,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var translatedText by remember { mutableStateOf("") }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var translationRequest by remember { mutableStateOf(0) }
+    var voiceSessionGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
@@ -145,8 +146,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
                 if (continuousListening && recoverable) {
                     status = "没有听清，正在重新聆听…"
+                    val expectedGeneration = voiceSessionGeneration
                     mainHandler.postDelayed({
-                        if (continuousListening && recognizerState.value === recognizer) {
+                        if (shouldRestartVoiceSession(
+                            continuousListening,
+                            voiceSessionGeneration == expectedGeneration,
+                            recognizerState.value === recognizer
+                        )) {
                             try {
                                 recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                 isListening = true
@@ -169,8 +175,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 if (recognized.isBlank()) {
                     status = if (continuousListening) "没有听清，正在重新聆听…" else "没有识别到清晰内容，请重试。"
                     if (continuousListening) {
+                        val expectedGeneration = voiceSessionGeneration
                         mainHandler.postDelayed({
-                            if (continuousListening && recognizerState.value === recognizer) {
+                            if (shouldRestartVoiceSession(
+                            continuousListening,
+                            voiceSessionGeneration == expectedGeneration,
+                            recognizerState.value === recognizer
+                        )) {
                                 try {
                                     recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
@@ -215,8 +226,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     }
                     if (continuousListening) {
                         status = "本句翻译完成，准备继续聆听…"
+                        val expectedGeneration = voiceSessionGeneration
                         mainHandler.postDelayed({
-                            if (continuousListening && recognizerState.value === recognizer) {
+                            if (shouldRestartVoiceSession(
+                            continuousListening,
+                            voiceSessionGeneration == expectedGeneration,
+                            recognizerState.value === recognizer
+                        )) {
                                 try {
                                     recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
@@ -249,6 +265,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             return
         }
         translationRequest++
+        voiceSessionGeneration++
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
@@ -338,6 +355,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             OutlinedButton(
                 onClick = {
                     continuousListening = false
+                    voiceSessionGeneration++
                     recognizerState.value?.cancel()
                     isListening = false
                     isTranslating = false
