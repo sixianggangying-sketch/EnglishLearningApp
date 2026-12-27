@@ -1,0 +1,1405 @@
+{
+  "course_id": "daily_travel",
+  "title": "日常及旅游英语",
+  "level": "从最简单的生活表达开始",
+  "lessons": [
+    {
+      "id": "d001",
+      "title": "打招呼：你好",
+      "goal": "学会用最简单、自然的方式问候别人，并能回应。",
+      "dialogues": [
+        {
+          "speaker": "A",
+          "english": "Hello!",
+          "chinese": "你好！",
+          "usage": "通用问候，正式或日常场合都可以。",
+          "reply": [
+            "Hello!",
+            "Hi!"
+          ],
+          "reply_chinese": [
+            "你好！",
+            "嗨！"
+          ]
+        },
+        {
+          "speaker": "A",
+          "english": "Hi!",
+          "chinese": "嗨！",
+          "usage": "比较轻松、日常的问候，常用于熟人或非正式场合。",
+          "reply": [
+            "Hi!",
+            "Hello!"
+          ],
+          "reply_chinese": [
+            "嗨！",
+            "你好！"
+          ]
+        },
+        {
+          "speaker": "A",
+          "english": "Good morning.",
+          "chinese": "早上好。",
+          "usage": "通常在上午见面时使用。",
+          "reply": [
+            "Good morning."
+          ],
+          "reply_chinese": [
+            "早上好。"
+          ]
+        },
+        {
+          "speaker": "A",
+          "english": "How are you?",
+          "chinese": "你好吗？",
+          "usage": "常见问候语。对方通常期待一个简短回应。",
+          "reply": [
+            "I'm good, thank you. And you?",
+            "I'm fine, thanks."
+          ],
+          "reply_chinese": [
+            "我很好，谢谢。你呢？",
+            "我很好，谢谢。"
+          ]
+        }
+      ],
+      "notes": [
+        "“你吃过饭了吗？”在中文里常用作寒暄，但英语日常问候通常更常说“How are you?”或“How's it going?”，不必逐字翻译。",
+        "初学时先熟练掌握 Hello、Hi、Good morning 和 How are you?。"
+      ],
+      "practice": [
+        {
+          "question": "别人说“How are you?”，哪句回答自然？",
+          "options": [
+            "I'm good, thank you.",
+            "Good night.",
+            "I'm name Tom."
+          ],
+          "answer": "I'm good, thank you.",
+          "explanation": "这是常见且自然的简短回答。"
+        }
+      ]
+    },
+    {
+      "id": "d002",
+      "title": "谢谢、请和再见",
+      "goal": "学会三个高频礼貌表达。",
+      "dialogues": [
+        {
+          "english": "Thank you.",
+          "chinese": "谢谢。",
+          "usage": "表达感谢。",
+          "reply": [
+            "You're welcome."
+          ],
+          "reply_chinese": [
+            "不客气。"
+          ]
+        },
+        {
+          "english": "Please.",
+          "chinese": "请。",
+          "usage": "提出请求时使用，通常放在请求中或句末。"
+        },
+        {
+          "english": "Goodbye.",
+          "chinese": "再见。",
+          "usage": "比较完整、通用的告别表达。",
+          "reply": [
+            "Goodbye!",
+            "See you!"
+          ],
+          "reply_chinese": [
+            "再见！",
+            "回头见！"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "别人对你说“Thank you”，你可以怎么回答？",
+          "options": [
+            "You're welcome.",
+            "Good morning.",
+            "Excuse me."
+          ],
+          "answer": "You're welcome.",
+          "explanation": "You're welcome. 意思是不客气。"
+        }
+      ],
+      "notes": "礼貌表达要结合语境：Please 用于礼貌提出请求，Thank you 表达感谢，Goodbye 用于告别。"
+    },
+    {
+      "id": "d003",
+      "title": "自我介绍：我叫……",
+      "goal": "学会说名字、来自哪里，并礼貌地询问对方。",
+      "dialogues": [
+        {
+          "english": "My name is…",
+          "chinese": "我叫……",
+          "usage": "介绍自己的名字。",
+          "reply": [
+            "Nice to meet you."
+          ],
+          "reply_chinese": [
+            "很高兴认识你。"
+          ]
+        },
+        {
+          "english": "I'm from China.",
+          "chinese": "我来自中国。",
+          "usage": "介绍自己的国家或家乡。",
+          "reply": [
+            "Where are you from?"
+          ],
+          "reply_chinese": [
+            "你来自哪里？"
+          ]
+        },
+        {
+          "english": "Nice to meet you.",
+          "chinese": "很高兴认识你。",
+          "usage": "初次见面时常用。",
+          "reply": [
+            "Nice to meet you, too."
+          ],
+          "reply_chinese": [
+            "我也很高兴认识你。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我叫……”对应的英语是哪一句？",
+          "options": [
+            "My name is…",
+            "I'm from China.",
+            "Goodbye."
+          ],
+          "answer": "My name is…",
+          "explanation": "My name is… 的意思是“我叫……”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d004",
+      "title": "数字和基本信息",
+      "goal": "掌握简单数字表达，能回答年龄、电话号码等基本问题。",
+      "dialogues": [
+        {
+          "english": "How old are you?",
+          "chinese": "你多大了？",
+          "usage": "询问年龄。",
+          "reply": [
+            "I'm thirty-three years old."
+          ],
+          "reply_chinese": [
+            "我三十三岁。"
+          ]
+        },
+        {
+          "english": "What's your phone number?",
+          "chinese": "你的电话号码是多少？",
+          "usage": "询问电话号码。",
+          "reply": [
+            "It's…"
+          ],
+          "reply_chinese": [
+            "是……"
+          ]
+        },
+        {
+          "english": "I don't understand.",
+          "chinese": "我不明白。",
+          "usage": "听不懂时可以礼貌地说明。",
+          "reply": [
+            "Could you speak slowly, please?"
+          ],
+          "reply_chinese": [
+            "你可以说慢一点吗？"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“你多大了？”对应的英语是哪一句？",
+          "options": [
+            "How old are you?",
+            "What's your phone number?",
+            "Goodbye."
+          ],
+          "answer": "How old are you?",
+          "explanation": "How old are you? 的意思是“你多大了？”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d005",
+      "title": "问路和寻找地点",
+      "goal": "学会问厕所、车站等地点，并听懂简单方向。",
+      "dialogues": [
+        {
+          "english": "Excuse me, where is the restroom?",
+          "chinese": "打扰一下，洗手间在哪里？",
+          "usage": "礼貌问路的常用开头。",
+          "reply": [
+            "It's over there."
+          ],
+          "reply_chinese": [
+            "在那边。"
+          ]
+        },
+        {
+          "english": "How can I get to the station?",
+          "chinese": "我怎么去车站？",
+          "usage": "询问去某个地点的路线。",
+          "reply": [
+            "Go straight."
+          ],
+          "reply_chinese": [
+            "直走。"
+          ]
+        },
+        {
+          "english": "Turn left.",
+          "chinese": "向左转。",
+          "usage": "听从方向指引。",
+          "reply": [
+            "Turn right."
+          ],
+          "reply_chinese": [
+            "向右转。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“打扰一下，洗手间在哪里？”对应的英语是哪一句？",
+          "options": [
+            "Excuse me, where is the restroom?",
+            "How can I get to the station?",
+            "Goodbye."
+          ],
+          "answer": "Excuse me, where is the restroom?",
+          "explanation": "Excuse me, where is the restroom? 的意思是“打扰一下，洗手间在哪里？”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d006",
+      "title": "机场和出入境",
+      "goal": "掌握机场常见问答和基本旅行表达。",
+      "dialogues": [
+        {
+          "english": "Where is the check-in counter?",
+          "chinese": "值机柜台在哪里？",
+          "usage": "在机场寻找值机柜台。",
+          "reply": [
+            "It's over there."
+          ],
+          "reply_chinese": [
+            "在那边。"
+          ]
+        },
+        {
+          "english": "Here is my passport.",
+          "chinese": "这是我的护照。",
+          "usage": "办理登机或证件检查时使用。",
+          "reply": [
+            "Thank you."
+          ],
+          "reply_chinese": [
+            "谢谢。"
+          ]
+        },
+        {
+          "english": "I have a reservation.",
+          "chinese": "我有预订。",
+          "usage": "说明自己已经预订。",
+          "reply": [
+            "May I see your booking?"
+          ],
+          "reply_chinese": [
+            "我可以看一下你的预订信息吗？"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“值机柜台在哪里？”对应的英语是哪一句？",
+          "options": [
+            "Where is the check-in counter?",
+            "Here is my passport.",
+            "Goodbye."
+          ],
+          "answer": "Where is the check-in counter?",
+          "explanation": "Where is the check-in counter? 的意思是“值机柜台在哪里？”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d007",
+      "title": "酒店入住",
+      "goal": "学会办理入住、询问房间和基本设施。",
+      "dialogues": [
+        {
+          "english": "I have a reservation under…",
+          "chinese": "我用……这个名字预订了。",
+          "usage": "向前台说明预订姓名。",
+          "reply": [
+            "May I see your ID?"
+          ],
+          "reply_chinese": [
+            "可以看一下您的证件吗？"
+          ]
+        },
+        {
+          "english": "What time is check-out?",
+          "chinese": "几点退房？",
+          "usage": "询问退房时间。",
+          "reply": [
+            "Check-out is at eleven."
+          ],
+          "reply_chinese": [
+            "十一点退房。"
+          ]
+        },
+        {
+          "english": "Could I have another towel?",
+          "chinese": "可以再给我一条毛巾吗？",
+          "usage": "向酒店工作人员提出需求。",
+          "reply": [
+            "Of course."
+          ],
+          "reply_chinese": [
+            "当然可以。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我用……这个名字预订了。”对应的英语是哪一句？",
+          "options": [
+            "I have a reservation under…",
+            "What time is check-out?",
+            "Goodbye."
+          ],
+          "answer": "I have a reservation under…",
+          "explanation": "I have a reservation under… 的意思是“我用……这个名字预订了。”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d008",
+      "title": "餐厅点餐",
+      "goal": "学会入座、看菜单、点餐和结账。",
+      "dialogues": [
+        {
+          "english": "A table for one, please.",
+          "chinese": "请给我一张单人桌。",
+          "usage": "说明用餐人数。",
+          "reply": [
+            "This way, please."
+          ],
+          "reply_chinese": [
+            "请这边走。"
+          ]
+        },
+        {
+          "english": "I'd like this, please.",
+          "chinese": "我想要这个。",
+          "usage": "指着菜单点餐。",
+          "reply": [
+            "Anything to drink?"
+          ],
+          "reply_chinese": [
+            "要喝点什么吗？"
+          ]
+        },
+        {
+          "english": "Could I have the bill, please?",
+          "chinese": "请给我账单好吗？",
+          "usage": "在餐厅结账时使用。",
+          "reply": [
+            "Certainly."
+          ],
+          "reply_chinese": [
+            "好的。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“请给我一张单人桌。”对应的英语是哪一句？",
+          "options": [
+            "A table for one, please.",
+            "I'd like this, please.",
+            "Goodbye."
+          ],
+          "answer": "A table for one, please.",
+          "explanation": "A table for one, please. 的意思是“请给我一张单人桌。”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d009",
+      "title": "购物和付款",
+      "goal": "学会询问价格、尺寸和付款方式。",
+      "dialogues": [
+        {
+          "english": "How much is this?",
+          "chinese": "这个多少钱？",
+          "usage": "询问商品价格。",
+          "reply": [
+            "It's twenty dollars."
+          ],
+          "reply_chinese": [
+            "二十美元。"
+          ]
+        },
+        {
+          "english": "Do you have a larger size?",
+          "chinese": "有大一点的尺码吗？",
+          "usage": "询问衣服尺码。",
+          "reply": [
+            "Let me check."
+          ],
+          "reply_chinese": [
+            "我帮您看一下。"
+          ]
+        },
+        {
+          "english": "Can I pay by card?",
+          "chinese": "我可以刷卡吗？",
+          "usage": "询问是否可以刷卡。",
+          "reply": [
+            "Yes, you can."
+          ],
+          "reply_chinese": [
+            "可以。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“这个多少钱？”对应的英语是哪一句？",
+          "options": [
+            "How much is this?",
+            "Do you have a larger size?",
+            "Goodbye."
+          ],
+          "answer": "How much is this?",
+          "explanation": "How much is this? 的意思是“这个多少钱？”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d010",
+      "title": "交通和打车",
+      "goal": "学会告诉司机目的地并确认费用。",
+      "dialogues": [
+        {
+          "english": "Please take me to this address.",
+          "chinese": "请带我去这个地址。",
+          "usage": "上车后向司机说明目的地。",
+          "reply": [
+            "Sure."
+          ],
+          "reply_chinese": [
+            "好的。"
+          ]
+        },
+        {
+          "english": "How long will it take?",
+          "chinese": "需要多长时间？",
+          "usage": "询问路程所需时间。",
+          "reply": [
+            "About twenty minutes."
+          ],
+          "reply_chinese": [
+            "大约二十分钟。"
+          ]
+        },
+        {
+          "english": "Please stop here.",
+          "chinese": "请在这里停车。",
+          "usage": "需要下车时使用。",
+          "reply": [
+            "Okay."
+          ],
+          "reply_chinese": [
+            "好的。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“请带我去这个地址。”对应的英语是哪一句？",
+          "options": [
+            "Please take me to this address.",
+            "How long will it take?",
+            "Goodbye."
+          ],
+          "answer": "Please take me to this address.",
+          "explanation": "Please take me to this address. 的意思是“请带我去这个地址。”。"
+        }
+      ],
+      "notes": [
+        "先理解表达的使用场景，再大声读出来。",
+        "中文谐音只是辅助，建议结合系统英语朗读反复听。"
+      ]
+    },
+    {
+      "id": "d011",
+      "title": "身体不舒服和寻求帮助",
+      "goal": "学会说明身体不舒服，并请求帮助。",
+      "dialogues": [
+        {
+          "english": "I don't feel well.",
+          "chinese": "我感觉不舒服。",
+          "usage": "说明身体不适。",
+          "reply": [
+            "What's wrong?"
+          ],
+          "reply_chinese": [
+            "怎么了？"
+          ]
+        },
+        {
+          "english": "I need a doctor.",
+          "chinese": "我需要看医生。",
+          "usage": "需要医疗帮助时使用。",
+          "reply": [
+            "I'll help you."
+          ],
+          "reply_chinese": [
+            "我来帮你。"
+          ]
+        },
+        {
+          "english": "Where is the nearest pharmacy?",
+          "chinese": "最近的药店在哪里？",
+          "usage": "询问附近药店。",
+          "reply": [
+            "It's around the corner."
+          ],
+          "reply_chinese": [
+            "就在拐角附近。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我感觉不舒服。”对应哪句英语？",
+          "options": [
+            "I don't feel well.",
+            "I need a doctor.",
+            "Goodbye."
+          ],
+          "answer": "I don't feel well.",
+          "explanation": "I don't feel well. 的意思是“我感觉不舒服。”。"
+        }
+      ],
+      "notes": [
+        "先理解语境，再听发音并尝试复述。",
+        "表达是入门示例，实际沟通时可根据场合调整。"
+      ]
+    },
+    {
+      "id": "d012",
+      "title": "银行和付款",
+      "goal": "学习银行常见表达和付款时的基本问句。",
+      "dialogues": [
+        {
+          "english": "I'd like to open an account.",
+          "chinese": "我想开一个账户。",
+          "usage": "在银行表达开户需求。",
+          "reply": [
+            "Do you have your passport?"
+          ],
+          "reply_chinese": [
+            "您带护照了吗？"
+          ]
+        },
+        {
+          "english": "Can I withdraw cash?",
+          "chinese": "我可以取现金吗？",
+          "usage": "询问能否取现。",
+          "reply": [
+            "Yes, you can."
+          ],
+          "reply_chinese": [
+            "可以。"
+          ]
+        },
+        {
+          "english": "Could you help me, please?",
+          "chinese": "可以请你帮帮我吗？",
+          "usage": "礼貌寻求帮助。",
+          "reply": [
+            "Of course."
+          ],
+          "reply_chinese": [
+            "当然可以。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我想开一个账户。”对应哪句英语？",
+          "options": [
+            "I'd like to open an account.",
+            "Can I withdraw cash?",
+            "Goodbye."
+          ],
+          "answer": "I'd like to open an account.",
+          "explanation": "I'd like to open an account. 的意思是“我想开一个账户。”。"
+        }
+      ],
+      "notes": [
+        "先理解语境，再听发音并尝试复述。",
+        "表达是入门示例，实际沟通时可根据场合调整。"
+      ]
+    },
+    {
+      "id": "d013",
+      "title": "租房和住宿沟通",
+      "goal": "掌握询问房租、入住日期和基本设施的表达。",
+      "dialogues": [
+        {
+          "english": "Is this apartment available?",
+          "chinese": "这套公寓可以租吗？",
+          "usage": "询问房源是否可租。",
+          "reply": [
+            "Yes, it is."
+          ],
+          "reply_chinese": [
+            "可以。"
+          ]
+        },
+        {
+          "english": "How much is the rent?",
+          "chinese": "房租多少钱？",
+          "usage": "询问租金。",
+          "reply": [
+            "It's eight hundred dollars a month."
+          ],
+          "reply_chinese": [
+            "每月八百美元。"
+          ]
+        },
+        {
+          "english": "Does it include utilities?",
+          "chinese": "包含水电等费用吗？",
+          "usage": "确认租金是否包含公共事业费用。",
+          "reply": [
+            "Yes, it does."
+          ],
+          "reply_chinese": [
+            "包含。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“这套公寓可以租吗？”对应哪句英语？",
+          "options": [
+            "Is this apartment available?",
+            "How much is the rent?",
+            "Goodbye."
+          ],
+          "answer": "Is this apartment available?",
+          "explanation": "Is this apartment available? 的意思是“这套公寓可以租吗？”。"
+        }
+      ],
+      "notes": [
+        "先理解语境，再听发音并尝试复述。",
+        "表达是入门示例，实际沟通时可根据场合调整。"
+      ]
+    },
+    {
+      "id": "d014",
+      "title": "工作场合基础表达",
+      "goal": "学习简单介绍工作、询问任务和表达理解困难。",
+      "dialogues": [
+        {
+          "english": "I am looking for a job.",
+          "chinese": "我正在找工作。",
+          "usage": "说明求职意向。",
+          "reply": [
+            "What kind of job?"
+          ],
+          "reply_chinese": [
+            "什么类型的工作？"
+          ]
+        },
+        {
+          "english": "What should I do next?",
+          "chinese": "我接下来应该做什么？",
+          "usage": "询问下一步任务。",
+          "reply": [
+            "Please wait here."
+          ],
+          "reply_chinese": [
+            "请在这里等。"
+          ]
+        },
+        {
+          "english": "Could you show me?",
+          "chinese": "你可以示范给我看吗？",
+          "usage": "需要别人演示操作时使用。",
+          "reply": [
+            "Sure, no problem."
+          ],
+          "reply_chinese": [
+            "当然，没问题。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我正在找工作。”对应哪句英语？",
+          "options": [
+            "I am looking for a job.",
+            "What should I do next?",
+            "Goodbye."
+          ],
+          "answer": "I am looking for a job.",
+          "explanation": "I am looking for a job. 的意思是“我正在找工作。”。"
+        }
+      ],
+      "notes": [
+        "先理解语境，再听发音并尝试复述。",
+        "表达是入门示例，实际沟通时可根据场合调整。"
+      ]
+    },
+    {
+      "id": "d015",
+      "title": "时间、日期和预约",
+      "goal": "学会询问时间、确认日期和预约。",
+      "dialogues": [
+        {
+          "english": "What time is it?",
+          "chinese": "现在几点？",
+          "usage": "询问当前时间。",
+          "reply": [
+            "It's nine o'clock."
+          ],
+          "reply_chinese": [
+            "现在九点。"
+          ]
+        },
+        {
+          "english": "I'd like to make an appointment.",
+          "chinese": "我想预约。",
+          "usage": "预约服务或见面时间。",
+          "reply": [
+            "What day works for you?"
+          ],
+          "reply_chinese": [
+            "你哪天方便？"
+          ]
+        },
+        {
+          "english": "Does tomorrow work for you?",
+          "chinese": "明天你方便吗？",
+          "usage": "确认时间安排。",
+          "reply": [
+            "Yes, that works."
+          ],
+          "reply_chinese": [
+            "可以，明天行。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“现在几点？”对应哪句英语？",
+          "options": [
+            "What time is it?",
+            "I'd like to make an appointment.",
+            "Goodbye."
+          ],
+          "answer": "What time is it?",
+          "explanation": "What time is it? 的意思是“现在几点？”。"
+        }
+      ],
+      "notes": [
+        "先理解语境，再听发音并尝试复述。",
+        "表达是入门示例，实际沟通时可根据场合调整。"
+      ]
+    },
+    {
+      "id": "d016",
+      "title": "电话和简单沟通",
+      "goal": "学会接电话、说明对方打错电话，以及请求稍后回电。",
+      "dialogues": [
+        {
+          "english": "Hello, this is…",
+          "chinese": "你好，我是……",
+          "usage": "接电话时介绍自己。",
+          "reply": [
+            "May I speak to…?"
+          ],
+          "reply_chinese": [
+            "我可以和……通话吗？"
+          ]
+        },
+        {
+          "english": "Could you call me back?",
+          "chinese": "你可以给我回电话吗？",
+          "usage": "请求对方稍后回电。",
+          "reply": [
+            "Sure, I will."
+          ],
+          "reply_chinese": [
+            "好的，我会的。"
+          ]
+        },
+        {
+          "english": "I think you have the wrong number.",
+          "chinese": "我想你打错电话了。",
+          "usage": "礼貌说明对方拨错号码。",
+          "reply": [
+            "Sorry about that."
+          ],
+          "reply_chinese": [
+            "不好意思。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“你好，我是……”对应哪句英语？",
+          "options": [
+            "Hello, this is…",
+            "Could you call me back?",
+            "Goodbye."
+          ],
+          "answer": "Hello, this is…",
+          "explanation": "Hello, this is… 的意思是“你好，我是……”。"
+        }
+      ],
+      "notes": [
+        "先听后跟读，再尝试不看中文独立表达。"
+      ]
+    },
+    {
+      "id": "d017",
+      "title": "公共交通和乘车",
+      "goal": "学习询问公交、地铁方向和下车地点。",
+      "dialogues": [
+        {
+          "english": "Which bus goes downtown?",
+          "chinese": "哪路公交车去市中心？",
+          "usage": "询问公交线路。",
+          "reply": [
+            "Take bus number ten."
+          ],
+          "reply_chinese": [
+            "坐十路公交车。"
+          ]
+        },
+        {
+          "english": "Where is the subway station?",
+          "chinese": "地铁站在哪里？",
+          "usage": "寻找地铁站。",
+          "reply": [
+            "It's across the street."
+          ],
+          "reply_chinese": [
+            "在马路对面。"
+          ]
+        },
+        {
+          "english": "Does this train stop at…?",
+          "chinese": "这趟火车在……停吗？",
+          "usage": "确认列车是否停靠某站。",
+          "reply": [
+            "Yes, it does."
+          ],
+          "reply_chinese": [
+            "是的，会停。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“哪路公交车去市中心？”对应哪句英语？",
+          "options": [
+            "Which bus goes downtown?",
+            "Where is the subway station?",
+            "Goodbye."
+          ],
+          "answer": "Which bus goes downtown?",
+          "explanation": "Which bus goes downtown? 的意思是“哪路公交车去市中心？”。"
+        }
+      ],
+      "notes": [
+        "先听后跟读，再尝试不看中文独立表达。"
+      ]
+    },
+    {
+      "id": "d018",
+      "title": "日常聊天和天气",
+      "goal": "掌握简单寒暄和天气话题，练习自然接话。",
+      "dialogues": [
+        {
+          "english": "It's a beautiful day, isn't it?",
+          "chinese": "今天天气真好，是吧？",
+          "usage": "用天气开启轻松聊天。",
+          "reply": [
+            "Yes, it is."
+          ],
+          "reply_chinese": [
+            "是啊，确实不错。"
+          ]
+        },
+        {
+          "english": "How was your weekend?",
+          "chinese": "你周末过得怎么样？",
+          "usage": "询问对方周末情况。",
+          "reply": [
+            "It was great, thanks."
+          ],
+          "reply_chinese": [
+            "很不错，谢谢。"
+          ]
+        },
+        {
+          "english": "What do you like to do?",
+          "chinese": "你喜欢做什么？",
+          "usage": "了解对方兴趣爱好。",
+          "reply": [
+            "I like listening to music."
+          ],
+          "reply_chinese": [
+            "我喜欢听音乐。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“今天天气真好，是吧？”对应哪句英语？",
+          "options": [
+            "It's a beautiful day, isn't it?",
+            "How was your weekend?",
+            "Goodbye."
+          ],
+          "answer": "It's a beautiful day, isn't it?",
+          "explanation": "It's a beautiful day, isn't it? 的意思是“今天天气真好，是吧？”。"
+        }
+      ],
+      "notes": [
+        "先听后跟读，再尝试不看中文独立表达。"
+      ]
+    },
+    {
+      "id": "d019",
+      "title": "机场：行李与航班问题",
+      "goal": "学会询问行李转盘、航班延误和行李丢失时的表达。",
+      "dialogues": [
+        {
+          "english": "Where is the baggage claim?",
+          "chinese": "行李提取处在哪里？",
+          "usage": "下飞机后寻找行李提取区域。",
+          "reply": [
+            "It is downstairs."
+          ],
+          "reply_chinese": [
+            "在楼下。"
+          ]
+        },
+        {
+          "english": "My luggage is missing.",
+          "chinese": "我的行李不见了。",
+          "usage": "行李没有出现在转盘上时使用。",
+          "reply": [
+            "Please go to the service desk."
+          ],
+          "reply_chinese": [
+            "请去服务柜台。"
+          ]
+        },
+        {
+          "english": "Is the flight delayed?",
+          "chinese": "航班延误了吗？",
+          "usage": "询问航班是否晚点。",
+          "reply": [
+            "Yes, about thirty minutes."
+          ],
+          "reply_chinese": [
+            "是的，大约晚点三十分钟。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我的行李不见了”怎么说？",
+          "options": [
+            "My luggage is missing.",
+            "Where is the exit?",
+            "I have a reservation."
+          ],
+          "answer": "My luggage is missing.",
+          "explanation": "My luggage is missing. 可用于报告行李未找到。"
+        }
+      ],
+      "notes": [
+        "行李问题可准备好行李牌和登机牌。表达时尽量说清楚航班号和行李特征。"
+      ]
+    },
+    {
+      "id": "d020",
+      "title": "酒店：房间问题与请求帮助",
+      "goal": "能够礼貌地说明房间问题，并请求更换房间或补充用品。",
+      "dialogues": [
+        {
+          "english": "The air conditioner is not working.",
+          "chinese": "空调不能用了。",
+          "usage": "向前台说明空调故障。",
+          "reply": [
+            "I will send someone to check it."
+          ],
+          "reply_chinese": [
+            "我会安排人来检查。"
+          ]
+        },
+        {
+          "english": "Could I change rooms?",
+          "chinese": "我可以换一间房吗？",
+          "usage": "房间有问题时礼貌提出换房。",
+          "reply": [
+            "Let me check availability."
+          ],
+          "reply_chinese": [
+            "我查一下有没有空房。"
+          ]
+        },
+        {
+          "english": "Could I have another towel?",
+          "chinese": "可以再给我一条毛巾吗？",
+          "usage": "向酒店工作人员索要额外用品。",
+          "reply": [
+            "Of course."
+          ],
+          "reply_chinese": [
+            "当然可以。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "想礼貌地询问能否换房，应说哪句？",
+          "options": [
+            "Could I change rooms?",
+            "Where is my passport?",
+            "How much is this?"
+          ],
+          "answer": "Could I change rooms?",
+          "explanation": "Could I…? 是礼貌提出请求的常用句型。"
+        }
+      ],
+      "notes": [
+        "Could I…? 和 Could you…? 都常用于礼貌请求，语气比直接命令更自然。"
+      ]
+    },
+    {
+      "id": "d021",
+      "title": "餐厅：过敏与饮食要求",
+      "goal": "学会说明食物过敏、询问配料，并提出不吃某种食物的要求。",
+      "dialogues": [
+        {
+          "english": "I am allergic to peanuts.",
+          "chinese": "我对花生过敏。",
+          "usage": "有食物过敏时务必提前明确说明。",
+          "reply": [
+            "I will let the kitchen know."
+          ],
+          "reply_chinese": [
+            "我会告知厨房。"
+          ]
+        },
+        {
+          "english": "Does this contain milk?",
+          "chinese": "这个含有牛奶吗？",
+          "usage": "询问食品是否含某种配料。",
+          "reply": [
+            "Let me check for you."
+          ],
+          "reply_chinese": [
+            "我帮你确认一下。"
+          ]
+        },
+        {
+          "english": "No onions, please.",
+          "chinese": "请不要放洋葱。",
+          "usage": "提出简单的饮食偏好。",
+          "reply": [
+            "No problem."
+          ],
+          "reply_chinese": [
+            "没问题。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我对花生过敏”对应哪句？",
+          "options": [
+            "I am allergic to peanuts.",
+            "I would like some water.",
+            "The bill, please."
+          ],
+          "answer": "I am allergic to peanuts.",
+          "explanation": "allergic to 表示“对……过敏”。严重过敏时不要只依赖口头说明，应再次确认配料和交叉接触风险。"
+        }
+      ],
+      "notes": [
+        "过敏属于重要安全信息，建议同时出示写有过敏原的文字卡片，并向工作人员确认。"
+      ]
+    },
+    {
+      "id": "d022",
+      "title": "紧急情况：报警与联系使领馆",
+      "goal": "学习在紧急情况下说明需要警察、联系家人或寻求领事协助。",
+      "dialogues": [
+        {
+          "english": "Please call the police.",
+          "chinese": "请帮我报警。",
+          "usage": "遇到需要警方处理的紧急情况时使用。",
+          "reply": [
+            "Are you safe right now?"
+          ],
+          "reply_chinese": [
+            "你现在安全吗？"
+          ]
+        },
+        {
+          "english": "I need to contact my embassy.",
+          "chinese": "我需要联系我的大使馆。",
+          "usage": "护照遗失或需要领事协助时使用。",
+          "reply": [
+            "I can help you find the contact information."
+          ],
+          "reply_chinese": [
+            "我可以帮你查找联系方式。"
+          ]
+        },
+        {
+          "english": "Please help me call my family.",
+          "chinese": "请帮我联系家人。",
+          "usage": "需要他人协助联系家人时使用。",
+          "reply": [
+            "Of course."
+          ],
+          "reply_chinese": [
+            "当然可以。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我需要联系我的大使馆”怎么说？",
+          "options": [
+            "I need to contact my embassy.",
+            "I need a window seat.",
+            "Can I pay by card?"
+          ],
+          "answer": "I need to contact my embassy.",
+          "explanation": "embassy 是“大使馆”，contact 表示联系。"
+        }
+      ],
+      "notes": [
+        "遇到危险先前往安全地点并联系当地紧急服务。不同国家的报警和急救号码不同，出行前应提前查好。"
+      ]
+    },
+    {
+      "id": "d023",
+      "title": "租车与自驾出行",
+      "goal": "掌握租车柜台、保险、车辆状况和导航中常用表达。",
+      "dialogues": [
+        {
+          "english": "I have a reservation for a rental car.",
+          "chinese": "我预订了一辆租赁汽车。",
+          "usage": "在租车柜台说明已有预订。",
+          "reply": [
+            "May I see your driver's license?"
+          ],
+          "reply_chinese": [
+            "可以看一下您的驾照吗？"
+          ]
+        },
+        {
+          "english": "Is insurance included in the price?",
+          "chinese": "价格里包含保险吗？",
+          "usage": "确认租车费用是否包含保险。",
+          "reply": [
+            "Basic coverage is included."
+          ],
+          "reply_chinese": [
+            "基础保险已经包含。"
+          ]
+        },
+        {
+          "english": "Could you show me how to use the GPS?",
+          "chinese": "你能告诉我怎么使用导航吗？",
+          "usage": "取车时询问导航设备的使用方法。",
+          "reply": [
+            "Sure. Enter your destination here."
+          ],
+          "reply_chinese": [
+            "当然，在这里输入目的地。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "想确认租车价格是否包含保险，应该问哪句？",
+          "options": [
+            "Is insurance included in the price?",
+            "Where is the train station?",
+            "Can I see the menu?"
+          ],
+          "answer": "Is insurance included in the price?",
+          "explanation": "insurance 是保险，included in the price 表示包含在价格里。"
+        }
+      ],
+      "notes": "取车前拍照记录车辆已有划痕，确认燃油政策、保险范围和还车地点；遵守当地交通规则。"
+    },
+    {
+      "id": "d024",
+      "title": "购物：尺码、退换货与付款",
+      "goal": "能询问衣物尺码、试穿、退换货政策和付款方式。",
+      "dialogues": [
+        {
+          "english": "Do you have this in a larger size?",
+          "chinese": "这件有大一号的吗？",
+          "usage": "询问是否有更大的尺码。",
+          "reply": [
+            "Let me check for you."
+          ],
+          "reply_chinese": [
+            "我帮您查一下。"
+          ]
+        },
+        {
+          "english": "Can I try this on?",
+          "chinese": "我可以试穿一下吗？",
+          "usage": "购买衣物前询问能否试穿。",
+          "reply": [
+            "The fitting room is over there."
+          ],
+          "reply_chinese": [
+            "试衣间在那边。"
+          ]
+        },
+        {
+          "english": "What is your return policy?",
+          "chinese": "你们的退货政策是什么？",
+          "usage": "购买前确认退货期限和条件。",
+          "reply": [
+            "You can return it within thirty days with the receipt."
+          ],
+          "reply_chinese": [
+            "凭收据可以在三十天内退货。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我可以试穿一下吗？”应选择哪句？",
+          "options": [
+            "Can I try this on?",
+            "Can I check in?",
+            "Can I take a taxi?"
+          ],
+          "answer": "Can I try this on?",
+          "explanation": "try on 表示试穿，常用于服装购物。"
+        }
+      ],
+      "notes": "保留收据和付款凭证；退换货期限、折扣商品限制及税费规则因商店和地区而异。"
+    },
+    {
+      "id": "d025",
+      "title": "公共交通：买票与换乘",
+      "goal": "学会询问车票、站台、换乘和末班车时间。",
+      "dialogues": [
+        {
+          "english": "I'd like a one-way ticket to downtown.",
+          "chinese": "我想买一张去市中心的单程票。",
+          "usage": "在售票处购买单程票。",
+          "reply": [
+            "That will be five dollars."
+          ],
+          "reply_chinese": [
+            "一共五美元。"
+          ]
+        },
+        {
+          "english": "Where do I change trains?",
+          "chinese": "我在哪里换乘？",
+          "usage": "询问需要在哪一站换乘。",
+          "reply": [
+            "Change at Central Station."
+          ],
+          "reply_chinese": [
+            "在中央车站换乘。"
+          ]
+        },
+        {
+          "english": "When is the last train?",
+          "chinese": "末班车是什么时候？",
+          "usage": "确认当天最后一班列车的时间。",
+          "reply": [
+            "The last train leaves at eleven thirty."
+          ],
+          "reply_chinese": [
+            "末班车十一点半发车。"
+          ]
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我在哪里换乘？”应选择哪句？",
+          "options": [
+            "Where do I change trains?",
+            "Where is my hotel?",
+            "How much is breakfast?"
+          ],
+          "answer": "Where do I change trains?",
+          "explanation": "change trains 表示换乘列车。"
+        }
+      ],
+      "notes": "注意区分 one-way 单程票和 round-trip 往返票；出发前核对站台和末班车时间。"
+    }
+  ]
+}

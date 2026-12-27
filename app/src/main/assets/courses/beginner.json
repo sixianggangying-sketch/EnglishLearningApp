@@ -1,0 +1,1185 @@
+{
+  "course_id": "beginner",
+  "title": "零基础系统学习",
+  "level": "真正零基础",
+  "lessons": [
+    {
+      "id": "b001",
+      "title": "认识英语字母 A、B、C、D",
+      "goal": "认识四个大写字母和小写字母，能听辨并尝试读出字母名称。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "A a",
+          "name": "A",
+          "pronunciation_hint": "诶",
+          "note": "字母名称近似“诶”；这是字母名称，不等于它在所有单词里的发音。",
+          "example": "A is a letter.",
+          "translation": "A 是一个字母。",
+          "ipa": "/eɪ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "B b",
+          "name": "B",
+          "pronunciation_hint": "比",
+          "note": "读字母名称时，结尾带轻微的长元音音色。",
+          "example": "B is a letter.",
+          "translation": "B 是一个字母。",
+          "ipa": "/biː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "C c",
+          "name": "C",
+          "pronunciation_hint": "西",
+          "note": "先记住字母名称，后面再学习它在单词中的不同发音。",
+          "example": "C is a letter.",
+          "translation": "C 是一个字母。",
+          "ipa": "/siː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "D d",
+          "name": "D",
+          "pronunciation_hint": "迪",
+          "note": "大写 D 和小写 d 是同一个字母的两种写法。",
+          "example": "D is a letter.",
+          "translation": "D 是一个字母。",
+          "ipa": "/diː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 A 的小写形式？",
+          "options": [
+            "a",
+            "b",
+            "d"
+          ],
+          "answer": "a",
+          "explanation": "A 的小写形式是 a。"
+        },
+        {
+          "question": "字母 B 的大写形式是哪一个？",
+          "options": [
+            "b",
+            "B",
+            "D"
+          ],
+          "answer": "B",
+          "explanation": "B 是大写，b 是小写。"
+        }
+      ],
+      "review": "今天先认识 A、B、C、D。能辨认大小写并尝试读出名称即可，不要求一次背完。"
+    },
+    {
+      "id": "b002",
+      "title": "认识英语字母 E、F、G、H",
+      "goal": "认识 E、F、G、H 的大小写和字母名称。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "E e",
+          "name": "E",
+          "pronunciation_hint": "伊",
+          "note": "先掌握字母名称。",
+          "ipa": "/iː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "F f",
+          "name": "F",
+          "pronunciation_hint": "艾夫",
+          "note": "注意名称末尾的轻辅音。",
+          "ipa": "/ɛf/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "G g",
+          "name": "G",
+          "pronunciation_hint": "吉",
+          "note": "不要和 J 的字母名称混淆。",
+          "ipa": "/dʒiː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "H h",
+          "name": "H",
+          "pronunciation_hint": "诶尺",
+          "note": "字母名称由两个音节组成。",
+          "ipa": "/eɪtʃ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 G 的小写形式？",
+          "options": [
+            "q",
+            "g",
+            "j"
+          ],
+          "answer": "g",
+          "explanation": "G 的小写形式是 g。"
+        }
+      ],
+      "review": "把今天的四个字母和上一课的 A 到 D 连起来复习。"
+    },
+    {
+      "id": "b003",
+      "title": "认识英语字母 I、J、K、L",
+      "goal": "认识 I、J、K、L 的大小写形式和字母名称，并能区分相似字母。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "I i",
+          "name": "I",
+          "pronunciation_hint": "爱",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "I is a letter.",
+          "translation": "I 是一个字母。",
+          "ipa": "/aɪ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "J j",
+          "name": "J",
+          "pronunciation_hint": "杰",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "J is a letter.",
+          "translation": "J 是一个字母。",
+          "ipa": "/dʒeɪ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "K k",
+          "name": "K",
+          "pronunciation_hint": "开",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "K is a letter.",
+          "translation": "K 是一个字母。",
+          "ipa": "/keɪ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "L l",
+          "name": "L",
+          "pronunciation_hint": "艾尔",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "L is a letter.",
+          "translation": "L 是一个字母。",
+          "ipa": "/ɛl/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 I 的小写形式？",
+          "options": [
+            "i",
+            "l",
+            "a"
+          ],
+          "answer": "i",
+          "explanation": "I 的小写形式是 i。"
+        },
+        {
+          "question": "下面哪个是大写字母 L？",
+          "options": [
+            "l",
+            "L",
+            "R"
+          ],
+          "answer": "L",
+          "explanation": "L 是大写形式，l 是小写形式。"
+        }
+      ],
+      "review": "复习 I、J、K、L 的大小写和字母名称，再把它们与前面学过的字母连起来读。"
+    },
+    {
+      "id": "b004",
+      "title": "认识英语字母 M、N、O、P",
+      "goal": "认识 M、N、O、P 的大小写形式和字母名称，并能区分相似字母。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "M m",
+          "name": "M",
+          "pronunciation_hint": "艾姆",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "M is a letter.",
+          "translation": "M 是一个字母。",
+          "ipa": "/ɛm/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "N n",
+          "name": "N",
+          "pronunciation_hint": "恩",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "N is a letter.",
+          "translation": "N 是一个字母。",
+          "ipa": "/ɛn/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "O o",
+          "name": "O",
+          "pronunciation_hint": "欧",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "O is a letter.",
+          "translation": "O 是一个字母。",
+          "ipa": "/oʊ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "P p",
+          "name": "P",
+          "pronunciation_hint": "屁/佩（轻声）",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "P is a letter.",
+          "translation": "P 是一个字母。",
+          "ipa": "/piː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 M 的小写形式？",
+          "options": [
+            "m",
+            "p",
+            "a"
+          ],
+          "answer": "m",
+          "explanation": "M 的小写形式是 m。"
+        },
+        {
+          "question": "下面哪个是大写字母 P？",
+          "options": [
+            "p",
+            "P",
+            "R"
+          ],
+          "answer": "P",
+          "explanation": "P 是大写形式，p 是小写形式。"
+        }
+      ],
+      "review": "复习 M、N、O、P 的大小写和字母名称，再把它们与前面学过的字母连起来读。"
+    },
+    {
+      "id": "b005",
+      "title": "认识英语字母 Q、R、S、T",
+      "goal": "认识 Q、R、S、T 的大小写形式和字母名称，并能区分相似字母。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "Q q",
+          "name": "Q",
+          "pronunciation_hint": "丘",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "Q is a letter.",
+          "translation": "Q 是一个字母。",
+          "ipa": "/kjuː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "R r",
+          "name": "R",
+          "pronunciation_hint": "阿尔",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "R is a letter.",
+          "translation": "R 是一个字母。",
+          "ipa": "/ɑːr/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "S s",
+          "name": "S",
+          "pronunciation_hint": "艾斯",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "S is a letter.",
+          "translation": "S 是一个字母。",
+          "ipa": "/ɛs/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "T t",
+          "name": "T",
+          "pronunciation_hint": "提",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "T is a letter.",
+          "translation": "T 是一个字母。",
+          "ipa": "/tiː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 Q 的小写形式？",
+          "options": [
+            "q",
+            "t",
+            "a"
+          ],
+          "answer": "q",
+          "explanation": "Q 的小写形式是 q。"
+        },
+        {
+          "question": "下面哪个是大写字母 T？",
+          "options": [
+            "t",
+            "T",
+            "R"
+          ],
+          "answer": "T",
+          "explanation": "T 是大写形式，t 是小写形式。"
+        }
+      ],
+      "review": "复习 Q、R、S、T 的大小写和字母名称，再把它们与前面学过的字母连起来读。"
+    },
+    {
+      "id": "b006",
+      "title": "认识英语字母 U、V、W、X",
+      "goal": "认识 U、V、W、X 的大小写形式和字母名称，并能区分相似字母。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "U u",
+          "name": "U",
+          "pronunciation_hint": "优",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "U is a letter.",
+          "translation": "U 是一个字母。",
+          "ipa": "/juː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "V v",
+          "name": "V",
+          "pronunciation_hint": "维",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "V is a letter.",
+          "translation": "V 是一个字母。",
+          "ipa": "/viː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "W w",
+          "name": "W",
+          "pronunciation_hint": "达不留",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "W is a letter.",
+          "translation": "W 是一个字母。",
+          "ipa": "/ˈdʌbəl.juː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "X x",
+          "name": "X",
+          "pronunciation_hint": "艾克斯",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "X is a letter.",
+          "translation": "X 是一个字母。",
+          "ipa": "/ɛks/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 U 的小写形式？",
+          "options": [
+            "u",
+            "x",
+            "a"
+          ],
+          "answer": "u",
+          "explanation": "U 的小写形式是 u。"
+        },
+        {
+          "question": "下面哪个是大写字母 X？",
+          "options": [
+            "x",
+            "X",
+            "R"
+          ],
+          "answer": "X",
+          "explanation": "X 是大写形式，x 是小写形式。"
+        }
+      ],
+      "review": "复习 U、V、W、X 的大小写和字母名称，再把它们与前面学过的字母连起来读。"
+    },
+    {
+      "id": "b007",
+      "title": "认识英语字母 Y、Z",
+      "goal": "认识 Y、Z 的大小写形式和字母名称，并能区分相似字母。",
+      "items": [
+        {
+          "type": "letter",
+          "symbol": "Y y",
+          "name": "Y",
+          "pronunciation_hint": "外",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "Y is a letter.",
+          "translation": "Y 是一个字母。",
+          "ipa": "/waɪ/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        },
+        {
+          "type": "letter",
+          "symbol": "Z z",
+          "name": "Z",
+          "pronunciation_hint": "贼德（美式常读 zee）",
+          "note": "这是字母名称的中文近似提示，不能完全代替英语发音；后续会结合音标和单词学习。",
+          "example": "Z is a letter.",
+          "translation": "Z 是一个字母。",
+          "ipa": "/ziː/",
+          "pronunciation_note": "美式英语字母名称音标。中文谐音仅作记忆辅助，发音以音标和语音朗读为准。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "哪个是字母 Y 的小写形式？",
+          "options": [
+            "y",
+            "z",
+            "a"
+          ],
+          "answer": "y",
+          "explanation": "Y 的小写形式是 y。"
+        },
+        {
+          "question": "下面哪个是大写字母 Z？",
+          "options": [
+            "z",
+            "Z",
+            "R"
+          ],
+          "answer": "Z",
+          "explanation": "Z 是大写形式，z 是小写形式。"
+        }
+      ],
+      "review": "复习 Y、Z 的大小写和字母名称，再把它们与前面学过的字母连起来读。"
+    },
+    {
+      "id": "b008",
+      "title": "自然拼读入门：短元音 a",
+      "goal": "认识字母 a 在常见短元音单词中的发音，并通过简单单词建立字母音与单词的联系。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "cat",
+          "name": "cat",
+          "ipa": "/kæt/",
+          "pronunciation_hint": "短元音 /æ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "cat 的 a 发短元音 /æ/。",
+          "example": "The cat is black.",
+          "translation": "这只猫是黑色的。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "map",
+          "name": "map",
+          "ipa": "/mæp/",
+          "pronunciation_hint": "短元音 /æ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "map 中的 a 发 /æ/。",
+          "example": "This is a map.",
+          "translation": "这是一张地图。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "bag",
+          "name": "bag",
+          "ipa": "/bæɡ/",
+          "pronunciation_hint": "短元音 /æ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "bag 中的 a 发 /æ/。",
+          "example": "My bag is red.",
+          "translation": "我的包是红色的。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 cat 的元音发音重点是哪一个？",
+          "options": [
+            "/kæt/",
+            "/bæɡ/",
+            "/iː/"
+          ],
+          "answer": "/kæt/",
+          "explanation": "cat 的 a 发短元音 /æ/。"
+        }
+      ],
+      "review": "先听系统朗读，再看音标跟读；注意不要只依赖中文谐音。"
+    },
+    {
+      "id": "b009",
+      "title": "自然拼读入门：短元音 e 和 i",
+      "goal": "辨认短元音 /ɛ/ 和 /ɪ/，通过常见单词练习听辨。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "bed",
+          "name": "bed",
+          "ipa": "/bɛd/",
+          "pronunciation_hint": "短元音 /ɛ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "bed 中的 e 发 /ɛ/。",
+          "example": "The bed is big.",
+          "translation": "这张床很大。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "pen",
+          "name": "pen",
+          "ipa": "/pɛn/",
+          "pronunciation_hint": "短元音 /ɛ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "pen 中的 e 发 /ɛ/。",
+          "example": "I have a pen.",
+          "translation": "我有一支笔。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "sit",
+          "name": "sit",
+          "ipa": "/sɪt/",
+          "pronunciation_hint": "短元音 /ɪ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "sit 中的 i 发 /ɪ/。",
+          "example": "Please sit down.",
+          "translation": "请坐下。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 bed 的元音发音重点是哪一个？",
+          "options": [
+            "/bɛd/",
+            "/sɪt/",
+            "/iː/"
+          ],
+          "answer": "/bɛd/",
+          "explanation": "bed 中的 e 发 /ɛ/。"
+        }
+      ],
+      "review": "先听系统朗读，再看音标跟读；注意不要只依赖中文谐音。"
+    },
+    {
+      "id": "b010",
+      "title": "自然拼读入门：短元音 o 和 u",
+      "goal": "认识常见短元音 /ɑ/ 和 /ʌ/，练习简单 CVC 单词。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "hot",
+          "name": "hot",
+          "ipa": "/hɑt/",
+          "pronunciation_hint": "短元音 /ɑ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "hot 中的 o 在美式英语中常读 /ɑ/。",
+          "example": "It is hot.",
+          "translation": "天气很热。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "dog",
+          "name": "dog",
+          "ipa": "/dɔɡ/",
+          "pronunciation_hint": "短元音 /ɑ/ 或 /ɔ/（因口音而异）",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "dog 的元音在不同美式口音中可能有差异。",
+          "example": "I see a dog.",
+          "translation": "我看见一只狗。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "sun",
+          "name": "sun",
+          "ipa": "/sʌn/",
+          "pronunciation_hint": "短元音 /ʌ/",
+          "pronunciation_note": "音标采用美式英语常见读法；中文提示只作辅助。",
+          "note": "sun 中的 u 发 /ʌ/。",
+          "example": "The sun is up.",
+          "translation": "太阳出来了。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 hot 的元音发音重点是哪一个？",
+          "options": [
+            "/hɑt/",
+            "/sʌn/",
+            "/iː/"
+          ],
+          "answer": "/hɑt/",
+          "explanation": "hot 中的 o 在美式英语中常读 /ɑ/。"
+        }
+      ],
+      "review": "先听系统朗读，再看音标跟读；注意不要只依赖中文谐音。"
+    },
+    {
+      "id": "b011",
+      "title": "自然拼读：字母组合 sh 和 ch",
+      "goal": "认识两个常见辅音字母组合，注意它们各自的发音。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "ship",
+          "name": "ship",
+          "ipa": "/ʃɪp/",
+          "pronunciation_hint": "sh 通常发 /ʃ/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "sh 在 ship 中发 /ʃ/，像轻轻的“嘘”音。",
+          "example": "The ship is big.",
+          "translation": "这艘船很大。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "shop",
+          "name": "shop",
+          "ipa": "/ʃɑːp/",
+          "pronunciation_hint": "sh 通常发 /ʃ/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "注意 sh 是一个组合音，不要拆成两个字母名称。",
+          "example": "I am at the shop.",
+          "translation": "我在商店。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "chair",
+          "name": "chair",
+          "ipa": "/tʃer/",
+          "pronunciation_hint": "ch 通常发 /tʃ/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "ch 在 chair 中发 /tʃ/。",
+          "example": "This is a chair.",
+          "translation": "这是一把椅子。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 ship 中重点学习的字母组合是什么？",
+          "options": [
+            "sh",
+            "ae",
+            "ou"
+          ],
+          "answer": "sh",
+          "explanation": "sh 在 ship 中发 /ʃ/，像轻轻的“嘘”音。"
+        }
+      ],
+      "review": "先听完整单词，再拆分观察字母组合，最后不看提示独立读一遍。"
+    },
+    {
+      "id": "b012",
+      "title": "自然拼读：字母组合 th",
+      "goal": "认识 th 的两种常见发音，初步区分清浊音。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "think",
+          "name": "think",
+          "ipa": "/θɪŋk/",
+          "pronunciation_hint": "清辅音 /θ/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "发 /θ/ 时舌尖轻触上下牙之间，送气。",
+          "example": "I think so.",
+          "translation": "我这么认为。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "this",
+          "name": "this",
+          "ipa": "/ðɪs/",
+          "pronunciation_hint": "浊辅音 /ð/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "发 /ð/ 时舌位类似 /θ/，但声带振动。",
+          "example": "This is my bag.",
+          "translation": "这是我的包。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "three",
+          "name": "three",
+          "ipa": "/θriː/",
+          "pronunciation_hint": "清辅音 /θ/",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "先练习 /θ/，再连读整个单词。",
+          "example": "I have three pens.",
+          "translation": "我有三支笔。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 think 中重点学习的字母组合是什么？",
+          "options": [
+            "th",
+            "ae",
+            "ou"
+          ],
+          "answer": "th",
+          "explanation": "发 /θ/ 时舌尖轻触上下牙之间，送气。"
+        }
+      ],
+      "review": "先听完整单词，再拆分观察字母组合，最后不看提示独立读一遍。"
+    },
+    {
+      "id": "b013",
+      "title": "自然拼读：常见辅音组合",
+      "goal": "学习 st、pl、br 等辅音连缀，练习连续发音。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "stop",
+          "name": "stop",
+          "ipa": "/stɑːp/",
+          "pronunciation_hint": "st 连缀",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "两个辅音都要发出，不要在中间加元音。",
+          "example": "Please stop here.",
+          "translation": "请在这里停下。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "play",
+          "name": "play",
+          "ipa": "/pleɪ/",
+          "pronunciation_hint": "pl 连缀",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "先发 /p/，紧接着发 /l/。",
+          "example": "Let's play.",
+          "translation": "我们来玩吧。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "blue",
+          "name": "blue",
+          "ipa": "/bluː/",
+          "pronunciation_hint": "bl 连缀",
+          "pronunciation_note": "音标为常见美式英语读法；不同地区口音可能略有差异。",
+          "note": "练习辅音连续过渡。",
+          "example": "The sky is blue.",
+          "translation": "天空是蓝色的。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 stop 中重点学习的字母组合是什么？",
+          "options": [
+            "st",
+            "ae",
+            "ou"
+          ],
+          "answer": "st",
+          "explanation": "两个辅音都要发出，不要在中间加元音。"
+        }
+      ],
+      "review": "先听完整单词，再拆分观察字母组合，最后不看提示独立读一遍。"
+    },
+    {
+      "id": "b014",
+      "title": "自然拼读：长元音与常见组合",
+      "goal": "认识 ee、ea、ai、ay 等常见组合，建立字母组合与发音之间的联系。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "see",
+          "name": "see",
+          "ipa": "/siː/",
+          "pronunciation_hint": "ee 通常发长音 /iː/",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "两个 e 连在一起时，常见发音是长 /iː/。",
+          "example": "I see a bird.",
+          "translation": "我看见一只鸟。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "eat",
+          "name": "eat",
+          "ipa": "/iːt/",
+          "pronunciation_hint": "ea 常见发音 /iː/",
+          "pronunciation_note": "ea 也有其他读音，需结合单词记忆。",
+          "note": "先练习 /iː/，再自然接上 /t/。",
+          "example": "I eat rice.",
+          "translation": "我吃米饭。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "rain",
+          "name": "rain",
+          "ipa": "/reɪn/",
+          "pronunciation_hint": "ai 常见发音 /eɪ/",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "ai 在 rain 中发字母 A 的长音 /eɪ/。",
+          "example": "It is raining.",
+          "translation": "正在下雨。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "day",
+          "name": "day",
+          "ipa": "/deɪ/",
+          "pronunciation_hint": "ay 常见发音 /eɪ/",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "ay 常出现在词尾，发 /eɪ/。",
+          "example": "Have a nice day.",
+          "translation": "祝你今天愉快。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "单词 rain 中 ai 常见的发音是什么？",
+          "options": [
+            "/eɪ/",
+            "/æ/",
+            "/ɪ/"
+          ],
+          "answer": "/eɪ/",
+          "explanation": "rain 中 ai 发 /eɪ/，类似字母 A 的名称音。"
+        }
+      ],
+      "review": "对比 see、eat、rain、day，先听音，再观察字母组合。注意同一组合也可能有例外。"
+    },
+    {
+      "id": "b015",
+      "title": "自然拼读：不发音的 e",
+      "goal": "理解常见的 a_e、i_e、o_e 结构，比较短元音与长元音。",
+      "items": [
+        {
+          "type": "phonics_word",
+          "symbol": "cap / cape",
+          "name": "cap / cape",
+          "ipa": "/kæp/ · /keɪp/",
+          "pronunciation_hint": "末尾 e 常使元音读字母名称音",
+          "pronunciation_note": "这是常见拼读规律，不适用于所有单词。",
+          "note": "cap 的 a 是短音；cape 中末尾 e 不单独发音，a 读 /eɪ/。",
+          "example": "The cape is blue.",
+          "translation": "这件披风是蓝色的。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "kit / kite",
+          "name": "kit / kite",
+          "ipa": "/kɪt/ · /kaɪt/",
+          "pronunciation_hint": "i_e 常见发 /aɪ/",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "比较 kit 和 kite，注意元音变化。",
+          "example": "The kite is high.",
+          "translation": "风筝飞得很高。"
+        },
+        {
+          "type": "phonics_word",
+          "symbol": "hop / hope",
+          "name": "hop / hope",
+          "ipa": "/hɑːp/ · /hoʊp/",
+          "pronunciation_hint": "o_e 常见发 /oʊ/",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "末尾 e 通常不单独发音。",
+          "example": "I hope so.",
+          "translation": "我希望如此。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "kite 中的 i_e 通常发什么音？",
+          "options": [
+            "/aɪ/",
+            "/ɪ/",
+            "/æ/"
+          ],
+          "answer": "/aɪ/",
+          "explanation": "kite 中 i_e 通常发 /aɪ/，而 kit 中 i 发短音 /ɪ/。"
+        }
+      ],
+      "review": "把 cap/cape、kit/kite、hop/hope 成对朗读，感受末尾 e 对元音的影响。"
+    },
+    {
+      "id": "b016",
+      "title": "音节与单词重音入门",
+      "goal": "学会按音节拆分简单单词，并注意双音节单词中的重读部分。",
+      "items": [
+        {
+          "type": "pronunciation",
+          "symbol": "ta-ble",
+          "name": "table",
+          "ipa": "/ˈteɪ.bəl/",
+          "pronunciation_hint": "两个音节，重音在第一个音节",
+          "pronunciation_note": "点号表示音节边界，ˈ 表示后面音节重读。",
+          "note": "不要把每个音节读得一样重。",
+          "example": "This is a table.",
+          "translation": "这是一张桌子。"
+        },
+        {
+          "type": "pronunciation",
+          "symbol": "ap-ple",
+          "name": "apple",
+          "ipa": "/ˈæp.əl/",
+          "pronunciation_hint": "两个音节，重音在第一个音节",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "先清楚读出第一个重读音节。",
+          "example": "I eat an apple.",
+          "translation": "我吃一个苹果。"
+        },
+        {
+          "type": "pronunciation",
+          "symbol": "ho-tel",
+          "name": "hotel",
+          "ipa": "/hoʊˈtel/",
+          "pronunciation_hint": "两个音节，重音在第二个音节",
+          "pronunciation_note": "美式英语常见读法。",
+          "note": "hotel 的重音在第二个音节，不要读成第一个音节重读。",
+          "example": "Where is the hotel?",
+          "translation": "酒店在哪里？"
+        }
+      ],
+      "practice": [
+        {
+          "question": "hotel 的主要重音通常在哪个音节？",
+          "options": [
+            "第一个音节",
+            "第二个音节",
+            "两个音节一样重"
+          ],
+          "answer": "第二个音节",
+          "explanation": "hotel 通常读作 /hoʊˈtel/，重音在第二个音节。"
+        }
+      ],
+      "review": "先拍手数音节，再读出重音。不要为了拆音节而在真实说话时把单词读得断断续续。"
+    },
+    {
+      "id": "b017",
+      "title": "基础句型：主语 + be 动词",
+      "goal": "认识 I am、You are、He is 等基础结构，能够介绍身份和状态。",
+      "items": [
+        {
+          "type": "sentence",
+          "symbol": "I am",
+          "name": "I am",
+          "ipa": "/aɪ æm/",
+          "pronunciation_hint": "我是 / 我处于某种状态",
+          "pronunciation_note": "am 常与 I 搭配。",
+          "note": "I am 可缩写为 I’m。",
+          "example": "I am happy.",
+          "translation": "我很开心。"
+        },
+        {
+          "type": "sentence",
+          "symbol": "You are",
+          "name": "You are",
+          "ipa": "/juː ɑːr/",
+          "pronunciation_hint": "你是 / 你处于某种状态",
+          "pronunciation_note": "are 常与 you、we、they 搭配。",
+          "note": "You are 可缩写为 You’re。",
+          "example": "You are very kind.",
+          "translation": "你非常友善。"
+        },
+        {
+          "type": "sentence",
+          "symbol": "He is / She is",
+          "name": "He is / She is",
+          "ipa": "/hiː ɪz/ · /ʃiː ɪz/",
+          "pronunciation_hint": "他是 / 她是",
+          "pronunciation_note": "is 常与 he、she、it 及单数名词搭配。",
+          "note": "He is 可缩写为 He’s；She is 可缩写为 She’s。",
+          "example": "She is a teacher.",
+          "translation": "她是一名老师。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我很开心”应选择哪一句？",
+          "options": [
+            "I am happy.",
+            "You are happy.",
+            "She is happy."
+          ],
+          "answer": "I am happy.",
+          "explanation": "I 与 am 搭配，I am happy 表示“我很开心”。"
+        }
+      ],
+      "review": "记住 I am、You are、He is、She is。先替换主语，再替换形容词或身份词，练习造句。"
+    },
+    {
+      "id": "b018",
+      "title": "一般现在时：描述日常习惯",
+      "goal": "学会用一般现在时描述经常做的事，掌握 I/you/we/they 与动词原形的基本搭配。",
+      "items": [
+        {
+          "type": "sentence",
+          "symbol": "I work every day.",
+          "name": "I work every day.",
+          "ipa": "/aɪ wɝːk ˈɛvri deɪ/",
+          "pronunciation_hint": "我每天工作。",
+          "pronunciation_note": "every 的重音通常在第一个音节。",
+          "note": "描述经常发生或长期成立的事情时，可以使用一般现在时。",
+          "example": "I work every day.",
+          "translation": "我每天工作。"
+        },
+        {
+          "type": "sentence",
+          "symbol": "We live in China.",
+          "name": "We live in China.",
+          "ipa": "/wiː lɪv ɪn ˈtʃaɪnə/",
+          "pronunciation_hint": "我们住在中国。",
+          "pronunciation_note": "live 在这里读 /lɪv/，不是 /laɪv/。",
+          "note": "主语是 I、you、we、they 时，普通动词通常使用原形。",
+          "example": "They study English.",
+          "translation": "他们学习英语。"
+        },
+        {
+          "type": "sentence",
+          "symbol": "He works here.",
+          "name": "He works here.",
+          "ipa": "/hiː wɝːks hɪr/",
+          "pronunciation_hint": "他在这里工作。",
+          "pronunciation_note": "he、she、it 作主语时，一般现在时的普通动词通常加 -s 或 -es。",
+          "note": "第三人称单数是一般现在时的重要变化。",
+          "example": "She likes coffee.",
+          "translation": "她喜欢咖啡。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "“她每天学习英语”应选择哪一句？",
+          "options": [
+            "She study English every day.",
+            "She studies English every day.",
+            "She studying English every day."
+          ],
+          "answer": "She studies English every day.",
+          "explanation": "主语 She 是第三人称单数，study 变为 studies。"
+        }
+      ],
+      "review": "先确认主语，再决定动词形式。I/you/we/they 通常用动词原形；he/she/it 通常加 -s 或 -es。"
+    },
+    {
+      "id": "b019",
+      "title": "一般现在时：否定句与疑问句",
+      "goal": "理解 do、does 在一般现在时否定句和一般疑问句中的作用。",
+      "items": [
+        {
+          "type": "sentence",
+          "symbol": "I do not work here.",
+          "name": "I do not work here.",
+          "ipa": "/aɪ duː nɑːt wɝːk hɪr/",
+          "pronunciation_hint": "我不在这里工作。",
+          "pronunciation_note": "do not 常缩写为 don't。",
+          "note": "I、you、we、they 的否定句通常使用 do not + 动词原形。",
+          "example": "I don't drink coffee.",
+          "translation": "我不喝咖啡。"
+        },
+        {
+          "type": "sentence",
+          "symbol": "Does she speak English?",
+          "name": "Does she speak English?",
+          "ipa": "/dʌz ʃiː spiːk ˈɪŋɡlɪʃ/",
+          "pronunciation_hint": "她会说英语吗？",
+          "pronunciation_note": "does 中的元音读 /ʌ/。",
+          "note": "he、she、it 的疑问句使用 Does；后面的动词要恢复原形。",
+          "example": "Does he work here?",
+          "translation": "他在这里工作吗？"
+        },
+        {
+          "type": "sentence",
+          "symbol": "Yes, she does. / No, she doesn't.",
+          "name": "Short answers",
+          "ipa": "/jɛs ʃiː dʌz/ · /noʊ ʃiː ˈdʌzənt/",
+          "pronunciation_hint": "是的，她会。/ 不，她不会。",
+          "pronunciation_note": "简短回答中重复助动词 does 或 doesn't。",
+          "note": "回答一般疑问句时，通常不需要重复整个问题。",
+          "example": "Do you like tea? — Yes, I do.",
+          "translation": "你喜欢茶吗？——是的，我喜欢。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "“他不住在这里”应选择哪一句？",
+          "options": [
+            "He don't live here.",
+            "He doesn't lives here.",
+            "He doesn't live here."
+          ],
+          "answer": "He doesn't live here.",
+          "explanation": "He 使用 doesn't，后面的 live 保持动词原形。"
+        }
+      ],
+      "review": "记住 do/does + not + 动词原形，以及 Do/Does + 主语 + 动词原形？"
+    },
+    {
+      "id": "b020",
+      "title": "冠词入门：a、an、the",
+      "goal": "了解 a、an、the 的基本用法，能在常见名词前选择合适冠词。",
+      "items": [
+        {
+          "type": "grammar",
+          "symbol": "a book",
+          "name": "a",
+          "ipa": "/ə/",
+          "pronunciation_hint": "一本书。",
+          "pronunciation_note": "a 在非重读位置通常弱读为 /ə/。",
+          "note": "a 放在以辅音音素开头的可数名词单数前，表示一个、不特指。",
+          "example": "I have a book.",
+          "translation": "我有一本书。"
+        },
+        {
+          "type": "grammar",
+          "symbol": "an apple",
+          "name": "an",
+          "ipa": "/ən/",
+          "pronunciation_hint": "一个苹果。",
+          "pronunciation_note": "an 通常弱读，注意判断单词开头的发音而不是字母。",
+          "note": "an 放在以元音音素开头的可数名词单数前。",
+          "example": "She eats an apple.",
+          "translation": "她吃一个苹果。"
+        },
+        {
+          "type": "grammar",
+          "symbol": "the hotel",
+          "name": "the",
+          "ipa": "/ðə/ · /ðiː/",
+          "pronunciation_hint": "那家酒店／双方知道的酒店。",
+          "pronunciation_note": "the 后面接辅音音素时常读 /ðə/，接元音音素时常读 /ðiː/。",
+          "note": "the 常用于特指、双方已知或前文提到的人或事物。",
+          "example": "The hotel is near the station.",
+          "translation": "那家酒店在车站附近。"
+        }
+      ],
+      "practice": [
+        {
+          "question": "“我有一个苹果”应选择哪一句？",
+          "options": [
+            "I have a apple.",
+            "I have an apple.",
+            "I have the apple."
+          ],
+          "answer": "I have an apple.",
+          "explanation": "apple 以元音音素开头，泛指一个苹果时使用 an。"
+        }
+      ],
+      "review": "a/an 表示不特指的一个，选择时看发音；the 用于特指或双方已知的事物。"
+    }
+  ]
+}

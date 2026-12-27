@@ -1,0 +1,277 @@
+package com.example.englishlearning
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import java.io.File
+import java.util.Locale
+
+@Composable
+internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var isListening by remember { mutableStateOf(false) }
+    var isTranslating by remember { mutableStateOf(false) }
+    var activeEnglishInput by remember { mutableStateOf(true) }
+    var pendingEnglishInput by remember { mutableStateOf(true) }
+    var partialText by remember { mutableStateOf("") }
+    var sourceText by remember { mutableStateOf("") }
+    var translatedText by remember { mutableStateOf("") }
+    var poweredByGoogle by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
+    var ttsReady by remember { mutableStateOf(false) }
+    val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
+    val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
+
+    val tts = remember(context) {
+        TextToSpeech(context) { result ->
+            ttsReady = result == TextToSpeech.SUCCESS
+        }
+    }
+    DisposableEffect(tts) {
+        ttsState.value = tts
+        onDispose {
+            tts.stop()
+            tts.shutdown()
+            ttsState.value = null
+        }
+    }
+
+    DisposableEffect(context) {
+        val recognizer = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+            } else {
+                SpeechRecognizer.createSpeechRecognizer(context)
+            }
+        } catch (_: Exception) {
+            null
+        }
+        recognizerState.value = recognizer
+        recognizer?.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                isListening = true
+                partialText = ""
+                status = if (activeEnglishInput) "正在聆听英语…" else "正在聆听中文…"
+            }
+            override fun onBeginningOfSpeech() { status = "正在识别，请继续说话…" }
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { status = "语音输入结束，正在处理…" }
+            override fun onError(error: Int) {
+                isListening = false
+                isTranslating = false
+                status = when (error) {
+                    SpeechRecognizer.ERROR_AUDIO -> "麦克风音频出现问题，请重试。"
+                    SpeechRecognizer.ERROR_CLIENT -> "语音识别服务已停止，请重新开始。"
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "没有麦克风权限。"
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "系统语音服务网络不可用；可检查网络或尝试设备离线识别。"
+                    SpeechRecognizer.ERROR_NO_MATCH -> "没有听清内容，请靠近麦克风再说一次。"
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "语音服务正忙，请稍后重试。"
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "没有检测到语音，请点击麦克风重新开始。"
+                    else -> "语音识别失败（$error），请重试。"
+                }
+            }
+            override fun onResults(results: Bundle?) {
+                isListening = false
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                val recognized = matches?.firstOrNull().orEmpty().trim()
+                partialText = ""
+                if (recognized.isBlank()) {
+                    status = "没有识别到清晰内容，请重试。"
+                    return
+                }
+                sourceText = recognized
+                poweredByGoogle = false
+                isTranslating = true
+                val englishDirection = activeEnglishInput
+                status = "语音识别完成，正在翻译…"
+                translateOnDevice(context, recognized) { translatedTextResult, error ->
+                    isTranslating = false
+                    val finalText = translatedTextResult ?: translateOffline(recognized).first
+                    translatedText = finalText
+                    poweredByGoogle = translatedTextResult != null
+                    status = if (translatedTextResult != null) "Powered by Google Translate · 设备端处理"
+                        else translateOffline(recognized).second + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
+                    val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val spoken = ttsState.value
+                    if (ttsReady && finalText.isNotBlank() && !finalText.startsWith("暂未") &&
+                        !finalText.startsWith("未收录")) {
+                        val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
+                        if (languageResult != TextToSpeech.LANG_MISSING_DATA &&
+                            languageResult != TextToSpeech.LANG_NOT_SUPPORTED && languageResult != TextToSpeech.ERROR) {
+                            spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
+                        }
+                    }
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialText = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        onDispose {
+            recognizer?.cancel()
+            recognizer?.destroy()
+            recognizerState.value = null
+        }
+    }
+
+    fun beginListening(englishInput: Boolean) {
+        val recognizer = recognizerState.value
+        if (recognizer == null) {
+            status = "当前手机没有可用的语音识别服务，请安装或启用系统语音输入服务。"
+            return
+        }
+        activeEnglishInput = englishInput
+        pendingEnglishInput = englishInput
+        sourceText = ""
+        translatedText = ""
+        isTranslating = false
+        poweredByGoogle = false
+        partialText = ""
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
+            putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        }
+        try {
+            recognizer.startListening(intent)
+            isListening = true
+            status = "正在启动语音识别…"
+        } catch (_: Exception) {
+            isListening = false
+            status = "无法启动语音识别，请稍后重试。"
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) beginListening(pendingEnglishInput)
+        else status = "需要麦克风权限才能进行语音翻译。"
+    }
+
+    fun requestAndListen(englishInput: Boolean) {
+        pendingEnglishInput = englishInput
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            beginListening(englishInput)
+        } else {
+            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+        Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
+        Text("实时语音对话", fontSize = 25.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 16.dp))
+        Text("选择对话方向，识别后显示翻译并尝试朗读", color = Muted, fontSize = 13.sp,
+            modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { requestAndListen(true) }, enabled = !isListening && !isTranslating,
+                modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
+                Icon(Icons.Outlined.Mic, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("听英语 → 中文")
+            }
+            Button(onClick = { requestAndListen(false) }, enabled = !isListening && !isTranslating,
+                modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))) {
+                Icon(Icons.Outlined.Mic, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("听中文 → 英语")
+            }
+        }
+        if (isListening) {
+            OutlinedButton(onClick = {
+                recognizerState.value?.stopListening()
+                isListening = false
+                status = "已停止聆听。"
+            }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Text("停止聆听")
+            }
+        }
+        Text(status, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+        if (partialText.isNotBlank()) {
+            Text("实时识别：$partialText", color = Accent, fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().background(PaleBlue, RoundedCornerShape(12.dp)).padding(12.dp))
+        }
+        if (sourceText.isNotBlank()) {
+            Column(Modifier.fillMaxWidth().padding(top = 10.dp)
+                .background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Text(if (activeEnglishInput) "识别到的英语" else "识别到的中文", color = Muted, fontSize = 12.sp)
+                Text(sourceText, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+            Column(Modifier.fillMaxWidth().padding(top = 10.dp)
+                .background(PaleBlue, RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Text("翻译结果", color = Muted, fontSize = 12.sp)
+                Text(translatedText, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("语音翻译", translatedText))
+                        Toast.makeText(context, "已复制翻译结果", Toast.LENGTH_SHORT).show()
+                    }) { Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制") }
+                    TextButton(onClick = {
+                        val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                        val result = tts.setLanguage(language)
+                        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
+                            tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "live-replay")
+                        }
+                    }, enabled = ttsReady && translatedText.isNotBlank()) {
+                        Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
+                    }
+                }
+            }
+        }
+        Text("识别能力说明", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp))
+        Text("会优先请求设备离线语音识别；是否真正离线取决于华为手机上的语音识别服务及语言包。部分设备可能需要网络。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
+            fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp, bottom = 24.dp))
+    }
+}

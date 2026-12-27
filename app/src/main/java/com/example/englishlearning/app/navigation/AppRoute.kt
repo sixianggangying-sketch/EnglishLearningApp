@@ -1,0 +1,28 @@
+package com.example.englishlearning
+
+/** Stable, type-safe destinations for the single-activity application. */
+enum class CourseKind {
+    BEGINNER,
+    DAILY_TRAVEL
+}
+
+sealed interface AppRoute {
+    data object Home : AppRoute
+    data object TextTranslation : AppRoute
+    data object PhotoTranslation : AppRoute
+    data object VoiceTranslation : AppRoute
+    data class Course(val kind: CourseKind) : AppRoute
+    data class Lesson(val lessonId: String, val returnTo: CourseKind) : AppRoute
+    data object Review : AppRoute
+    data object Profile : AppRoute
+}
+
+/** Resolves a course collection without relying on string route names. */
+internal fun lessonsForCourse(
+    kind: CourseKind,
+    beginner: List<Lesson>,
+    dailyTravel: List<Lesson>
+): List<Lesson> = when (kind) {
+    CourseKind.BEGINNER -> beginner
+    CourseKind.DAILY_TRAVEL -> dailyTravel
+}

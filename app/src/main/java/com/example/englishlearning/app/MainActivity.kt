@@ -1,0 +1,130 @@
+package com.example.englishlearning
+
+import android.content.Context
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+
+internal val Ink = Color(0xFF171717)
+internal val Muted = Color(0xFF858585)
+internal val Accent = Color(0xFF4A90E2)
+internal val PaleBlue = Color(0xFFEAF3FF)
+internal val Canvas = Color(0xFFFFFFFF)
+
+@Composable
+private fun EnglishLearningApp(
+    beginner: List<Lesson>,
+    dailyTravel: List<Lesson>,
+    progress: LearningProgressRepository
+) {
+    var route by remember { mutableStateOf<AppRoute>(AppRoute.Home) }
+    val completed = remember(progress) {
+        mutableStateListOf<String>().apply { addAll(progress.ids(ProgressCollection.COMPLETED)) }
+    }
+    val allLessons = remember(beginner, dailyTravel) { beginner + dailyTravel }
+
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Accent,
+            background = Canvas,
+            surface = Canvas,
+            onBackground = Ink,
+            onSurface = Ink
+        )
+    ) {
+        Surface(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            color = Canvas
+        ) {
+            when (val destination = route) {
+                AppRoute.Home -> HomePage(
+                    beginnerCount = beginner.size,
+                    dailyCount = dailyTravel.size,
+                    beginnerDone = beginner.count { it.id in completed },
+                    dailyDone = dailyTravel.count { it.id in completed },
+                    onText = { route = AppRoute.TextTranslation },
+                    onCamera = { route = AppRoute.PhotoTranslation },
+                    onBeginner = { route = AppRoute.Course(CourseKind.BEGINNER) },
+                    onDaily = { route = AppRoute.Course(CourseKind.DAILY_TRAVEL) },
+                    onVoice = { route = AppRoute.VoiceTranslation },
+                    onMe = { route = AppRoute.Profile }
+                )
+                AppRoute.TextTranslation -> OfflineTranslatorPage(onBack = { route = AppRoute.Home })
+                AppRoute.PhotoTranslation -> PhotoTranslatorPage(onBack = { route = AppRoute.Home })
+                AppRoute.VoiceTranslation -> LiveVoiceTranslatorPage(onBack = { route = AppRoute.Home })
+                is AppRoute.Course -> {
+                    val lessons = lessonsForCourse(destination.kind, beginner, dailyTravel)
+                    CoursePage(
+                        if (destination.kind == CourseKind.BEGINNER) "零基础系统学习" else "日常及旅游英语",
+                        lessons,
+                        completed,
+                        { lesson -> route = AppRoute.Lesson(lesson.id, destination.kind) },
+                        { route = AppRoute.Home }
+                    )
+                }
+                is AppRoute.Lesson -> {
+                    val lesson = allLessons.firstOrNull { it.id == destination.lessonId }
+                    if (lesson == null) {
+                        route = AppRoute.Course(destination.returnTo)
+                    } else {
+                        LessonDetailPage(
+                            lesson,
+                            lesson.id in completed,
+                            progress,
+                            {
+                                if (lesson.id !in completed) completed.add(lesson.id)
+                                progress.markLessonCompleted(lesson.id)
+                            },
+                            { route = AppRoute.Course(destination.returnTo) }
+                        )
+                    }
+                }
+                AppRoute.Review -> ReviewPage(
+                    allLessons,
+                    progress,
+                    { lesson ->
+                        val kind = if (beginner.any { it.id == lesson.id }) CourseKind.BEGINNER else CourseKind.DAILY_TRAVEL
+                        route = AppRoute.Lesson(lesson.id, kind)
+                    },
+                    { route = AppRoute.Profile }
+                )
+                AppRoute.Profile -> MyPage(
+                    completed.size,
+                    progress.count(ProgressCollection.FAVORITES),
+                    progress.count(ProgressCollection.UNFAMILIAR),
+                    progress.count(ProgressCollection.HISTORY),
+                    progress.count(ProgressCollection.MISTAKES),
+                    { route = AppRoute.Review },
+                    { route = AppRoute.Home }
+                )
+            }
+        }
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val beginner = loadLessons(this, "beginner.json")
+        val dailyTravel = loadLessons(this, "daily_travel.json")
+        val progress = LearningProgressRepository(
+            getSharedPreferences("learning_progress", Context.MODE_PRIVATE)
+        )
+        setContent { EnglishLearningApp(beginner, dailyTravel, progress) }
+    }
+}
