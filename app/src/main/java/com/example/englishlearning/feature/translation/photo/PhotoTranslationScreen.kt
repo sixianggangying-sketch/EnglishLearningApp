@@ -59,12 +59,13 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     var status by remember { mutableStateOf("拍摄照片或从相册选择图片，自动识别其中的中英文。") }
     var isRecognizing by remember { mutableStateOf(false) }
     var isTranslating by remember { mutableStateOf(false) }
-    var translationRequest by remember { mutableStateOf(0) }
-    var recognitionRequest by remember { mutableStateOf(0) }
+    val translationTracker = remember { TranslationRequestTracker() }
+    val recognitionTracker = remember { TranslationRequestTracker() }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
     val tts = remember(context) {
         TextToSpeech(context) { result ->
+            if (!translationTracker.isActive()) return@TextToSpeech
             ttsReady = isTtsInitializationSuccessful(result)
             if (!ttsReady) {
                 status = "设备语音朗读服务初始化失败，仍可查看和复制识别、翻译文字。"
@@ -81,17 +82,18 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     val latinRecognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val chineseRecognizer = remember { TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build()) }
 
-    DisposableEffect(latinRecognizer, chineseRecognizer) {
+    DisposableEffect(latinRecognizer, chineseRecognizer, translationTracker, recognitionTracker) {
         onDispose {
+            translationTracker.close()
+            recognitionTracker.close()
             latinRecognizer.close()
             chineseRecognizer.close()
         }
     }
 
     fun recognize(uri: Uri) {
-        recognitionRequest++
-        val request = recognitionRequest
-        translationRequest++
+        val request = recognitionTracker.begin()
+        translationTracker.invalidate()
         isTranslating = false
         isRecognizing = true
         recognizedText = ""
@@ -109,7 +111,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
             return
         }
         fun finishWithLatinFallback(latinText: String) {
-            if (request != recognitionRequest) return
+            if (!recognitionTracker.isCurrent(request)) return
             recognizedText = latinText.trim()
             translatedText = ""
             poweredByGoogle = false
@@ -121,11 +123,11 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         try {
             latinRecognizer.process(image)
                 .addOnSuccessListener { latin ->
-                    if (request != recognitionRequest) return@addOnSuccessListener
+                    if (!recognitionTracker.isCurrent(request)) return@addOnSuccessListener
                     try {
                         chineseRecognizer.process(image)
                             .addOnSuccessListener { chinese ->
-                                if (request != recognitionRequest) return@addOnSuccessListener
+                                if (!recognitionTracker.isCurrent(request)) return@addOnSuccessListener
                                 recognizedText = mergeBilingualOcr(latin, chinese)
                                 translatedText = ""
                                 poweredByGoogle = false
@@ -141,12 +143,12 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                     }
                 }
                 .addOnFailureListener {
-                    if (request != recognitionRequest) return@addOnFailureListener
+                    if (!recognitionTracker.isCurrent(request)) return@addOnFailureListener
                     isRecognizing = false
                     status = "图片文字识别失败，请换一张图片重试。"
                 }
         } catch (_: Exception) {
-            if (request == recognitionRequest) {
+            if (recognitionTracker.isCurrent(request)) {
                 isRecognizing = false
                 recognizedText = ""
                 translatedText = ""
@@ -165,8 +167,8 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 }
             }.getOrNull()
             if (bitmap == null) {
-                recognitionRequest++
-                translationRequest++
+                recognitionTracker.invalidate()
+                translationTracker.invalidate()
                 isRecognizing = false
                 isTranslating = false
                 preview = null
@@ -192,8 +194,8 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 }
             }.getOrNull()
             if (bitmap == null) {
-                recognitionRequest++
-                translationRequest++
+                recognitionTracker.invalidate()
+                translationTracker.invalidate()
                 isRecognizing = false
                 isTranslating = false
                 preview = null
@@ -254,7 +256,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         OutlinedTextField(
             value = recognizedText,
-            onValueChange = { value -> translationRequest++; isTranslating = false; recognizedText = value; translatedText = ""; poweredByGoogle = false },
+            onValueChange = { value -> translationTracker.invalidate(); isTranslating = false; recognizedText = value; translatedText = ""; poweredByGoogle = false },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
             label = { Text("识别出的文字（可编辑）") },
@@ -263,13 +265,13 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         )
         Button(
             onClick = {
-                translationRequest++
-                val request = translationRequest
+                translationTracker.invalidate()
+                val request = translationTracker.begin()
                 isTranslating = true
                 poweredByGoogle = false
                 status = "正在使用设备端翻译模型…"
                 translateOnDevice(context, recognizedText) { translated, error ->
-                    if (request != translationRequest) return@translateOnDevice
+                    if (!translationTracker.isCurrent(request)) return@translateOnDevice
                     isTranslating = false
                     if (translated != null) {
                         translatedText = translated
