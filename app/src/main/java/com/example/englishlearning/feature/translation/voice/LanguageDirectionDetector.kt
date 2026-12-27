@@ -121,8 +121,11 @@ internal fun canCopyVoiceTranslation(translatedText: String, isTranslating: Bool
     !isTranslating && translatedText.isNotBlank()
 
 /** Replay is available only for a complete translation and an initialized TTS engine. */
-internal fun canReplayVoiceTranslation(ttsReady: Boolean, translatedText: String): Boolean =
-    ttsReady && isUsableVoiceTranslation(translatedText)
+internal fun canReplayVoiceTranslation(
+    ttsReady: Boolean,
+    translatedText: String,
+    recognitionActive: Boolean = false
+): Boolean = !recognitionActive && ttsReady && isUsableVoiceTranslation(translatedText)
 
 /** Explain why a voice session cannot start; null means both dependencies are ready. */
 internal fun voiceRecognitionStartFailureMessage(
