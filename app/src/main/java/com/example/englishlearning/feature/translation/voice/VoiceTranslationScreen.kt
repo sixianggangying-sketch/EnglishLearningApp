@@ -414,6 +414,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = startFailure
             return
         }
+        // The readiness helper validates both references; retain non-null local values for Kotlin.
+        val activeRecognizer = checkNotNull(recognizer)
+        val activeDelegate = checkNotNull(delegate)
         // Do not let the microphone capture the app's previous translated speech.
         runCatching { ttsState.value?.stop() }
         activeTtsUtteranceId = null
@@ -433,10 +436,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         partialText = ""
         val intent = createRecognitionIntent(autoDetect, englishInput)
         try {
-            recognizer.setRecognitionListener(
-                GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
+            activeRecognizer.setRecognitionListener(
+                GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, activeDelegate)
             )
-            recognizer.startListening(intent)
+            activeRecognizer.startListening(intent)
             isListening = true
             status = "正在启动语音识别…"
         } catch (_: Exception) {
