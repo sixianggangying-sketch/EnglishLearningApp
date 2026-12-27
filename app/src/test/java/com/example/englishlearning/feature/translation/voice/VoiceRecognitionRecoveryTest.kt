@@ -86,6 +86,17 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun completedRecognitionCycleRejectsLateNonterminalCallbacksUntilReset() {
+        val gate = RecognitionCompletionGate()
+        assertFalse(gate.isCompleted())
+        assertTrue(gate.tryComplete())
+        assertTrue(gate.isCompleted())
+        assertFalse(gate.tryComplete())
+        gate.reset()
+        assertFalse(gate.isCompleted())
+    }
+
+    @Test
     fun staleRecognitionCallbacksAreIgnoredAfterSessionChanges() {
         assertTrue(isCurrentVoiceCallback(7, 7))
         assertFalse(isCurrentVoiceCallback(6, 7))
