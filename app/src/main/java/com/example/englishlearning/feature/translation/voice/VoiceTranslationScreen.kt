@@ -475,7 +475,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     translationRequest++
                     status = "已停止连续聆听。"
                 },
-                enabled = continuousListening || isListening || isTranslating,
+                enabled = continuousListening || isListening || isTranslating || isPermissionPending,
                 modifier = Modifier.weight(1f)
             ) { Text("停止") }
         }
