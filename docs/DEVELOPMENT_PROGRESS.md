@@ -549,3 +549,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #216 / `52113308441` for `ee084079163bedc8cecc161531bb7ffd42f09325`, #217, #218, #219, and #220 were in progress at last check.
 - No APK generated; no physical-device validation performed.
 - Next: poll the rerun of #209 and #216–#220, then continue auditing cancellation and speech-service teardown. Keep voice as the active phase; do not advance to text/photo translation yet.
+
+## Current execution: stage acceptance checkpoint and CI reconciliation
+- Reused the existing automation; no new automation or schedule was created.
+- Reconciled outstanding exact-SHA CI runs from the prior execution:
+  - #209 / `52113022270` for `4185ffee4db5869202ea12d076646f424f1673ec`: rerun completed **success** after the earlier Maven Central HTTP 429 rate-limit failure.
+  - #217 / `52113472590` for `a48907644921b605ac8b13130bed20cb13a262c3`: **success**.
+  - #218 / `52113482814` for `acb5cb90d9f018c05ebb394a3dcad58d6e05306c`: **success**.
+  - #219 / `52113499068` for `a1477e5754c911942e34e781bfc8d84fba2040ae`: **success**.
+  - #220 / `52113516599` for `a89b1abc82337673f0cf56eaab8626b1359a6aeb`: **success**.
+  - #221 / `52113525594` for `57ce5d445ad6ee9ba5e9a4d9c6ce46ce85967476`: **success**.
+  - #222 / `52113589050` for `414b66638b73bd0f4b80a7662b9aa130f4d2a595`: **success**.
+  - #223 / `52113599389` for `93b24cdfb2d9adcb67395f4c08fd6c9990d61edd`: **success**.
+- The recent recognition and lifecycle changes now have successful exact-SHA CI evidence; the transient Maven Central 429 was resolved by rerunning the failed job, with no dependency configuration workaround needed.
+- Stage acceptance policy (avoid indefinite edge-case polishing):
+  - Source-level core checks: automatic language direction, continuous listening/restart, stop/session invalidation, stale callback isolation, translation request isolation, TTS readiness/locale and playback guards, conversation history/copy/replay are implemented with targeted tests.
+  - CI: the recent commits listed above have successful exact-SHA workflow results.
+  - Remaining release gate: install and exercise the app on a real Android phone for Chinese/English turns, continuous listen/restart, Stop, TTS, permission denial and network/service failure. This environment has not performed physical-device validation, and no APK has been built in this execution.
+  - Therefore the voice phase is **source/CI-ready for device acceptance, but not yet fully accepted for transition**. Do not claim real-device readiness or advance to text/photo translation until the device acceptance gate is satisfied. Avoid inventing further edge-case work unless a concrete defect is reproduced or evidenced.
+- Current branch HEAD remains `93b24cdfb2d9adcb67395f4c08fd6c9990d61edd`; PR #3 remains open, draft and unmerged.
+- Next action: inspect build configuration and CI artifact capabilities, then prepare a controlled Debug APK build for device acceptance. Build Release only at final delivery. If the repository/CI cannot produce a retrievable APK, document the exact limitation and provide the next practical verification step.
+- Work completed in this execution: CI reconciliation and stage acceptance criteria review; no source-code behavior change was made because no new reproducible defect was established.
