@@ -111,15 +111,17 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             translateOnDevice(context, input) { translated, error ->
                 if (!requestTracker.isCurrent(request)) return@translateOnDevice
                 isTranslating = false
-                if (translated != null) {
-                    output = translated
+                val usableTranslation = normalizeOnlineTranslationResult(translated)
+                if (usableTranslation != null) {
+                    output = usableTranslation
                     modelReady = isOfflineTranslationReady(context)
                     poweredByGoogle = true
                     note = "设备端自动翻译 · 模型下载后可离线使用"
                 } else {
                     val fallback = translateOffline(input)
                     output = fallback.first
-                    note = fallback.second + if (error != null) "；设备端模型暂不可用，已回退到本地短语词库。" else ""
+                    poweredByGoogle = false
+                    note = fallback.second + if (error != null || translated != null) "；设备端未返回有效译文，已回退到本地短语词库。" else "；设备端模型暂不可用，已回退到本地短语词库。"
                 }
             }
         }, enabled = input.isNotBlank() && !isTranslating, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(14.dp)) {
