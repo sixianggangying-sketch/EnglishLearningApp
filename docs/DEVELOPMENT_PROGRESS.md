@@ -829,3 +829,15 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The following exact-SHA runs were still active at this checkpoint and must be polled before claiming verification: #274 `52118910386`, #275 `52118957219`, #276 `52119023013`, #277 `52119031807`, #278 `52119040401`, #279 `52119076989`, #280 `52119131168`.
 - The progress-document checkpoint from the previous update is `d53f2b41297b413ae36a20b421ca38c99c09fa8c`; its exact-SHA Actions run #275 is still in progress at this checkpoint.
 - Do not hide or relabel the failed intermediate runs. The corrected current head must pass its own exact-SHA CI before the fix is called verified.
+
+## Follow-up: all intermediate compile failures and latest correction (2026-12-27)
+- Additional exact-SHA CI reconciliation:
+  - #274 / `52118910386`, SHA `b2849b5eed2ccfce06f88613056e9c1c604c79b0`: **failure**; same nullable recognizer/listener compile errors.
+  - #275 / `52118957219`, SHA `f5ad515379d3179feeeceda9c5b37179c215a304`: **failure**; same nullable recognizer/listener compile errors.
+  - #276 / `52119023013`, SHA `7b6a2d09e58741ad8825e3ba71ade937c3170d4d`: **failure**; also referenced the API-gating helper before that helper commit had landed.
+  - #278 / `52119040401`, SHA `816b1db5a0ae8c743a330f323d1de260fd68ba91`: **failure**; same nullable recognizer/listener compile errors.
+  - #277 / `52119031807`, SHA `cfc0412c08c04f07385567758b77572a97d63663`: still in progress at the last poll.
+  - #279 / `52119076989`, SHA `d53f2b41297b413ae36a20b421ca38c99c09fa8c`: still in progress at the last poll.
+- Latest source correction is `f80c3de6b263653610fbfff4dd29705ad0a2598a`; exact-SHA run #280 / `52119131168` was in progress, with course and project validation already passed and unit tests running. This is the first commit in this sequence that explicitly binds the validated recognizer and listener to non-null local references.
+- The immediately following progress-document commit `57a7a5347188136b4e86456c7ec7502274d41047` has run #281 / `52119181338`, in progress at the last poll.
+- The next execution must poll #277, #279, #280 and #281; if #280 fails, read its diagnostics and fix the remaining root cause. Do not mark the startup-readiness or Android language-switch changes verified until a corrected exact-SHA run succeeds.
