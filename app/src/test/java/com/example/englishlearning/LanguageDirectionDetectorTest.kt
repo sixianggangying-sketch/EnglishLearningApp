@@ -44,4 +44,12 @@ class LanguageDirectionDetectorTest {
         assertTrue(isTtsSpeakAccepted(android.speech.tts.TextToSpeech.SUCCESS))
         assertFalse(isTtsSpeakAccepted(android.speech.tts.TextToSpeech.ERROR))
     }
+
+    @Test
+    fun staleTtsUtteranceCallbacksAreIgnored() {
+        assertTrue(isCurrentTtsUtterance("current", "current"))
+        assertFalse(isCurrentTtsUtterance("previous", "current"))
+        assertFalse(isCurrentTtsUtterance(null, "current"))
+        assertFalse(isCurrentTtsUtterance("previous", null))
+    }
 }
