@@ -498,7 +498,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
-                    }, enabled = ttsReady && translatedText.isNotBlank()) {
+                    }, enabled = ttsReady && isUsableVoiceTranslation(translatedText)) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
                     }
                 }
