@@ -127,24 +127,19 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         return tasks
     }
 
-    /** Start tracking only when a learner marks an item unfamiliar. */
+    /** Keep one simple pending-review marker; no calendar schedule is assigned. */
     @Synchronized
     fun setMemoryItemActive(itemKey: String, active: Boolean, date: LocalDate = LocalDate.now()) {
         if (itemKey.isBlank()) return
         val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toMutableSet() ?: mutableSetOf()
-        if (active) {
-            // Do not reset an existing review schedule when the same item is
-            // marked unfamiliar again from another screen.
-            if (activeKeys.add(itemKey)) {
-                preferences.edit().putStringSet("memory_active", activeKeys)
-                    .putString("memory_due_$itemKey", date.format(dateFormat))
-                    .putInt("memory_interval_$itemKey", 0).apply()
-            }
-        } else {
-            activeKeys.remove(itemKey)
-            preferences.edit().putStringSet("memory_active", activeKeys)
-                .remove("memory_due_$itemKey").remove("memory_interval_$itemKey").apply()
-        }
+        if (active) activeKeys.add(itemKey) else activeKeys.remove(itemKey)
+        // Remove legacy interval metadata when touched. Existing pending items
+        // remain pending after upgrade; only their obsolete dates are discarded.
+        preferences.edit()
+            .putStringSet("memory_active", activeKeys)
+            .remove("memory_due_$itemKey")
+            .remove("memory_interval_$itemKey")
+            .apply()
     }
 
     @Synchronized
@@ -157,29 +152,25 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
             val index = key.substringAfterLast("-").toIntOrNull() ?: return@mapNotNull null
             val lesson = lessonById[lessonId] ?: return@mapNotNull null
             val item = lesson.items.getOrNull(index) ?: return@mapNotNull null
-            val due = runCatching { LocalDate.parse(preferences.getString("memory_due_$key", null)) }.getOrNull()
-                ?: date
-            if (!due.isAfter(date)) MemoryReviewItem(key, lesson, item, due) else null
-        }.sortedBy { it.dueDate }
+            MemoryReviewItem(key, lesson, item, date)
+        }.sortedBy { it.lesson.title }
     }
 
     @Synchronized
     fun markDailyMemoryReviewCompleted(date: LocalDate = LocalDate.now()) {
         preferences.edit().putBoolean("daily_memory_review_" + date.format(dateFormat), true).apply()
     }
-    /** Lightweight spaced repetition: successful recall expands 1/3/7/14/30-day intervals. */
+
+    /** Remembered items leave the pending list; items not yet remembered stay there. */
     @Synchronized
     fun recordMemoryRecall(itemKey: String, remembered: Boolean, date: LocalDate = LocalDate.now()) {
-        if (itemKey.isBlank()) return
-        val current = preferences.getInt("memory_interval_$itemKey", 0)
-        val next = if (remembered) (current + 1).coerceAtMost(4) else 0
-        val intervals = listOf(1L, 3L, 7L, 14L, 30L)
-        // The first successful recall schedules 1 day; later successes move
-        // to 3/7/14/30 days. A failed recall returns to the 1-day interval.
-        val days = if (remembered) intervals[(next - 1).coerceAtLeast(0)] else intervals[0]
+        if (itemKey.isBlank() || !remembered) return
+        val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toMutableSet() ?: mutableSetOf()
+        activeKeys.remove(itemKey)
         preferences.edit()
-            .putInt("memory_interval_$itemKey", next)
-            .putString("memory_due_$itemKey", date.plusDays(days).format(dateFormat))
+            .putStringSet("memory_active", activeKeys)
+            .remove("memory_due_$itemKey")
+            .remove("memory_interval_$itemKey")
             .apply()
     }
 
