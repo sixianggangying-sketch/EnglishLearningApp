@@ -13,6 +13,7 @@ sealed interface AppRoute {
     data object VoiceTranslation : AppRoute
     data class Course(val kind: CourseKind) : AppRoute
     data class Lesson(val lessonId: String, val returnTo: CourseKind, val practiceOnly: Boolean = false) : AppRoute
+    data class Assessment(val type: AssessmentType) : AppRoute
     data object Review : AppRoute
     data object Profile : AppRoute
     data object Settings : AppRoute
