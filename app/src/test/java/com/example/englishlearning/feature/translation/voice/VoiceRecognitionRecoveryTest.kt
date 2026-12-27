@@ -27,7 +27,6 @@ class VoiceRecognitionRecoveryTest {
         assertFalse(shouldAutoResumeListening(SpeechRecognizer.ERROR_AUDIO, true))
         assertFalse(shouldAutoResumeListening(SpeechRecognizer.ERROR_CLIENT, true))
     }
-}
 
     @Test
     fun delayedRestartRequiresSameActiveSessionAndLiveRecognizer() {
