@@ -45,6 +45,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -82,6 +85,7 @@ private data class ConversationTurn(
 @Composable
 internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var isListening by remember { mutableStateOf(false) }
     var isTranslating by remember { mutableStateOf(false) }
     var activeEnglishInput by remember { mutableStateOf(true) }
@@ -167,6 +171,30 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             runCatching { tts.shutdown() }
             ttsState.value = null
         }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                continuousListening = false
+                voiceSessionGeneration++
+                recognitionCycleGeneration++
+                recognitionGeneration = recognitionCycleGeneration
+                permissionRequestGeneration++
+                isPermissionPending = false
+                translationRequest++
+                isListening = false
+                isTranslating = false
+                partialText = ""
+                activeTtsUtteranceId = null
+                status = "应用进入后台，已停止语音聆听。"
+                recognitionCompletionGate.close()
+                runCatching { recognizerState.value?.cancel() }
+                runCatching { ttsState.value?.stop() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     DisposableEffect(context) {
