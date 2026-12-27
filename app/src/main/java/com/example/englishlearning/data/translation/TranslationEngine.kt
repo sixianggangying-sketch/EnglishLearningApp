@@ -160,9 +160,28 @@ internal fun createOnDeviceTranslator(input: String): Translator {
     return Translation.getClient(options)
 }
 
-internal fun saveTranslationModelReady(context: Context) {
+internal fun isOfflineTranslationReady(context: Context): Boolean {
+    val preferences = context.applicationContext.getSharedPreferences("translation_settings", Context.MODE_PRIVATE)
+    return preferences.getBoolean("model_ready_en_to_zh", false) &&
+        preferences.getBoolean("model_ready_zh_to_en", false)
+}
+
+internal fun saveTranslationModelReady(context: Context, input: String) {
+    val key = if (detectTranslationDirection(input) == TranslationDirection.CHINESE_TO_ENGLISH) {
+        "model_ready_zh_to_en"
+    } else {
+        "model_ready_en_to_zh"
+    }
     context.applicationContext.getSharedPreferences("translation_settings", Context.MODE_PRIVATE)
-        .edit().putBoolean("model_ready", true).apply()
+        .edit().putBoolean(key, true).apply()
+}
+
+private fun saveAllTranslationModelsReady(context: Context) {
+    context.applicationContext.getSharedPreferences("translation_settings", Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean("model_ready_en_to_zh", true)
+        .putBoolean("model_ready_zh_to_en", true)
+        .apply()
 }
 
 internal fun prepareOfflineTranslation(context: Context, onComplete: (Boolean, Exception?) -> Unit) {
@@ -194,7 +213,7 @@ internal fun prepareOfflineTranslation(context: Context, onComplete: (Boolean, E
     fun downloadNext(index: Int) {
         if (index >= translators.size) {
             try {
-                saveTranslationModelReady(context)
+                saveAllTranslationModelsReady(context)
                 finish(true, null)
             } catch (error: Exception) {
                 finish(false, error)
@@ -249,7 +268,7 @@ internal fun translateOnDevice(
                     translator.translate(input)
                         .addOnSuccessListener { result ->
                             try {
-                                saveTranslationModelReady(context)
+                                saveTranslationModelReady(context, input)
                                 finish(result, null)
                             } catch (error: Exception) {
                                 finish(null, error)
