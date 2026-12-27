@@ -17,6 +17,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,8 +109,34 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
     DisposableEffect(tts) {
         ttsState.value = tts
+        val mainHandler = Handler(Looper.getMainLooper())
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+
+            override fun onDone(utteranceId: String?) {
+                mainHandler.post {
+                    if (ttsInitializationActive.value && utteranceId == "live-translation") {
+                        status = "朗读完成。"
+                    }
+                }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                mainHandler.post {
+                    if (ttsInitializationActive.value) {
+                        status = "语音朗读过程中出现问题，翻译文字仍可查看。"
+                    }
+                }
+            }
+
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                onError(utteranceId)
+            }
+        })
         onDispose {
             ttsInitializationActive.value = false
+            ttsReady = false
             tts.stop()
             tts.shutdown()
             ttsState.value = null
