@@ -27,21 +27,68 @@ import java.util.Locale
 import java.time.LocalDate
 
 @Composable
-internal fun MyPage(completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int, progress: LearningProgressRepository, allLessons: List<Lesson>, onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit, onBack: () -> Unit) {
-    val dueCount = progress.dueMemoryItems(allLessons).size
+internal fun MyPage(
+    completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
+    progress: LearningProgressRepository, allLessons: List<Lesson>,
+    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit,
+    onBack: () -> Unit, onSettings: () -> Unit
+) {
+    val tasks = progress.dailyTasks(allLessons, LocalDate.now())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text("我的", fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 22.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("我的", fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("⚙", fontSize = 25.sp, color = Ink, modifier = Modifier.clickable(onClick = onSettings).padding(8.dp))
+        }
         Column(Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(16.dp)) {
-            Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                ProfileMetric("完成课程", completed.toString(), "节")
-                ProfileMetric("收藏内容", favorites.toString(), "项")
-                ProfileMetric("待复习", dueCount.toString(), "项")
+            Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                ProfileMetric("已学课程", completed.toString(), "节")
+                ProfileMetric("累计练习", (progress.practiceCount()).toString(), "次")
+                ProfileMetric("待复习", (unfamiliar + mistakes).toString(), "项")
             }
         }
-        Spacer(Modifier.height(14.dp))
-        ProfileAction("学习复习", "今日任务、收藏、不熟悉内容与错题", dueCount.toString() + " 项待复习 · " + unfamiliar + " 项不熟悉", onReview)
-        Text("学习数据仅根据本机实际记录显示。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
+        Spacer(Modifier.height(16.dp))
+        Text("今日任务", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 5.dp))
+        if (tasks.isEmpty()) {
+            Text("完成首页课程学习后，这里会安排对应练习和复习。", color = Muted, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(14.dp)).padding(16.dp))
+        } else {
+            Column(Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp)) {
+                tasks.forEachIndexed { index, task ->
+                    Row(Modifier.fillMaxWidth().clickable {
+                        if (task.kind == DailyTaskKind.REVIEW) onTaskReview() else onTaskLesson(task.lessonId)
+                    }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (task.completed) "✓" else "○", color = Accent, fontSize = 19.sp)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(task.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(task.description, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        Text(if (task.completed) "已完成" else "›", color = Muted, fontSize = 13.sp)
+                    }
+                    if (index != tasks.lastIndex) HorizontalDivider(color = Color(0xFFE9EDF2))
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("练习与考试", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 5.dp))
+        Column(Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp)) {
+            ProfileEntry("单元测试", "检查已学单元的掌握情况") { onReview() }
+            HorizontalDivider(color = Color(0xFFE9EDF2))
+            ProfileEntry("阶段测试", "综合检查已学课程内容") { onReview() }
+        }
+        Text("只根据本机已经完成的课程和练习记录安排任务。", color = Muted, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 16.dp, bottom = 24.dp))
+    }
+}
+
+@Composable
+private fun ProfileEntry(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        Text("›", color = Muted, fontSize = 22.sp)
     }
 }
 
