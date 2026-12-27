@@ -26,3 +26,10 @@ internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean)
         error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
         error == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY
 }
+
+/** A delayed restart is valid only for the same active voice session. */
+internal fun shouldRestartVoiceSession(
+    continuousListening: Boolean,
+    generationMatches: Boolean,
+    recognizerAvailable: Boolean
+): Boolean = continuousListening && generationMatches && recognizerAvailable
