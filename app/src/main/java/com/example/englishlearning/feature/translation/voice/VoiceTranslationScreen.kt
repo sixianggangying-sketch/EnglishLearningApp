@@ -11,6 +11,8 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -68,6 +70,18 @@ private fun detectEnglishInput(text: String, fallbackEnglish: Boolean): Boolean 
     }
 }
 
+private fun createRecognitionIntent(autoDetect: Boolean, englishInput: Boolean): Intent =
+    Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        if (!autoDetect) {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
+        }
+        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+    }
+
 private data class ConversationTurn(
     val source: String,
     val translated: String,
@@ -83,6 +97,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var pendingEnglishInput by remember { mutableStateOf(true) }
     var autoDetectLanguage by remember { mutableStateOf(true) }
     var pendingAutoDetect by remember { mutableStateOf(true) }
+    var continuousListening by remember { mutableStateOf(false) }
     var partialText by remember { mutableStateOf("") }
     var sourceText by remember { mutableStateOf("") }
     var translatedText by remember { mutableStateOf("") }
@@ -109,6 +124,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
 
     DisposableEffect(context) {
+        val mainHandler = Handler(Looper.getMainLooper())
         val recognizer = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
@@ -133,6 +149,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             override fun onError(error: Int) {
                 isListening = false
                 isTranslating = false
+                val recoverable = error == SpeechRecognizer.ERROR_NO_MATCH ||
+                    error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
                 status = when (error) {
                     SpeechRecognizer.ERROR_AUDIO -> "麦克风音频出现问题，请重试。"
                     SpeechRecognizer.ERROR_CLIENT -> "语音识别服务已停止，请重新开始。"
@@ -142,6 +160,23 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "语音服务正忙，请稍后重试。"
                     SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "没有检测到语音，请点击麦克风重新开始。"
                     else -> "语音识别失败（$error），请重试。"
+                }
+                if (continuousListening && recoverable) {
+                    status = "没有听清，正在重新聆听…"
+                    mainHandler.postDelayed({
+                        if (continuousListening && recognizerState.value === recognizer) {
+                            try {
+                                recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
+                                isListening = true
+                            } catch (_: Exception) {
+                                isListening = false
+                                status = "自动恢复失败，请点击重新开始。"
+                                continuousListening = false
+                            }
+                        }
+                    }, 700L)
+                } else if (!recoverable) {
+                    continuousListening = false
                 }
             }
             override fun onResults(results: Bundle?) {
@@ -174,13 +209,28 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         else translateOffline(recognized).second + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
                     val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
                     val spoken = ttsState.value
-                    if (ttsReady && finalText.isNotBlank() && !finalText.startsWith("暂未") &&
+                    if (!continuousListening && ttsReady && finalText.isNotBlank() && !finalText.startsWith("暂未") &&
                         !finalText.startsWith("未收录")) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
                         if (languageResult != TextToSpeech.LANG_MISSING_DATA &&
                             languageResult != TextToSpeech.LANG_NOT_SUPPORTED && languageResult != TextToSpeech.ERROR) {
                             spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
                         }
+                    }
+                    if (continuousListening) {
+                        status = "本句翻译完成，准备继续聆听…"
+                        mainHandler.postDelayed({
+                            if (continuousListening && recognizerState.value === recognizer) {
+                                try {
+                                    recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
+                                    isListening = true
+                                } catch (_: Exception) {
+                                    isListening = false
+                                    continuousListening = false
+                                    status = "无法自动继续聆听，请重新启动。"
+                                }
+                            }
+                        }, 650L)
                     }
                 }
             }
@@ -203,6 +253,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             return
         }
         translationRequest++
+        continuousListening = false
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
@@ -212,16 +263,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         isTranslating = false
         poweredByGoogle = false
         partialText = ""
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            if (!autoDetect) {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
-            }
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-        }
+        val intent = createRecognitionIntent(autoDetect, englishInput)
         try {
             recognizer.startListening(intent)
             isListening = true
@@ -280,14 +322,28 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 Text("听中文 → 英语")
             }
         }
-        if (isListening) {
-            OutlinedButton(onClick = {
-                recognizerState.value?.stopListening()
-                isListening = false
-                status = "已停止聆听。"
-            }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                Text("停止聆听")
-            }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = {
+                    continuousListening = true
+                    requestAndListen(activeEnglishInput, autoDetectLanguage)
+                    status = "连续聆听已开启…"
+                },
+                enabled = !isListening && !isTranslating,
+                modifier = Modifier.weight(1f)
+            ) { Text("连续聆听") }
+            OutlinedButton(
+                onClick = {
+                    continuousListening = false
+                    recognizerState.value?.cancel()
+                    isListening = false
+                    isTranslating = false
+                    translationRequest++
+                    status = "已停止连续聆听。"
+                },
+                enabled = continuousListening || isListening || isTranslating,
+                modifier = Modifier.weight(1f)
+            ) { Text("停止") }
         }
         Text(status, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
         if (partialText.isNotBlank()) {
@@ -364,6 +420,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
         }
+        Text("连续聆听模式为避免手机把自己朗读的声音再次识别，暂不自动朗读译文；可在单句模式下使用自动朗读和重播。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
         Text("识别能力说明", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp))
         Text("会优先请求设备离线语音识别；是否真正离线取决于华为手机上的语音识别服务及语言包。部分设备可能需要网络。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
             fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp, bottom = 24.dp))
