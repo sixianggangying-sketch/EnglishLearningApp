@@ -230,3 +230,26 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Commit: `5b717aea2d99996993bcd2792ca3e09dabaa6dd6` — TTS utterance completion/error handling. Exact-SHA workflow run was not yet visible at the time of this update; do not mark it verified.
 - No APK generated; no physical-device validation performed.
 - Next: confirm workflow status for `5b717aea2d99996993bcd2792ca3e09dabaa6dd6`; continue reviewing TTS utterance IDs and recognition cancellation/restart behavior. Voice remains active phase.
+
+## Current execution: TTS callback ordering and stop behavior
+- Exact-SHA CI follow-up:
+  - `5b717aea2d99996993bcd2792ca3e09dabaa6dd6` — run / `52108624422`: **success**.
+  - `f97108c55e1141007c2ad9adb73adca64fb60c6d` — run / `52108646644`: in progress; job active, no failed steps.
+  - `80712f6b5de1c083cd72e94289ab703c8143a350` — run / `52108813133`: in progress; job active, no failed steps.
+  - `f5cf4fda387589f987121217ca2bbfdf0b3e3fdd` — run / `52108821210`: in progress; job active, no failed steps.
+  - `4100b92ba59d59abc81238fb9489c3804e4bed1e` — run / `52108829028`: in progress; job active, no failed steps.
+  - `2177a3a9f79ce959e18c15d7773a0a9f88dd0637` — run / `52108866976`: queued.
+  - `8a4e6a0420102ad5a6182d6ccb5c7edb9be752eb` — run / `52108883701`: queued.
+- Added `isCurrentTtsUtterance` to reject callbacks from superseded utterances and added regression tests for current, stale, null callback ID and stopped/cleared active ID.
+- Bound TTS start/done/error callbacks to the active utterance ID so older playback callbacks cannot overwrite the status of a newer utterance.
+- Stop now stops active TTS playback and clears the active utterance ID. Failed speak requests also clear the active ID to avoid stale callback ownership.
+- Added user feedback when a TTS utterance actually begins playing.
+- Commits:
+  - `80712f6b5de1c083cd72e94289ab703c8143a350` — active utterance callback guard.
+  - `f5cf4fda387589f987121217ca2bbfdf0b3e3fdd` — screen callback ownership.
+  - `4100b92ba59d59abc81238fb9489c3804e4bed1e` — regression tests.
+  - `2177a3a9f79ce959e18c15d7773a0a9f88dd0637` — Stop cancels active TTS and clears stale ID.
+  - `8a4e6a0420102ad5a6182d6ccb5c7edb9be752eb` — playback-start feedback.
+- No new CI failures confirmed at checkpoint. New runs are queued/in progress and are not yet verified.
+- No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA CI above; inspect failed job logs if any. Continue checking recognizer cancellation/restart race and TTS callback behavior under rapid replay and Stop.
