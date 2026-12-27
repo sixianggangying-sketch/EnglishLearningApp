@@ -168,7 +168,21 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 val recognized = matches?.firstOrNull().orEmpty().trim()
                 partialText = ""
                 if (recognized.isBlank()) {
-                    status = "没有识别到清晰内容，请重试。"
+                    status = if (continuousListening) "没有听清，正在重新聆听…" else "没有识别到清晰内容，请重试。"
+                    if (continuousListening) {
+                        mainHandler.postDelayed({
+                            if (continuousListening && recognizerState.value === recognizer) {
+                                try {
+                                    recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
+                                    isListening = true
+                                } catch (_: Exception) {
+                                    isListening = false
+                                    continuousListening = false
+                                    status = "无法自动继续聆听，请重新启动。"
+                                }
+                            }
+                        }, 700L)
+                    }
                     return
                 }
                 val englishDirection = if (autoDetectLanguage) detectEnglishInputLanguage(recognized, activeEnglishInput) else activeEnglishInput
