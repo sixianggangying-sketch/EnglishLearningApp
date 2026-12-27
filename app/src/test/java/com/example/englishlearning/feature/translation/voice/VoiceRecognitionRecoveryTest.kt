@@ -181,6 +181,14 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun pendingVoiceTranslationCannotRepopulateHistoryAfterClear() {
+        val historyGenerationAtRequest = 8
+        assertTrue(isCurrentConversationHistoryGeneration(historyGenerationAtRequest, historyGenerationAtRequest))
+        val historyGenerationAfterClear = 9
+        assertFalse(isCurrentConversationHistoryGeneration(historyGenerationAtRequest, historyGenerationAfterClear))
+    }
+
+    @Test
     fun staleTranslationCannotReplaceNewerRequestResult() {
         assertTrue(isCurrentTranslationRequest(12, 12))
         assertFalse(isCurrentTranslationRequest(11, 12))
