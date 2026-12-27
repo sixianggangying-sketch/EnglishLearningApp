@@ -67,7 +67,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         TextToSpeech(context) { result ->
             if (!translationTracker.isActive()) return@TextToSpeech
             ttsReady = isTtsInitializationSuccessful(result)
-            if (!ttsReady) {
+            if (!ttsReady && status == "拍摄照片或从相册选择图片，自动识别其中的中英文。") {
                 status = "设备语音朗读服务初始化失败，仍可查看和复制识别、翻译文字。"
             }
         }
