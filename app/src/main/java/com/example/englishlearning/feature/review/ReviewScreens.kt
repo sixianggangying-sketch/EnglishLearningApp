@@ -27,140 +27,23 @@ import java.util.Locale
 import java.time.LocalDate
 
 @Composable
-internal fun MyPage(
-    completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
-    progress: LearningProgressRepository,
-    allLessons: List<Lesson>,
-    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit, onBack: () -> Unit
-) {
-    var dailyGoal by remember(progress) { mutableFloatStateOf(progress.dailyGoalMinutes().toFloat()) }
-    val todayMinutes = progress.todayStudyMinutes()
-    val goalProgress = (todayMinutes / dailyGoal).coerceIn(0f, 1f)
-    val reportToday = LocalDate.now()
-    val weekDays = progress.recentStudyDays(7, reportToday)
-    val weekStart = reportToday.minusDays(6)
-    val weekMinutes = progress.studyMinutesBetween(weekStart, reportToday)
-    val weekActiveDays = progress.studyDaysBetween(weekStart, reportToday)
-    val monthStart = reportToday.withDayOfMonth(1)
-    val monthMinutes = progress.studyMinutesBetween(monthStart, reportToday)
-    val monthActiveDays = progress.studyDaysBetween(monthStart, reportToday)
-    val dailyTasks = progress.dailyTasks(allLessons, reportToday)
-    val completedTasks = dailyTasks.count { it.completed }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
-        Text("我的学习", fontSize = 27.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 14.dp, bottom = 5.dp))
-        Text("每一次练习，都是进步。", color = Muted, fontSize = 13.sp,
-            modifier = Modifier.padding(bottom = 20.dp))
-
-        Column(
-            Modifier.fillMaxWidth().background(PaleBlue, RoundedCornerShape(20.dp)).padding(18.dp)
-        ) {
-            Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+internal fun MyPage(completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int, progress: LearningProgressRepository, allLessons: List<Lesson>, onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit, onBack: () -> Unit) {
+    val dueCount = progress.dueMemoryItems(allLessons).size
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Text("我的", fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 22.dp))
+        Column(Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(16.dp)) {
+            Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 ProfileMetric("完成课程", completed.toString(), "节")
-                ProfileMetric("学习记录", history.toString(), "节")
-                ProfileMetric("待复习", mistakes.toString(), "题")
+                ProfileMetric("收藏内容", favorites.toString(), "项")
+                ProfileMetric("待复习", dueCount.toString(), "项")
             }
         }
-
-        Text("今日学习任务", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
-        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("按课程进度安排", fontWeight = FontWeight.SemiBold)
-                Text("$completedTasks / ${dailyTasks.size} 已完成", color = Accent, fontSize = 12.sp)
-            }
-            LinearProgressIndicator(
-                progress = { if (dailyTasks.isEmpty()) 0f else completedTasks.toFloat() / dailyTasks.size },
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
-                color = Accent, trackColor = Color(0xFFE4EAF2)
-            )
-            if (dailyTasks.isEmpty()) Text("课程内容暂不可用，任务将在课程加载后生成。", color = Muted, fontSize = 12.sp)
-            else dailyTasks.forEach { task ->
-                Row(Modifier.fillMaxWidth().clickable { if (task.kind == DailyTaskKind.REVIEW) onTaskReview() else onTaskLesson(task.lessonId) }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (task.completed) "✓" else "○", color = if (task.completed) Accent else Muted, fontSize = 20.sp)
-                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                        Text(task.title, fontWeight = FontWeight.Medium, color = Ink)
-                        Text(task.description, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
-                    }
-                    Text(if (task.completed) "已完成" else "去完成 ›", color = if (task.completed) Accent else Muted, fontSize = 12.sp)
-                }
-            }
-            Text("完成课程或全部答对小测验后，任务会自动更新。", color = Muted, fontSize = 11.sp)
-        }
-
-        Text("学习管理", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
-        ProfileAction("学习记录与复习", "收藏、不熟悉内容、错题和学过的课程",
-            "$favorites 项收藏 · $unfamiliar 项不熟悉", onReview)
-
-        Text("学习数据", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
-        Column(
-            Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                ProfileMetric("今日学习", todayMinutes.toString(), "分钟")
-                ProfileMetric("连续学习", progress.studyStreakDays().toString(), "天")
-                ProfileMetric("累计学习", progress.totalStudyMinutes().toString(), "分钟")
-            }
-            LinearProgressIndicator(
-                progress = { goalProgress },
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                color = Accent,
-                trackColor = Color(0xFFE4EAF2)
-            )
-            Text("今日目标：$todayMinutes / ${dailyGoal.toInt()} 分钟",
-                fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 8.dp))
-            Text("每日学习目标", fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 16.dp))
-            Slider(
-                value = dailyGoal,
-                onValueChange = {
-                    dailyGoal = it
-                    progress.setDailyGoalMinutes(it.toInt())
-                },
-                valueRange = 5f..120f,
-                steps = 22
-            )
-            Text("设置为 ${dailyGoal.toInt()} 分钟 / 天", color = Muted, fontSize = 12.sp)
-        }
-        Text("学习报告", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
-        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
-            Text("最近 7 天", fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                ProfileMetric("学习时长", weekMinutes.toString(), "分钟")
-                ProfileMetric("学习天数", weekActiveDays.toString(), "天")
-            }
-            val maxDayMinutes = (weekDays.maxOfOrNull { it.minutes } ?: 0).coerceAtLeast(1)
-            weekDays.forEach { day ->
-                Row(Modifier.fillMaxWidth().padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${day.date.monthValue}/${day.date.dayOfMonth}", color = Muted, fontSize = 11.sp, modifier = Modifier.width(42.dp))
-                    LinearProgressIndicator(
-                        progress = { day.minutes.toFloat() / maxDayMinutes },
-                        modifier = Modifier.weight(1f).height(7.dp),
-                        color = Accent,
-                        trackColor = Color(0xFFE4EAF2)
-                    )
-                    Text("${day.minutes}分", color = Muted, fontSize = 11.sp, modifier = Modifier.width(42.dp).padding(start = 6.dp))
-                }
-            }
-            HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Color(0xFFE6EAF0))
-            Text("本月（${monthStart.monthValue}/1–${reportToday.monthValue}/${reportToday.dayOfMonth}）", fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                ProfileMetric("累计时长", monthMinutes.toString(), "分钟")
-                ProfileMetric("学习天数", monthActiveDays.toString(), "天")
-            }
-        }
-        Text("报告只统计已实际记录的学习时长；此前未记录的日期不会估算补齐。", color = Muted, fontSize = 12.sp,
-            modifier = Modifier.padding(top = 12.dp))
-        Text("学习记录保存在本机，无需注册账号。", color = Muted, fontSize = 12.sp,
-            modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
+        Spacer(Modifier.height(14.dp))
+        ProfileAction("学习复习", "今日任务、收藏、不熟悉内容与错题", dueCount.toString() + " 项待复习 · " + unfamiliar + " 项不熟悉", onReview)
+        Spacer(Modifier.height(14.dp))
+        ProfileAction("学习记录", "查看已经学习过的课程", history.toString() + " 节已学习 · " + mistakes + " 道错题", onReview)
+        Text("学习数据仅根据本机实际记录显示。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
     }
 }
 
@@ -204,7 +87,19 @@ internal fun ReviewPage(
     val historyKeys = progress.ids(ProgressCollection.HISTORY)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text("‹  返回我的", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
-        Text("学习记录与复习", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 16.dp))
+        Text("学习复习", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 16.dp))
+        val dailyTasks = progress.dailyTasks(allLessons, LocalDate.now())
+        if (dailyTasks.isNotEmpty()) {
+            Text("今日任务", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
+            dailyTasks.forEach { task ->
+                Row(Modifier.fillMaxWidth().clickable { if (task.kind == DailyTaskKind.REVIEW) mode = "memory" else onLesson(allLessons.firstOrNull { it.id == task.lessonId } ?: return@clickable) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (task.completed) "✓" else "○", color = if (task.completed) Accent else Muted, fontSize = 18.sp)
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(task.title, fontWeight = FontWeight.Medium); Text(task.description, color = Muted, fontSize = 12.sp) }
+                    Text(if (task.completed) "已完成" else "›", color = if (task.completed) Accent else Muted)
+                }
+                HorizontalDivider(color = Color(0xFFF0F0F0))
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
             FilterChip(selected = mode == "memory", onClick = { mode = "memory" }, label = { Text("记忆复习") })
             FilterChip(selected = mode == "unfamiliar", onClick = { mode = "unfamiliar" }, label = { Text("不熟悉") })
