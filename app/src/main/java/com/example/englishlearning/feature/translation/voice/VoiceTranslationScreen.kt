@@ -208,7 +208,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     isTranslating = false
                     val finalText = translatedTextResult ?: translateOffline(recognized).first
                     translatedText = finalText
-                    if (finalText.isNotBlank() && !finalText.startsWith("暂未") && !finalText.startsWith("未收录")) {
+                    if (isUsableVoiceTranslation(finalText)) {
                         conversationTurns.add(ConversationTurn(recognized, finalText, englishDirection))
                     }
                     poweredByGoogle = translatedTextResult != null
@@ -216,8 +216,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         else translateOffline(recognized).second + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
                     val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
                     val spoken = ttsState.value
-                    if (!continuousListening && ttsReady && finalText.isNotBlank() && !finalText.startsWith("暂未") &&
-                        !finalText.startsWith("未收录")) {
+                    if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
                         if (isTtsLanguageAvailable(languageResult)) {
                             spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
