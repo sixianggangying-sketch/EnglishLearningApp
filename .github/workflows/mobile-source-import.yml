@@ -11,7 +11,7 @@ permissions:
 jobs:
   import-source:
     if: >-
-      ${{ github.event.issue.number == 1 &&
+      \${{ github.event.issue.number == 1 &&
           contains(github.event.comment.body, 'github.com/user-attachments/files/') }}
     runs-on: ubuntu-latest
     steps:
@@ -22,17 +22,17 @@ jobs:
       - name: Download and verify source archive
         shell: bash
         env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_BODY: \${{ github.event.comment.body }}
         run: |
           set -euo pipefail
-          URL="$(printf '%s' "$COMMENT_BODY" | grep -oE 'https://github\.com/user-attachments/files/[0-9]+/EnglishLearningApp_v1\.5\.0_source(\.[0-9]+)?\.zip' | head -n 1 || true)"
+          URL="$(printf '%s' "$COMMENT_BODY" | grep -oE 'https://github\\.com/user-attachments/files/[0-9]+/EnglishLearningApp_v1\\.5\\.0_source(\\.[0-9]+)?\\.zip' | head -n 1 || true)"
           if [ -z "$URL" ]; then
             echo "No expected source ZIP attachment found in the issue comment."
             exit 1
           fi
           curl --fail --location --retry 3 "$URL" -o "$RUNNER_TEMP/source.zip"
           echo "116d4d8db2664a7bd274e00b8c4805519e4245101536b8c4b9979efa47f815b4  $RUNNER_TEMP/source.zip" | sha256sum --check -
-          if unzip -Z1 "$RUNNER_TEMP/source.zip" | grep -E '(^/|(^|/)\.\.(/|$))'; then
+          if unzip -Z1 "$RUNNER_TEMP/source.zip" | grep -E '(^/|(^|/)\\.\\.(/|$))'; then
             echo "Unsafe path detected in archive."
             exit 1
           fi
@@ -60,10 +60,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Configure preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="\${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          test -x "$SDK/cmdline-tools/16.0/bin/sdkmanager"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/16.0/bin/sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
