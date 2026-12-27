@@ -506,13 +506,16 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     recognitionCycleGeneration++
                     permissionRequestGeneration++
                     isPermissionPending = false
-                    recognizerState.value?.cancel()
-                    ttsState.value?.stop()
-                    activeTtsUtteranceId = null
+                    // Commit the UI/session cancellation first so even a broken platform
+                    // service cannot leave the screen appearing active.
                     isListening = false
                     isTranslating = false
+                    partialText = ""
                     translationRequest++
+                    activeTtsUtteranceId = null
                     status = "已停止连续聆听。"
+                    runCatching { recognizerState.value?.cancel() }
+                    runCatching { ttsState.value?.stop() }
                 },
                 enabled = continuousListening || isListening || isTranslating || isPermissionPending,
                 modifier = Modifier.weight(1f)
