@@ -72,7 +72,12 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             }
         }
     }
-    DisposableEffect(tts) { onDispose { tts.stop(); tts.shutdown() } }
+    DisposableEffect(tts) {
+        onDispose {
+            runCatching { tts.stop() }
+            runCatching { tts.shutdown() }
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -147,10 +152,10 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                         if (ttsReady && output.isNotBlank() && !output.startsWith("暂未")) {
                             val chinese = output.any { it.code in 0x4E00..0x9FFF }
                             val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
-                            val result = tts.setLanguage(language)
+                            val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                             if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED &&
                                 result != TextToSpeech.ERROR) {
-                                val speakResult = tts.speak(output, TextToSpeech.QUEUE_FLUSH, null, "translation-result")
+                                val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(output, TextToSpeech.QUEUE_FLUSH, null, "translation-result") }
                                 if (!isTtsSpeakAccepted(speakResult)) {
                                     Toast.makeText(context, "设备朗读服务未能开始播放，翻译文字仍可查看。", Toast.LENGTH_SHORT).show()
                                 }
