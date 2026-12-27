@@ -233,6 +233,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 isListening = true
                             } catch (_: Exception) {
                                 recognitionCompletionGate.close()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
                                 isListening = false
                                 status = "自动恢复失败，请点击重新开始。"
                                 continuousListening = false
@@ -273,6 +275,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                     isListening = true
                                 } catch (_: Exception) {
                                 recognitionCompletionGate.close()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
                                     isListening = false
                                     continuousListening = false
                                     status = "无法自动继续聆听，请重新启动。"
@@ -343,6 +347,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                     isListening = true
                                 } catch (_: Exception) {
                                 recognitionCompletionGate.close()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
                                     isListening = false
                                     continuousListening = false
                                     status = "无法自动继续聆听，请重新启动。"
@@ -408,6 +414,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = "正在启动语音识别…"
         } catch (_: Exception) {
                                 recognitionCompletionGate.close()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
             isListening = false
             continuousListening = false
             status = "无法启动语音识别，请稍后重试。"
