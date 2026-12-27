@@ -311,3 +311,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No failed CI steps were observed at this checkpoint. No new commit is marked CI-verified until its exact-SHA workflow completes.
 - No APK generated; no physical-device validation performed.
 - Next: poll all exact-SHA runs listed above; then continue voice state-machine and translator lifecycle review. Do not advance to text or photo translation until voice acceptance criteria are complete and evidenced.
+
+## Current execution: ML Kit translation task completion and cleanup hardening
+- Previous exact-SHA CI recheck:
+  - `413ae26bf48eb59bd8dadd1ef8ddf233f502c83f` — run `52109412368`: **success**.
+  - `4c25bf9dcc6e6a97587a7dc0ffce91f4ba02f6e1` — run `52109425805`: **success**.
+  - `78fb75a7ebd9438b8490162909a5955635c92231` — run `52109450878`: **success**.
+  - `c0a0044f37f56d5f018582995087ce2d6f135b4e` — run `52109527228`: **success**.
+  - `fc7ff985940fc309350ebb5998277fad2e4dc5b8` — run `52109539533`: **success**.
+  - `8accfe56dfc93e9ff408c7cc8126e5e70e89b0ed` — run `52109549767`: in progress at last poll; unit tests still running.
+  - `17941dac8da0f2b7fd8d3524436dcacd3bb7bfff` — run `52109585475`: **success**.
+- Source audit found that ML Kit download/translate task setup could throw synchronously after the Translator was created, bypassing close and callback. Success/failure listener paths duplicated close/callback logic, with no one-shot terminal guard.
+- Added `TranslationCompletionGate` backed by an atomic compare-and-set; translation and offline-model preparation now converge on one terminal completion path. Synchronous failures during model download or translate setup are converted into the normal failure callback. Translator cleanup failure does not suppress the terminal callback; model-ready persistence failure is surfaced as a failure.
+- Added a regression test confirming only one terminal translation completion is accepted.
+- Commits:
+  - `3f1987b5ae8d2d11aca5c2876e682bc9d44fe772` — exception-safe ML Kit translation task completion; run `52109892748` in progress at last poll.
+  - `fe2516695b50abb80d73fab3d9bc59a3353255f1` — one-shot completion gate regression test; run `52109906298` in progress at last poll.
+  - `f183ffa41f76d34b41b746af455f2bd6c533d789` — harden translator close and model-ready persistence failure handling; run `52109929449` in progress at last poll.
+  - `fd3ebfca8879c10dbe5ddd7242aac8e0417763f3` — independently observed concurrent commit hardening offline-model preparation completion/cleanup; run `52109979264` in progress. Its changes were reviewed and preserved; no overlapping write was attempted.
+- No failed CI steps were observed at the last poll. Exact-SHA jobs remain in progress, so the above new commits are not yet marked CI-verified.
+- No APK generated; no physical-device validation performed.
+- Current phase remains live voice. Next: poll the exact-SHA runs above and the outstanding `8accfe56...` run; continue voice callback/state-machine review. Do not move to text or photo translation before voice acceptance criteria are fully evidenced.
