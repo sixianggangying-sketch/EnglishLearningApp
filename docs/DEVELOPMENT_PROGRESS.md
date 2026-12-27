@@ -1230,3 +1230,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - **Active phase: photo translation integration and regression.** Next work should focus on meaningful photo-specific gaps (camera/gallery cancellation and decode failures, OCR callback completion/failure behavior, edit-versus-pending callback races), then cross-module text/photo/voice consistency and final app regression. Do not reopen completed text or voice audits without a reproducible defect.
 - Acceptance boundary: text translation source/test phase complete and latest branch CI passed; photo translation remains under integration review. No APK build, install or physical-device acceptance is claimed. Voice physical-device acceptance remains on the final device checklist.
 - PR #3 remains open, draft and unmerged; all writes remain on `feature/next-stage-foundation`.
+
+
+## APK delivery pipeline gap and correction (2026-12-27)
+
+- Found a material delivery gap during final-pipeline review: `.github/workflows/android-validation.yml` previously ran course/project validation and `testDebugUnitTest`, but did not build APKs or upload build artifacts even though PR #3's stated acceptance requires Debug and Release builds plus artifact delivery.
+- Added one grouped CI work package in commit `b31d2d1b12fffa8dbf808c218802eecce560bb8d`: after unit tests, the workflow now runs `assembleDebug assembleRelease` and uploads both APK output directories using `actions/upload-artifact@v4` as `EnglishLearningApp-APKs` (14-day retention; missing APKs fail the job).
+- The workflow change is committed to `feature/next-stage-foundation` only. The exact-SHA workflow run for `b31d2d1b12fffa8dbf808c218802eecce560bb8d` was not yet visible through the Actions run lookup at this checkpoint; therefore Debug/Release build and artifact upload are **pending verification**, not claimed successful. Do not repeatedly poll this SHA; check once on the next run and inspect the job/artifacts if available.
+- Text translation is accepted for the source/test gate; photo translation integration is the active phase. Latest earlier full-tree candidate `63573513f4123193df932a2c01362d152fa3bf7d` had validation run #344 / `52125830451` **success**. The workflow build step is a new capability and requires its own exact-SHA evidence.
+- PR #3 remains open, draft and unmerged. No APK has yet been built, installed or device-accepted in this execution.
