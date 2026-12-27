@@ -120,7 +120,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                 }
             }
         }, enabled = input.isNotBlank() && !isTranslating, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(14.dp)) {
-            Text(if (isTranslating) "正在翻译…" else "使用 Google 翻译")
+            Text(if (isTranslating) "正在翻译…" else "开始翻译")
         }
         if (output.isNotBlank()) {
             Column(Modifier.fillMaxWidth().padding(top = 22.dp).background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
