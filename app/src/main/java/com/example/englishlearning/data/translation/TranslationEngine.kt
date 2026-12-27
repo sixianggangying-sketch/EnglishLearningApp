@@ -217,6 +217,27 @@ internal fun translateOnDevice(
 }
 
 /** A voice result is suitable for conversation history only when it is a complete translation. */
+internal data class VoiceTranslationResolution(
+    val text: String,
+    val sourceDescription: String,
+    val poweredByGoogle: Boolean,
+    val usableForHistory: Boolean
+)
+
+internal fun resolveVoiceTranslation(
+    onlineResult: String?,
+    offlineResult: Pair<String, String>
+): VoiceTranslationResolution {
+    val onlineText = onlineResult?.trim()?.takeIf { it.isNotEmpty() }
+    val selectedText = onlineText ?: offlineResult.first
+    return VoiceTranslationResolution(
+        text = selectedText,
+        sourceDescription = if (onlineText != null) "Powered by Google Translate · 设备端处理" else offlineResult.second,
+        poweredByGoogle = onlineText != null,
+        usableForHistory = isUsableVoiceTranslation(selectedText)
+    )
+}
+
 internal fun isUsableVoiceTranslation(value: String): Boolean {
     val clean = value.trim()
     if (clean.isEmpty() || clean.startsWith("暂未") || clean.startsWith("未收录")) return false
