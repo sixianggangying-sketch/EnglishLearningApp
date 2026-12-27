@@ -43,8 +43,8 @@ internal fun MyPage(
             Text("学习概况", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 ProfileMetric("已学课程", completed.toString(), "节")
-                ProfileMetric("收藏内容", favorites.toString(), "项")
-                ProfileMetric("待处理", (unfamiliar + mistakes + progress.dueMemoryItems(allLessons).size).toString(), "项")
+                ProfileMetric("累计测试", progress.assessmentAttemptCount().toString(), "次")
+                ProfileMetric("平均正确率", if (progress.assessmentAttemptCount() == 0) "--" else "${progress.assessmentAccuracyPercent()}%", "")
             }
         }
         Spacer(Modifier.height(16.dp))
