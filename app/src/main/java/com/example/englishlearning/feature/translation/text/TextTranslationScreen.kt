@@ -96,7 +96,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             }
         }
         Text("输入内容", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
-        OutlinedTextField(value = input, onValueChange = { input = it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        OutlinedTextField(value = input, onValueChange = { value -> input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
             isTranslating = true
