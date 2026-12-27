@@ -56,8 +56,17 @@ private fun createRecognitionIntent(autoDetect: Boolean, englishInput: Boolean):
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         if (!autoDetect) {
+            val languageTag = if (englishInput) "en-US" else "zh-CN"
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
+        } else if (shouldEnableAutomaticLanguageSwitch(Build.VERSION.SDK_INT, autoDetect)) {
+            // Android 14+ recognizers can switch between the two supported languages mid-session.
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
+            putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
+            putStringArrayListExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES,
+                arrayListOf("en-US", "zh-CN")
+            )
         }
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
@@ -657,7 +666,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
         Text("连续聆听模式为避免手机把自己朗读的声音再次识别，暂不自动朗读译文；可在单句模式下使用自动朗读和重播。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
         Text("识别能力说明", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp))
-        Text("会优先请求设备离线语音识别；是否真正离线取决于华为手机上的语音识别服务及语言包。部分设备可能需要网络。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
+        Text("Android 14 及以上且语音识别服务支持时，会请求中英自动切换；较旧系统依赖系统识别服务的默认语言，建议关闭自动识别并手动选择方向。会优先请求设备离线语音识别，但是否真正离线取决于手机上的识别服务及语言包。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
             fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp, bottom = 24.dp))
     }
 }
