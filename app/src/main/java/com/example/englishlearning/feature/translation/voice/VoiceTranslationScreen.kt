@@ -117,7 +117,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         TextToSpeech(context) { result ->
             if (ttsInitializationActive.value) {
                 ttsReady = isTtsInitializationSuccessful(result)
-                if (!ttsReady) {
+                if (!ttsReady && shouldShowTtsInitializationFailure(status, "选择语言方向，点击麦克风开始说话。")) {
                     status = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
                 }
             }
