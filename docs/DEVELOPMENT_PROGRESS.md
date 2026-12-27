@@ -405,3 +405,32 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Still running at the latest poll: `97e942dafbeb304e3cd1e51fcb7a91ea273448ac` run #190 / `52112065172`; `59da47aa6cba1fd8ae0bb49094329b7eaa834ee4` run #191 / `52112075813`; `887987e09e5b1aa65c627112537967f964b798ae` run #192 / `52112085223`; `e06a1a3813fb706969ebbeebbaba8e1801270302` run #193 / `52112098805`; and `33e0ccbe052cd82f4a09ca49dd0e8558bd5788c2` run #194 / `52112119765`. Each had passed course-data and project/feature-contract checks; unit tests were still running. No failure observed.
 - The new failed-start callback-closure commits are not yet CI-verified. Continue exact-SHA polling; do not infer success from adjacent commits.
 - Next: inspect permission-request generation and repeated start/stop ownership, then review recognizer creation failure recovery and ensure UI controls cannot enter an unusable session. No APK or physical-device validation performed.
+
+## Current execution: microphone permission request ownership and recovery
+- Rechecked PR #3 and the writable branch before each source/test write. PR #3 remains open, draft, and unmerged; all writes stayed on `feature/next-stage-foundation`.
+- Confirmed the previous failed-recognizer-start callback closure CI results:
+  - `97e942dafbeb304e3cd1e51fcb7a91ea273448ac` — run #190 / `52112065172`: **success**.
+  - `59da47aa6cba1fd8ae0bb49094329b7eaa834ee4` — run #191 / `52112075813`: **success**.
+  - `887987e09e5b1aa65c627112537967f964b798ae` — run #192 / `52112085223`: **success**.
+  - `e06a1a3813fb706969ebbeebbaba8e1801270302` — run #193 / `52112098805`: **success**.
+  - `33e0ccbe052cd82f4a09ca49dd0e8558bd5788c2` — run #194 / `52112119765`: **success**.
+  - `a476740d2262dc4f800c6a380052df21efcea25b` — run #195 / `52112200171`: **success**.
+- Work package 1 — Permission-result ownership:
+  - Found that microphone permission results were compared against the voice-session generation, so two permission launches within one voice session could share the same generation. A delayed result from an older launch could therefore be accepted as the latest permission decision.
+  - Added a separate monotonically increasing permission-request generation. Every permission launch gets a unique generation; Stop and screen disposal invalidate pending permission results.
+  - Commit: `2e441c109fc368fad85266d35f2f3ed3c92ad432` — run #196 / `52112669510`, in progress at last check.
+- Work package 2 — Permission-generation regression coverage:
+  - Added tests proving a newer permission request invalidates the older result and Stop invalidates the pending request.
+  - Commit: `e36d59dab777e98a682dea25638e3c42854c3621` — run #197 / `52112682196`, in progress at last check.
+- Work package 3 — Pending-permission UI state:
+  - Added a shared start-eligibility policy and test coverage. Voice start controls are now disabled while the microphone permission prompt is pending, preventing repeated launches and conflicting pending input settings.
+  - Commit: `b311f05d9080a0a72bad204a8f714ed955409610` — run #198 / `52112695809`, in progress at last check.
+  - Commit: `6c3371c6fa658618358302ff3a69570094b5cc23` — run #199 / `52112700987`, in progress at last check.
+  - Applied the pending state to all three voice-start controls and cleared it on permission completion or Stop.
+  - Commit: `b3ca943483234dc458c3451bea15dd923e2360e2` — exact-SHA Actions run not yet visible at last check.
+- Work package 4 — Permission-launch exception recovery:
+  - Wrapped the permission launcher call. If Android cannot launch the permission request, the pending state is cleared, continuous listening is disabled, the request generation is invalidated, and a retryable status is shown instead of leaving the voice UI locked.
+  - Commit: `dc020a744460689a9629473a6df96ff7c1a12ea3` — exact-SHA Actions run not yet visible at last check.
+- At the last CI poll, runs #196–#199 were in progress; each had a single Android job running. No failed run was observed. Do not mark these commits verified until their own exact-SHA runs complete successfully.
+- No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA CI for commits `2e441c1...`, `e36d59d...`, `b311f05...`, `6c3371c...`, `b3ca943...`, and `dc020a7...`. Inspect any failed job logs and repair the root cause. Continue the voice lifecycle audit, then review recognizer creation/recovery and TTS/translation cancellation. Do not advance to text/photo translation until voice acceptance criteria have complete source, test, CI and device evidence.
