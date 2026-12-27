@@ -213,17 +213,9 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         preferences.getString("assessment_attempts", "").orEmpty().lineSequence().count { it.isNotBlank() }
 
     fun assessmentAccuracyPercent(): Int {
-        val attempts = preferences.getString("assessment_attempts", "").orEmpty().lineSequence()
-            .mapNotNull { line ->
-                val parts = line.split("|")
-                if (parts.size != 4) null else {
-                    val total = parts[2].toIntOrNull()
-                    val correct = parts[3].toIntOrNull()
-                    if (total == null || correct == null || total <= 0) null else total to correct
-                }
-            }.toList()
-        val total = attempts.sumOf { it.first }
-        return if (total == 0) 0 else attempts.sumOf { it.second } * 100 / total
+        val attempts = assessmentAttempts()
+        val total = attempts.sumOf { it.total }
+        return if (total == 0) 0 else attempts.sumOf { it.correct } * 100 / total
     }
 
     /** Add foreground lesson time; short visits are accumulated rather than rounded away. */
