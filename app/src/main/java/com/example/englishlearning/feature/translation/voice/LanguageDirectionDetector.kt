@@ -99,3 +99,12 @@ internal fun isCurrentTtsUtterance(callbackUtteranceId: String?, activeUtterance
 
 /** Generate a distinct ID for each TTS request, even repeated playback of the same row. */
 internal fun createTtsUtteranceId(prefix: String, sequence: Int): String = "$prefix-$sequence"
+
+
+/** Copy is available only after a non-blank translation has finished. */
+internal fun canCopyVoiceTranslation(translatedText: String, isTranslating: Boolean): Boolean =
+    !isTranslating && translatedText.isNotBlank()
+
+/** Replay is available only for a complete translation and an initialized TTS engine. */
+internal fun canReplayVoiceTranslation(ttsReady: Boolean, translatedText: String): Boolean =
+    ttsReady && isUsableVoiceTranslation(translatedText)
