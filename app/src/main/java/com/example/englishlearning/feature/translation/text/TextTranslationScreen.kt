@@ -67,7 +67,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         TextToSpeech(context) { status ->
             if (!requestTracker.isActive()) return@TextToSpeech
             ttsReady = isTtsInitializationSuccessful(status)
-            if (!ttsReady) {
+            if (!ttsReady && note == "首次使用机器翻译需要通过 Wi-Fi 下载模型；下载后可在设备本地翻译。") {
                 note = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
             }
         }
