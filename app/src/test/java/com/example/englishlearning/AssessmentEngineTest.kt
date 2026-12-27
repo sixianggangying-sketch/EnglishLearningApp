@@ -66,6 +66,19 @@ class AssessmentEngineTest {
     }
 
     @Test
+    fun refreshingMistakesPreservesOtherLessonsAndRemovesCorrectAnswers() {
+        val existing = setOf("lesson-a#0", "lesson-a#1", "lesson-b#2")
+        val updated = updatedMistakeKeys(existing, "lesson-a", setOf(0), 2)
+        assertEquals(setOf("lesson-a#1", "lesson-b#2"), updated)
+    }
+
+    @Test
+    fun refreshingMistakesAddsEveryUnansweredOrIncorrectQuestion() {
+        val updated = updatedMistakeKeys(emptySet(), "lesson-a", setOf(1), 3)
+        assertEquals(setOf("lesson-a#0", "lesson-a#2"), updated)
+    }
+
+    @Test
     fun assessmentHistoryParserRejectsInvalidRangesAndBlankTypes() {
         val records = parseAssessmentAttemptRecords(
             "-1|UNIT|2|1\\n" +
