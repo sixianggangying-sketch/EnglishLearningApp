@@ -44,6 +44,7 @@ internal class RecognitionCompletionGate {
     private val completed = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun tryComplete(): Boolean = completed.compareAndSet(false, true)
+    fun isCompleted(): Boolean = completed.get()
     fun reset() { completed.set(false) }
     /** Close a cycle when startListening throws, rejecting any late callback from that failed attempt. */
     fun close() { completed.set(true) }
