@@ -92,6 +92,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
     var ttsReady by remember { mutableStateOf(false) }
     val recognizerState = remember { mutableStateOf<SpeechRecognizer?>(null) }
+    val recognitionDelegateState = remember { mutableStateOf<RecognitionListener?>(null) }
     val ttsState = remember { mutableStateOf<TextToSpeech?>(null) }
 
     val tts = remember(context) {
@@ -124,7 +125,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             null
         }
         recognizerState.value = recognizer
-        recognizer?.setRecognitionListener(object : RecognitionListener {
+        val recognitionDelegate = object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 if (!isCurrentVoiceCallback(recognitionGeneration, voiceSessionGeneration)) return
                 isListening = true
@@ -264,7 +265,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 partialText = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
-        })
+        }
+        recognitionDelegateState.value = recognitionDelegate
         onDispose {
             // Ignore any translation callback that completes after this screen leaves composition.
             translationRequest++
@@ -273,6 +275,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             recognizer?.cancel()
             recognizer?.destroy()
             recognizerState.value = null
+            recognitionDelegateState.value = null
         }
     }
 
@@ -285,6 +288,14 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         translationRequest++
         voiceSessionGeneration++
         recognitionGeneration = voiceSessionGeneration
+        val delegate = recognitionDelegateState.value
+        if (delegate == null) {
+            status = "语音识别监听器尚未准备好，请稍后重试。"
+            return
+        }
+        recognizer.setRecognitionListener(
+            GenerationGuardedRecognitionListener(recognitionGeneration, { voiceSessionGeneration }, delegate)
+        )
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
