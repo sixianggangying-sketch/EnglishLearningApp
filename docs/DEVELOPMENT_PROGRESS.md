@@ -659,3 +659,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No failures were observed in the four active runs, but none had completed; do not mark them successful until the exact runs complete.
 - Current HEAD before this checkpoint update: `1fdec3706c52549bd2f8b4bf7c912298662034cc`. PR #3 remains open, draft and unmerged.
 - Next run first action: poll runs #243–#246 and locate the workflow for `1fdec370...`; read Android job logs for any failure. Then continue text/photo integration review only where a concrete issue is supported by code or CI evidence.
+
+
+## Current execution: lifecycle-safe translation and OCR callbacks
+- Reconciled the previous OCR/TTS commits against exact-SHA Actions:
+  - `b1f7b1e8c454965eae362e422fce8868130c4288` — run #243 / `52116223698`: **success**.
+  - `41f7c610036b4a55a31a890e4b97be7f4afc08ca` — run #244 / `52116254070`: **success**.
+  - `353d6cb72351b629d421bd8320c6ea429f81ec64` — run #245 / `52116272466`: **success**.
+  - `5f547678fcfa1e68d1d6f51eb9282cecd572fd64` — run #246 / `52116285806`: **success**.
+  - `1fdec3706c52549bd2f8b4bf7c912298662034cc` — run #247 / `52116316440`: **success**.
+  - `9b4914e5e232a6b9bc22fca10b6f2c9b40e387dd` — run #248 / `52116356914`: **success**.
+- Source audit found a real lifecycle gap: request counters prevented older results overwriting newer input, but asynchronous OCR, translation, model-preparation and TTS initialization callbacks could still mutate Compose state after the user left a screen and its services were disposed.
+- Added `TranslationRequestTracker`, which tracks request generations and a closed/disposed state. Text translation now rejects late translation, model-preparation and TTS initialization callbacks. Photo translation now rejects late OCR, translation and TTS callbacks and closes both request trackers when the screen is disposed.
+- Added a regression test covering superseded requests, explicit invalidation and callbacks after disposal.
+- Commits and exact-SHA Actions:
+  - `59778e920d1ec27a51aea642f06fa00456e4ee88` — tracker implementation; run #249 / `52116621566`: **in progress** at last check.
+  - `35d2b3eb68f6d076ee7628c8c0b11b36fa221225` — text screen lifecycle integration; run #250 / `52116625501`: **in progress** at last check.
+  - `9d1e114f6cec16ebbb86dc022c752ffb44205c97` — photo screen lifecycle integration; run #251 / `52116629994`: **in progress** at last check.
+  - `c17653aec1dba752831005f782d2cab4f8bcd538` — tracker regression test; exact-SHA workflow run not yet visible at last check.
+- No APK was built or installed; physical-device acceptance remains deferred until text/photo and cross-module integration are complete.
+- PR #3 remains open, draft and unmerged. Only `feature/next-stage-foundation` was modified.
+- Next: poll exact-SHA CI #249–#251 and locate the test-commit workflow; fix any compile/test failures from logs. Continue checking OCR and translation lifecycle/error paths, then perform cross-module regression review.
