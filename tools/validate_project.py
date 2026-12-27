@@ -33,8 +33,8 @@ except Exception as exc:
 
 version = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
 version_code = re.search(r"versionCode\s*=\s*(\d+)", gradle)
-require(version is not None and version.group(1) == "1.5.0", "app versionName must be 1.5.0")
-require(version_code is not None and int(version_code.group(1)) == 26, "app versionCode must be 26")
+require(version is not None and version.group(1) == "1.6.0", "app versionName must be 1.6.0")
+require(version_code is not None and int(version_code.group(1)) == 27, "app versionCode must be 27")
 require("compileSdk = 35" in gradle, "compileSdk must be 35")
 require("minSdk = 26" in gradle, "minSdk must remain compatible with Android 8.0+")
 require('com.google.mlkit:text-recognition:16.0.1' in gradle, "Latin OCR dependency missing")
