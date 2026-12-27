@@ -73,3 +73,7 @@ internal class GenerationGuardedRecognitionListener(
     override fun onPartialResults(partialResults: Bundle?) = dispatch { delegate.onPartialResults(partialResults) }
     override fun onEvent(eventType: Int, params: Bundle?) = dispatch { delegate.onEvent(eventType, params) }
 }
+
+/** Translation results may update the UI only while their request remains the latest one. */
+internal fun isCurrentTranslationRequest(callbackRequest: Int, activeRequest: Int): Boolean =
+    callbackRequest == activeRequest
