@@ -353,3 +353,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Commit: `3f4bbe5aac5dc6ae44a4583f2e1c5beff3b873b8` — prevent replay of incomplete voice translations. Exact-SHA Actions run #183 / `52110815031` was queued at the latest check; do not mark this commit verified until that exact-SHA run succeeds.
 - No APK generated; no physical-device validation performed.
 - Next: inspect exact-SHA run #183 and repair any failure from its job log. Continue voice acceptance review, including recognizer teardown/recreation and real bilingual recognition behavior. Do not advance to text/photo translation until voice behavior has sufficient test and device evidence.
+
+## Follow-up execution: verify replay guard and refresh handoff
+- Rechecked PR #3 immediately before this update: head remains `c81096a8b1cc9f9e3cc1bac611e6e55da08f1788` on `feature/next-stage-foundation`; PR remains open, draft, and unmerged.
+- Closed the previously pending exact-SHA validation for the incomplete-result replay guard:
+  - `3f4bbe5aac5dc6ae44a4583f2e1c5beff3b873b8` — Actions run #183 / ID `52110815031`: **success**. Android job passed course-data validation, project/feature-contract validation, and unit tests.
+  - `c81096a8b1cc9f9e3cc1bac611e6e55da08f1788` — Actions run #184 / ID `52110834953`: **success**. Android job passed the same validation and unit-test steps. This commit only refreshed the durable progress record.
+- Re-reviewed the live voice screen after the replay fix. The active code still has a single SpeechRecognizer instance and a generation-guarded listener wrapper; the next high-value audit is to verify recognizer teardown/recreation and permission-result ownership under repeated start/stop, then review translation task invalidation and conversation replay.
+- The replay guard is now CI-verified; this does not establish end-to-end voice completion. No APK was generated and no physical-device test was performed.
+- Next: inspect the recognizer/session lifecycle and its existing pure-policy tests; implement only a reproducible gap with focused regression coverage. Keep the voice phase active.
