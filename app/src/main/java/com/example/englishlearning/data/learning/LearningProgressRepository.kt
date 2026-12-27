@@ -87,10 +87,13 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         if (itemKey.isBlank()) return
         val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toMutableSet() ?: mutableSetOf()
         if (active) {
-            activeKeys.add(itemKey)
-            preferences.edit().putStringSet("memory_active", activeKeys)
-                .putString("memory_due_$itemKey", date.format(dateFormat))
-                .putInt("memory_interval_$itemKey", 0).apply()
+            // Do not reset an existing review schedule when the same item is
+            // marked unfamiliar again from another screen.
+            if (activeKeys.add(itemKey)) {
+                preferences.edit().putStringSet("memory_active", activeKeys)
+                    .putString("memory_due_$itemKey", date.format(dateFormat))
+                    .putInt("memory_interval_$itemKey", 0).apply()
+            }
         } else {
             activeKeys.remove(itemKey)
             preferences.edit().putStringSet("memory_active", activeKeys)
@@ -124,7 +127,10 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         if (itemKey.isBlank()) return
         val current = preferences.getInt("memory_interval_$itemKey", 0)
         val next = if (remembered) (current + 1).coerceAtMost(4) else 0
-        val days = listOf(1L, 3L, 7L, 14L, 30L)[next]
+        val intervals = listOf(1L, 3L, 7L, 14L, 30L)
+        // The first successful recall schedules 1 day; later successes move
+        // to 3/7/14/30 days. A failed recall returns to the 1-day interval.
+        val days = if (remembered) intervals[(next - 1).coerceAtLeast(0)] else intervals[0]
         preferences.edit()
             .putInt("memory_interval_$itemKey", next)
             .putString("memory_due_$itemKey", date.plusDays(days).format(dateFormat))
