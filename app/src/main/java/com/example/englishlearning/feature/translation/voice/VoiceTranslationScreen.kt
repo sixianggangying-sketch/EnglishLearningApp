@@ -89,6 +89,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var translationRequest by remember { mutableStateOf(0) }
     var voiceSessionGeneration by remember { mutableStateOf(0) }
     var pendingPermissionGeneration by remember { mutableStateOf(0) }
+    var permissionRequestGeneration by remember { mutableStateOf(0) }
     var recognitionGeneration by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("选择语言方向，点击麦克风开始说话。") }
     val conversationTurns = remember { mutableStateListOf<ConversationTurn>() }
@@ -333,6 +334,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             // Ignore any translation callback that completes after this screen leaves composition.
             translationRequest++
             voiceSessionGeneration++
+            permissionRequestGeneration++
             continuousListening = false
             recognizer?.cancel()
             recognizer?.destroy()
@@ -382,7 +384,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!isCurrentVoiceCallback(pendingPermissionGeneration, voiceSessionGeneration)) return@rememberLauncherForActivityResult
+        if (!isCurrentVoiceCallback(pendingPermissionGeneration, permissionRequestGeneration)) return@rememberLauncherForActivityResult
         if (granted) {
             continuousListening = pendingContinuous
             beginListening(pendingEnglishInput, pendingAutoDetect)
@@ -400,7 +402,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             beginListening(englishInput, autoDetect)
         } else {
-            pendingPermissionGeneration = voiceSessionGeneration
+            permissionRequestGeneration++
+            pendingPermissionGeneration = permissionRequestGeneration
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
@@ -451,6 +454,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 onClick = {
                     continuousListening = false
                     voiceSessionGeneration++
+                    permissionRequestGeneration++
                     recognizerState.value?.cancel()
                     ttsState.value?.stop()
                     activeTtsUtteranceId = null
