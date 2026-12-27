@@ -1,0 +1,53 @@
+package com.example.englishlearning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TranslationEngineTest {
+    @Test
+    fun offlineTranslationNormalizesEnglishCaseWhitespaceAndPunctuation() {
+        assertEquals("你好", translateOffline("  HELLO!!! ").first)
+        assertEquals("离线常用表达", translateOffline("  HELLO!!! ").second)
+    }
+
+    @Test
+    fun offlineTranslationMatchesChinesePhrasesAcrossWhitespaceAndPunctuation() {
+        assertEquals("Where is the bathroom?", translateOffline("洗手间 在哪里？").first)
+        assertEquals("离线常用表达", translateOffline("洗手间 在哪里？").second)
+    }
+
+    @Test
+    fun unknownChineseDoesNotPretendToBeTranslated() {
+        val result = translateOffline("这是一段词库没有收录的句子")
+        assertEquals("暂未收录这句话", result.first)
+        assertTrue(result.second.contains("常用问候"))
+    }
+
+    @Test
+    fun partialEnglishFallbackMarksUnknownWordsInsteadOfHidingThem() {
+        val result = translateOffline("hello spaceship")
+        assertTrue(result.first.contains("你好"))
+        assertTrue(result.first.contains("[spaceship]"))
+        assertTrue(result.second.contains("逐词参考"))
+        assertFalse(isUsableVoiceTranslation(result.first))
+    }
+
+    @Test
+    fun blankInputReturnsActionablePromptWithoutFakeTranslation() {
+        val result = translateOffline("   ")
+        assertEquals("", result.first)
+        assertEquals("请输入要翻译的内容。", result.second)
+    }
+
+    @Test
+    fun onlineTranslationResolutionTrimsTextAndFallsBackOnlyWhenBlank() {
+        val online = resolveVoiceTranslation("  Good morning  ", "早上好" to "离线常用表达")
+        assertEquals("Good morning", online.text)
+        assertTrue(online.poweredByGoogle)
+        val fallback = resolveVoiceTranslation("  ", "早上好" to "离线常用表达")
+        assertEquals("早上好", fallback.text)
+        assertFalse(fallback.poweredByGoogle)
+    }
+}
