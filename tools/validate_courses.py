@@ -44,18 +44,39 @@ for filename, expected_count in EXPECTED.items():
             errors.append(f"{label}: no learning items/dialogues")
         else:
             item_count += len(items)
-        for q_index, question in enumerate(lesson.get("practice", [])):
+        practices = lesson.get("practice", [])
+        if not isinstance(practices, list):
+            errors.append(f"{label}: 'practice' must be an array")
+            practices = []
+        seen_questions: set[str] = set()
+        for q_index, question in enumerate(practices):
             practice_count += 1
+            q_label = f"{label} practice[{q_index}]"
+            if not isinstance(question, dict):
+                errors.append(f"{q_label}: question must be an object")
+                continue
+            prompt = str(question.get("question", "")).strip()
+            normalized_prompt = " ".join(prompt.casefold().split())
+            if not prompt:
+                errors.append(f"{q_label}: empty question")
+            elif normalized_prompt in seen_questions:
+                errors.append(f"{q_label}: duplicate question in the same lesson")
+            seen_questions.add(normalized_prompt)
+
             options = question.get("options", [])
             answer = question.get("answer")
             if not isinstance(options, list) or len(options) < 2:
-                errors.append(f"{label} practice[{q_index}]: needs at least 2 options")
-            elif answer not in options:
-                errors.append(f"{label} practice[{q_index}]: answer is not one of the options")
-            if not str(question.get("question", "")).strip():
-                errors.append(f"{label} practice[{q_index}]: empty question")
+                errors.append(f"{q_label}: needs at least 2 options")
+            else:
+                normalized_options = [str(option).strip().casefold() for option in options]
+                if any(not option for option in normalized_options):
+                    errors.append(f"{q_label}: contains an empty option")
+                if len(set(normalized_options)) != len(normalized_options):
+                    errors.append(f"{q_label}: contains duplicate options")
+                if not isinstance(answer, str) or options.count(answer) != 1:
+                    errors.append(f"{q_label}: answer must match exactly one option")
             if not str(question.get("explanation", "")).strip():
-                errors.append(f"{label} practice[{q_index}]: missing explanation")
+                errors.append(f"{q_label}: missing explanation")
     summary.append((filename, len(lessons), item_count, practice_count))
 
 # The alphabet course must cover all 26 English letters.
