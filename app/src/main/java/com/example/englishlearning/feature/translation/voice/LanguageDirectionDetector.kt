@@ -84,3 +84,6 @@ internal fun isTtsSpeakAccepted(result: Int): Boolean = result == TextToSpeech.S
 /** Ignore completion/error callbacks belonging to a superseded TTS utterance. */
 internal fun isCurrentTtsUtterance(callbackUtteranceId: String?, activeUtteranceId: String?): Boolean =
     callbackUtteranceId != null && callbackUtteranceId == activeUtteranceId
+
+/** Generate a distinct ID for each TTS request, even repeated playback of the same row. */
+internal fun createTtsUtteranceId(prefix: String, sequence: Int): String = "$prefix-$sequence"
