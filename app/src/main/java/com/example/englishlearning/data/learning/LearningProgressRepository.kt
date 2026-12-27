@@ -15,7 +15,7 @@ enum class ProgressCollection(internal val preferenceKey: String) {
 
 internal data class DailyStudySummary(val date: LocalDate, val minutes: Int)
 
-internal enum class DailyTaskKind { LESSON, PRACTICE }
+internal enum class DailyTaskKind { LESSON, PRACTICE, REVIEW }
 internal data class DailyLearningTask(
     val id: String, val title: String, val description: String,
     val lessonId: String, val kind: DailyTaskKind, val completed: Boolean
@@ -70,7 +70,58 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
             target.id, DailyTaskKind.PRACTICE,
             preferences.getBoolean(dailyTaskKey(date, target.id, DailyTaskKind.PRACTICE), false)
         )
+        val dueCount = dueMemoryItems(lessons, date).size
+        if (dueCount > 0) tasks += DailyLearningTask(
+            "memory_review", "复习到期记忆", "$dueCount 项内容需要复习",
+            target.id, DailyTaskKind.REVIEW, false
+        )
         return tasks
+    }
+
+    /** Start tracking only when a learner marks an item unfamiliar. */
+    @Synchronized
+    fun setMemoryItemActive(itemKey: String, active: Boolean, date: LocalDate = LocalDate.now()) {
+        if (itemKey.isBlank()) return
+        val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toMutableSet() ?: mutableSetOf()
+        if (active) {
+            activeKeys.add(itemKey)
+            preferences.edit().putStringSet("memory_active", activeKeys)
+                .putString("memory_due_$itemKey", date.format(dateFormat))
+                .putInt("memory_interval_$itemKey", 0).apply()
+        } else {
+            activeKeys.remove(itemKey)
+            preferences.edit().putStringSet("memory_active", activeKeys)
+                .remove("memory_due_$itemKey").remove("memory_interval_$itemKey").apply()
+        }
+    }
+
+    @Synchronized
+    fun dueMemoryItems(lessons: List<Lesson>, date: LocalDate = LocalDate.now()): List<MemoryReviewItem> {
+        val activeKeys = preferences.getStringSet("memory_active", emptySet())?.toSet() ?: emptySet()
+        if (activeKeys.isEmpty()) return emptyList()
+        val lessonById = lessons.associateBy { it.id }
+        return activeKeys.mapNotNull { key ->
+            val lessonId = key.substringBeforeLast("-")
+            val index = key.substringAfterLast("-").toIntOrNull() ?: return@mapNotNull null
+            val lesson = lessonById[lessonId] ?: return@mapNotNull null
+            val item = lesson.items.getOrNull(index) ?: return@mapNotNull null
+            val due = runCatching { LocalDate.parse(preferences.getString("memory_due_$key", null)) }.getOrNull()
+                ?: date
+            if (!due.isAfter(date)) MemoryReviewItem(key, lesson, item, due) else null
+        }.sortedBy { it.dueDate }
+    }
+
+    /** Lightweight spaced repetition: successful recall expands 1/3/7/14/30-day intervals. */
+    @Synchronized
+    fun recordMemoryRecall(itemKey: String, remembered: Boolean, date: LocalDate = LocalDate.now()) {
+        if (itemKey.isBlank()) return
+        val current = preferences.getInt("memory_interval_$itemKey", 0)
+        val next = if (remembered) (current + 1).coerceAtMost(4) else 0
+        val days = listOf(1L, 3L, 7L, 14L, 30L)[next]
+        preferences.edit()
+            .putInt("memory_interval_$itemKey", next)
+            .putString("memory_due_$itemKey", date.plusDays(days).format(dateFormat))
+            .apply()
     }
 
     @Synchronized
