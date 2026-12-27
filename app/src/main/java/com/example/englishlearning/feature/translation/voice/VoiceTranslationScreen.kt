@@ -162,8 +162,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             ttsInitializationActive.value = false
             ttsReady = false
             activeTtsUtteranceId = null
-            tts.stop()
-            tts.shutdown()
+            runCatching { tts.stop() }
+            runCatching { tts.shutdown() }
             ttsState.value = null
         }
     }
@@ -329,18 +329,18 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
                     val spoken = ttsState.value
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
-                        val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
+                        val languageResult = runTtsSafely(TextToSpeech.ERROR) { spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR }
                         if (isTtsPlaybackAvailable(ttsReady, languageResult)) {
                             ttsUtteranceSequence++
                             val utteranceId = createTtsUtteranceId("live-translation", ttsUtteranceSequence)
                             activeTtsUtteranceId = utteranceId
-                            val speakResult = spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                            val speakResult = runTtsSafely(TextToSpeech.ERROR) { spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, utteranceId) ?: TextToSpeech.ERROR }
                             if (!isTtsSpeakAccepted(speakResult ?: TextToSpeech.ERROR)) {
                                 activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
-                            spoken?.stop()
+                            runCatching { spoken?.stop() }
                             activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，翻译文字仍可查看。"
                         }
@@ -576,18 +576,18 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     }
                     TextButton(onClick = {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
-                        val result = tts.setLanguage(language)
+                        val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                         if (isTtsPlaybackAvailable(ttsReady, result)) {
                             ttsUtteranceSequence++
                             val utteranceId = createTtsUtteranceId("live-replay", ttsUtteranceSequence)
                             activeTtsUtteranceId = utteranceId
-                            val speakResult = tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                            val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, utteranceId) }
                             if (!isTtsSpeakAccepted(speakResult)) {
                                 activeTtsUtteranceId = null
                                 status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                             }
                         } else {
-                            tts.stop()
+                            runCatching { tts.stop() }
                             activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
@@ -649,7 +649,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 ttsUtteranceSequence++
                                 val utteranceId = createTtsUtteranceId("conversation-${index}", ttsUtteranceSequence)
                                 activeTtsUtteranceId = utteranceId
-                                val speakResult = tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                                val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, utteranceId) }
                                 if (!isTtsSpeakAccepted(speakResult)) {
                                     activeTtsUtteranceId = null
                                     status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
