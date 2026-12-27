@@ -200,6 +200,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 if (!recognitionCompletionGate.tryComplete()) return
                 isListening = false
                 isTranslating = false
+                partialText = ""
                 val recoverable = shouldAutoResumeListening(error, continuousListening)
                 status = when (error) {
                     SpeechRecognizer.ERROR_AUDIO -> "麦克风音频出现问题，请重试。"
