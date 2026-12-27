@@ -32,4 +32,10 @@ class LanguageDirectionDetectorTest {
         assertTrue(detectEnglishInputLanguage("123 456", fallbackEnglish = true))
         assertFalse(detectEnglishInputLanguage("123 456", fallbackEnglish = false))
     }
+
+    @Test
+    fun ttsInitializationOnlyAcceptsSuccess() {
+        assertTrue(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.SUCCESS))
+        assertFalse(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.ERROR))
+    }
 }
