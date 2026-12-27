@@ -216,6 +216,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         )) {
                             try {
                                 recognitionCompletionGate.reset()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
+                                recognitionDelegateState.value?.let { delegate ->
+                                    recognizer?.setRecognitionListener(
+                                        GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
+                                    )
+                                }
                                 recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                 isListening = true
                             } catch (_: Exception) {
@@ -249,6 +256,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         )) {
                                 try {
                                     recognitionCompletionGate.reset()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
+                                recognitionDelegateState.value?.let { delegate ->
+                                    recognizer?.setRecognitionListener(
+                                        GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
+                                    )
+                                }
                                 recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
                                 } catch (_: Exception) {
@@ -312,6 +326,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         )) {
                                 try {
                                     recognitionCompletionGate.reset()
+                                recognitionCycleGeneration++
+                                recognitionGeneration = recognitionCycleGeneration
+                                recognitionDelegateState.value?.let { delegate ->
+                                    recognizer?.setRecognitionListener(
+                                        GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
+                                    )
+                                }
                                 recognizer?.startListening(createRecognitionIntent(autoDetectLanguage, activeEnglishInput))
                                     isListening = true
                                 } catch (_: Exception) {
