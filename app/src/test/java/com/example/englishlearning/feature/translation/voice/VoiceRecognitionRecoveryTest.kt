@@ -242,10 +242,12 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
-    fun replayRequiresReadyTtsAndCompleteTranslation() {
+    fun replayRequiresReadyTtsCompleteTranslationAndInactiveRecognition() {
         assertTrue(canReplayVoiceTranslation(true, "Hello"))
         assertFalse(canReplayVoiceTranslation(false, "Hello"))
         assertFalse(canReplayVoiceTranslation(true, ""))
         assertFalse(canReplayVoiceTranslation(true, "你好 [untranslated]"))
+        assertFalse(canReplayVoiceTranslation(true, "Hello", recognitionActive = true))
+        assertTrue(canReplayVoiceTranslation(true, "Hello", recognitionActive = false))
     }
 }
