@@ -112,6 +112,10 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         }.sortedBy { it.dueDate }
     }
 
+    @Synchronized
+    fun markDailyMemoryReviewCompleted(date: LocalDate = LocalDate.now()) {
+        preferences.edit().putBoolean("daily_memory_review_" + date.format(dateFormat), true).apply()
+    }
     /** Lightweight spaced repetition: successful recall expands 1/3/7/14/30-day intervals. */
     @Synchronized
     fun recordMemoryRecall(itemKey: String, remembered: Boolean, date: LocalDate = LocalDate.now()) {
