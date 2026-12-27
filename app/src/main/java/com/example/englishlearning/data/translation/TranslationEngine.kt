@@ -207,9 +207,10 @@ internal fun translateOnDevice(
         if (!completion.tryComplete()) return
         try {
             translator.close()
-        } finally {
-            onComplete(result, error)
+        } catch (_: Exception) {
+            // Cleanup failure must not suppress the translation result callback.
         }
+        onComplete(result, error)
     }
     try {
         val conditions = DownloadConditions.Builder().requireWifi().build()
@@ -218,8 +219,12 @@ internal fun translateOnDevice(
                 try {
                     translator.translate(input)
                         .addOnSuccessListener { result ->
-                            saveTranslationModelReady(context)
-                            finish(result, null)
+                            try {
+                                saveTranslationModelReady(context)
+                                finish(result, null)
+                            } catch (error: Exception) {
+                                finish(null, error)
+                            }
                         }
                         .addOnFailureListener { error -> finish(null, error) }
                 } catch (error: Exception) {
