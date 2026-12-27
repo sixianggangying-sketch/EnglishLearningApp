@@ -597,7 +597,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                             activeTtsUtteranceId = null
                             status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
-                    }, enabled = canReplayVoiceTranslation(ttsReady, translatedText)) {
+                    }, enabled = canReplayVoiceTranslation(ttsReady, translatedText, isListening || continuousListening)) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
                     }
                 }
@@ -665,7 +665,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 activeTtsUtteranceId = null
                                 status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                             }
-                        }, enabled = canReplayVoiceTranslation(ttsReady, turn.translated)) {
+                        }, enabled = canReplayVoiceTranslation(ttsReady, turn.translated, isListening || continuousListening)) {
                             Icon(Icons.Outlined.VolumeUp, contentDescription = null)
                             Text("重播译文")
                         }
@@ -673,7 +673,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 }
             }
         }
-        Text("连续聆听模式为避免手机把自己朗读的声音再次识别，暂不自动朗读译文；可在单句模式下使用自动朗读和重播。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
+        Text("连续聆听时会暂停朗读和重播，避免手机把自己的声音再次识别；停止聆听后可手动重播译文。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
         Text("识别能力说明", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp))
         Text("Android 14 及以上且语音识别服务支持时，会请求中英自动切换；较旧系统依赖系统识别服务的默认语言，建议关闭自动识别并手动选择方向。会优先请求设备离线语音识别，但是否真正离线取决于手机上的识别服务及语言包。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
             fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp, bottom = 24.dp))
