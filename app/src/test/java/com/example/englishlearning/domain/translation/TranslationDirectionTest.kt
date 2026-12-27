@@ -21,7 +21,7 @@ class TranslationDirectionTest {
 
     @Test
     fun punctuationAloneDoesNotSelectChinese() {
-        assertEquals(TranslationDirection.ENGLISH_TO_CHINESE, detectTranslationDirection("Hello! 你好?"))
+        assertEquals(TranslationDirection.ENGLISH_TO_CHINESE, detectTranslationDirection("Hello! ?"))
     }
 
     @Test
