@@ -160,10 +160,15 @@ internal fun createOnDeviceTranslator(input: String): Translator {
     return Translation.getClient(options)
 }
 
+internal fun areBothTranslationDirectionsReady(englishToChineseReady: Boolean, chineseToEnglishReady: Boolean): Boolean =
+    englishToChineseReady && chineseToEnglishReady
+
 internal fun isOfflineTranslationReady(context: Context): Boolean {
     val preferences = context.applicationContext.getSharedPreferences("translation_settings", Context.MODE_PRIVATE)
-    return preferences.getBoolean("model_ready_en_to_zh", false) &&
+    return areBothTranslationDirectionsReady(
+        preferences.getBoolean("model_ready_en_to_zh", false),
         preferences.getBoolean("model_ready_zh_to_en", false)
+    )
 }
 
 internal fun saveTranslationModelReady(context: Context, input: String) {
