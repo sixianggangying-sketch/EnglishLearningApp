@@ -434,3 +434,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - At the last CI poll, runs #196–#199 were in progress; each had a single Android job running. No failed run was observed. Do not mark these commits verified until their own exact-SHA runs complete successfully.
 - No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA CI for commits `2e441c1...`, `e36d59d...`, `b311f05...`, `6c3371c...`, `b3ca943...`, and `dc020a7...`. Inspect any failed job logs and repair the root cause. Continue the voice lifecycle audit, then review recognizer creation/recovery and TTS/translation cancellation. Do not advance to text/photo translation until voice acceptance criteria have complete source, test, CI and device evidence.
+
+## Continued execution: permission prompt cancellation
+- Continued the voice permission lifecycle audit rather than stopping after the previous four work packages.
+- Found the Stop control was disabled while Android's microphone permission prompt was pending. The permission request generation was invalidated by Stop, but the UI did not expose Stop in that state.
+- Enabled Stop while permission is pending. Pressing it clears the pending UI state and increments the permission generation, so a later permission result is ignored and cannot start listening unexpectedly.
+- Commit: `b894d80e8328fa621961bea1cbdbcc8ad0eb26bf` — exact-SHA Actions run not yet visible at last check.
+- Exact-SHA runs #196–#201 for the preceding permission lifecycle commits were still in progress at the latest poll; each had an Android job running and no failure was reported. Do not mark any of them successful until their own runs complete.
+- No APK generated; no physical-device validation performed.
+- Next: continue checking exact-SHA Actions for runs #196–#202; inspect failed job logs if any appear. Then continue the voice-state audit for permission denial, recognizer creation failure, TTS readiness, and translation cancellation. Keep the live voice phase active.
