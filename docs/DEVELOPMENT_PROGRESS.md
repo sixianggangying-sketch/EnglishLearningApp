@@ -133,3 +133,25 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - `86d0e1c8f350168f3699ee88a689c82acb74a0c9` — guard all recognition callback entry points; exact-SHA run #130 / `52107192462` queued at last check.
 - Earlier TTS/voice history and test changes remain subject to their own exact-SHA CI runs. No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA CI for runs #124–#130; fix any failed unit-test/compile jobs. Then continue auditing TTS lifecycle and translator cleanup/callback ordering before considering the voice phase complete.
+
+## Current execution: CI follow-up and TTS initialization feedback
+- Checked outstanding exact-SHA Actions:
+  - `16f068e013f874761a04eb9a594bc4f0afaaeb31` — run #124 / `52107072225`: **success**.
+  - `d008901851e7672d7e418806f581315bc9c54a07` — run #125 / `52107082779`: **success**.
+  - `dc8a699717902d4b5335845c6a0d21ce20a30d31` — run #126 / `52107102531`: **success**.
+  - `8a98aab606b6b121b243b94f2786d8f34760a8d4` — run #127 / `52107144363`: **success**.
+  - `8431736c475bc2fd0c3887d6fe77efe2cbfc604d` — run #128 / `52107171503`: **success**.
+- Still in progress at last check:
+  - `0949410ff83f96cdd4788997d9317864869d290e` — run #129 / `52107181055`.
+  - `86d0e1c8f350168f3699ee88a689c82acb74a0c9` — run #130 / `52107192462`.
+  - `cc6576ec10e041ff76ee5bdda5ea443351e2550b` — run #131 / `52107228499`.
+- TTS initialization audit found the UI only set a boolean readiness flag and did not tell users when Android TTS initialization failed.
+- Added `isTtsInitializationSuccessful` and unit coverage for success/error results.
+- TTS initialization failure now displays a clear message that translation text remains available for viewing/copying.
+- Commits:
+  - `b8684249e6fbc9a5d66a762c2892553e669ffe8e` — add initialization policy; exact-SHA run #132 / `52107379185` in progress at last check.
+  - `686e27b5711832b8d8f5c1e2b775c21a2092e36d` — add unit test; exact-SHA run #133 / `52107389125` queued/in progress at last check.
+  - `d64c135ddd3cffe60b9a5d63ccea16029bcd83d2` — surface initialization failure in UI; exact-SHA run #134 / `52107398761` queued at last check.
+- Important follow-up review note: the current recognition listener reads Compose state variables when callbacks arrive. Although generation checks exist, the callback generation is not yet captured immutably per recognizer session; a future callback-lifecycle refactor must ensure old callbacks cannot observe a newly updated generation. Do not claim the stale-callback protection is fully proven until this is corrected and tested.
+- No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA runs #129–#134; investigate any failures. Refactor recognizer listener ownership so each session's listener captures an immutable generation, add a deterministic regression test, then re-check stop/restart and disposal. Keep voice as the active phase.
