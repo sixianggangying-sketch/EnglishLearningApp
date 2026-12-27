@@ -8,6 +8,12 @@ import org.junit.Test
 
 class VoiceRecognitionRecoveryTest {
     @Test
+    fun ttsServiceExceptionsBecomeExplicitFailureResults() {
+        assertTrue(runTtsSafely(TextToSpeech.ERROR) { TextToSpeech.SUCCESS } == TextToSpeech.SUCCESS)
+        assertTrue(runTtsSafely(TextToSpeech.ERROR) { throw IllegalStateException("service unavailable") } == TextToSpeech.ERROR)
+    }
+
+    @Test
     fun automaticLanguageSwitchIsRequestedOnlyOnAndroid14OrNewer() {
         assertFalse(shouldEnableAutomaticLanguageSwitch(33, true))
         assertTrue(shouldEnableAutomaticLanguageSwitch(34, true))
