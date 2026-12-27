@@ -49,6 +49,25 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import java.io.File
 import java.util.Locale
 
+private fun detectEnglishInput(text: String, fallbackEnglish: Boolean): Boolean {
+    var hanCount = 0
+    var latinCount = 0
+    text.codePoints().forEach { codePoint ->
+        when (Character.UnicodeScript.of(codePoint)) {
+            Character.UnicodeScript.HAN -> hanCount++
+            Character.UnicodeScript.LATIN -> if (Character.isLetter(codePoint)) latinCount++
+            else -> Unit
+        }
+    }
+    return when {
+        hanCount == 0 && latinCount > 0 -> true
+        latinCount == 0 && hanCount > 0 -> false
+        hanCount > latinCount -> false
+        latinCount > hanCount -> true
+        else -> fallbackEnglish
+    }
+}
+
 private data class ConversationTurn(
     val source: String,
     val translated: String,
@@ -62,6 +81,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var isTranslating by remember { mutableStateOf(false) }
     var activeEnglishInput by remember { mutableStateOf(true) }
     var pendingEnglishInput by remember { mutableStateOf(true) }
+    var autoDetectLanguage by remember { mutableStateOf(true) }
+    var pendingAutoDetect by remember { mutableStateOf(true) }
     var partialText by remember { mutableStateOf("") }
     var sourceText by remember { mutableStateOf("") }
     var translatedText by remember { mutableStateOf("") }
@@ -132,10 +153,11 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     status = "没有识别到清晰内容，请重试。"
                     return
                 }
+                val englishDirection = if (autoDetectLanguage) detectEnglishInput(recognized, activeEnglishInput) else activeEnglishInput
+                activeEnglishInput = englishDirection
                 sourceText = recognized
                 poweredByGoogle = false
                 isTranslating = true
-                val englishDirection = activeEnglishInput
                 translationRequest++
                 val request = translationRequest
                 status = "语音识别完成，正在翻译…"
@@ -174,7 +196,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
     }
 
-    fun beginListening(englishInput: Boolean) {
+    fun beginListening(englishInput: Boolean, autoDetect: Boolean = autoDetectLanguage) {
         val recognizer = recognizerState.value
         if (recognizer == null) {
             status = "当前手机没有可用的语音识别服务，请安装或启用系统语音输入服务。"
@@ -183,6 +205,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         translationRequest++
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
+        autoDetectLanguage = autoDetect
+        pendingAutoDetect = autoDetect
         sourceText = ""
         translatedText = ""
         isTranslating = false
@@ -190,9 +214,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         partialText = ""
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
-            putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+            if (!autoDetect) {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (englishInput) "en-US" else "zh-CN")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (englishInput) "en-US" else "zh-CN")
+            }
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
@@ -208,14 +233,15 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) beginListening(pendingEnglishInput)
+        if (granted) beginListening(pendingEnglishInput, pendingAutoDetect)
         else status = "需要麦克风权限才能进行语音翻译。"
     }
 
-    fun requestAndListen(englishInput: Boolean) {
+    fun requestAndListen(englishInput: Boolean, autoDetect: Boolean = false) {
         pendingEnglishInput = englishInput
+        pendingAutoDetect = autoDetect
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            beginListening(englishInput)
+            beginListening(englishInput, autoDetect)
         } else {
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
@@ -225,17 +251,17 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text("实时语音对话", fontSize = 25.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 16.dp))
-        Text("选择对话方向，识别后显示翻译并尝试朗读", color = Muted, fontSize = 13.sp,
+        Text("自动判断中英输入方向；也可使用下方按钮固定语言", color = Muted, fontSize = 13.sp,
             modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { requestAndListen(true) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(true, false) }, enabled = !isListening && !isTranslating,
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("听英语 → 中文")
             }
-            Button(onClick = { requestAndListen(false) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(false, false) }, enabled = !isListening && !isTranslating,
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
