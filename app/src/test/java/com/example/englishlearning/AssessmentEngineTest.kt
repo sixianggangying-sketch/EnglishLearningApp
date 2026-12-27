@@ -64,4 +64,13 @@ class AssessmentEngineTest {
         assertEquals(listOf(1, 0), mistakes.map { it.sourceIndex })
         assertEquals(listOf("Question 1", "Question 0"), mistakes.map { it.practice.question })
     }
+
+    @Test
+    fun assessmentHistoryParserIgnoresMalformedRecordsAndReturnsNewestFirst() {
+        val records = parseAssessmentAttemptRecords(
+            "100|UNIT|4|3\\ninvalid\\n200|STAGE|5|5\\n300|UNIT|0|0\\n400|STAGE|2|3"
+        )
+        assertEquals(listOf(200L, 100L), records.map { it.timestampMillis })
+        assertEquals(listOf(100, 75), records.map { it.percent })
+    }
 }
