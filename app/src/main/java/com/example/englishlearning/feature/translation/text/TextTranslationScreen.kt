@@ -148,7 +148,10 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                             val result = tts.setLanguage(language)
                             if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED &&
                                 result != TextToSpeech.ERROR) {
-                                tts.speak(output, TextToSpeech.QUEUE_FLUSH, null, "translation-result")
+                                val speakResult = tts.speak(output, TextToSpeech.QUEUE_FLUSH, null, "translation-result")
+                                if (!isTtsSpeakAccepted(speakResult)) {
+                                    Toast.makeText(context, "设备朗读服务未能开始播放，翻译文字仍可查看。", Toast.LENGTH_SHORT).show()
+                                }
                             } else {
                                 Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
                             }
