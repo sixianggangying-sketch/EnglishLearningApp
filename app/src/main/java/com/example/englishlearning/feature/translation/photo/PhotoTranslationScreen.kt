@@ -105,34 +105,52 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
             status = "无法读取图片方向或文件信息，请换一张图片重试。"
             return
         }
-        latinRecognizer.process(image)
-            .addOnSuccessListener { latin ->
-                if (request != recognitionRequest) return@addOnSuccessListener
-                chineseRecognizer.process(image)
-                    .addOnSuccessListener { chinese ->
-                        if (request != recognitionRequest) return@addOnSuccessListener
-                        recognizedText = mergeBilingualOcr(latin, chinese)
-                        translatedText = ""
-                        poweredByGoogle = false
-                        status = if (recognizedText.isBlank()) "没有识别到文字，请换一张更清晰的照片。"
-                            else "识别完成，可以修改文字后再翻译。"
-                        isRecognizing = false
+        fun finishWithLatinFallback(latinText: String) {
+            if (request != recognitionRequest) return
+            recognizedText = latinText.trim()
+            translatedText = ""
+            poweredByGoogle = false
+            status = if (recognizedText.isBlank()) "识别失败，请重试或选择更清晰的图片。"
+                else "英文识别完成；中文识别暂不可用。"
+            isRecognizing = false
+        }
+
+        try {
+            latinRecognizer.process(image)
+                .addOnSuccessListener { latin ->
+                    if (request != recognitionRequest) return@addOnSuccessListener
+                    try {
+                        chineseRecognizer.process(image)
+                            .addOnSuccessListener { chinese ->
+                                if (request != recognitionRequest) return@addOnSuccessListener
+                                recognizedText = mergeBilingualOcr(latin, chinese)
+                                translatedText = ""
+                                poweredByGoogle = false
+                                status = if (recognizedText.isBlank()) "没有识别到文字，请换一张更清晰的照片。"
+                                    else "识别完成，可以修改文字后再翻译。"
+                                isRecognizing = false
+                            }
+                            .addOnFailureListener {
+                                finishWithLatinFallback(latin.text)
+                            }
+                    } catch (_: Exception) {
+                        finishWithLatinFallback(latin.text)
                     }
-                    .addOnFailureListener {
-                        if (request != recognitionRequest) return@addOnFailureListener
-                        recognizedText = latin.text.trim()
-                        translatedText = ""
-                        poweredByGoogle = false
-                        status = if (recognizedText.isBlank()) "识别失败，请重试或选择更清晰的图片。"
-                            else "英文识别完成；中文识别暂不可用。"
-                        isRecognizing = false
-                    }
-            }
-            .addOnFailureListener {
-                if (request != recognitionRequest) return@addOnFailureListener
+                }
+                .addOnFailureListener {
+                    if (request != recognitionRequest) return@addOnFailureListener
+                    isRecognizing = false
+                    status = "图片文字识别失败，请换一张图片重试。"
+                }
+        } catch (_: Exception) {
+            if (request == recognitionRequest) {
                 isRecognizing = false
-                status = "图片文字识别失败，请换一张图片重试。"
+                recognizedText = ""
+                translatedText = ""
+                poweredByGoogle = false
+                status = "图片文字识别暂不可用，请换一张图片重试。"
             }
+        }
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
