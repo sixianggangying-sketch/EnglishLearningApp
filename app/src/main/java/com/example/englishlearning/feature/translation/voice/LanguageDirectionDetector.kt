@@ -70,6 +70,14 @@ internal fun isTtsInitializationSuccessful(result: Int): Boolean =
 internal fun shouldShowTtsInitializationFailure(currentStatus: String, idleStatus: String): Boolean =
     currentStatus == idleStatus
 
+/** Report a background stop only when it actually interrupted an active voice operation. */
+internal fun hadActiveVoiceWork(
+    isListening: Boolean,
+    isTranslating: Boolean,
+    continuousListening: Boolean,
+    isPermissionPending: Boolean
+): Boolean = isListening || isTranslating || continuousListening || isPermissionPending
+
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
 
