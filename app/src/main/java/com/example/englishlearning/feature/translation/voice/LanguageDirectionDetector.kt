@@ -66,6 +66,10 @@ internal fun shouldRestartVoiceSession(
 internal fun isTtsInitializationSuccessful(result: Int): Boolean =
     result == TextToSpeech.SUCCESS
 
+/** A late TTS initialization failure must not overwrite a newer voice-session status. */
+internal fun shouldShowTtsInitializationFailure(currentStatus: String, idleStatus: String): Boolean =
+    currentStatus == idleStatus
+
 /** Android TTS language availability values are non-negative when usable. */
 internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
 
