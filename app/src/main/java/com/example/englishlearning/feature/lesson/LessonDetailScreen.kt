@@ -101,7 +101,7 @@ internal fun LessonDetailPage(
                         if (unfamiliar) savedUnfamiliar.remove(itemKey) else savedUnfamiliar.add(itemKey)
                         progress.replace(ProgressCollection.UNFAMILIAR, savedUnfamiliar.toSet())
                         progress.setMemoryItemActive(itemKey, !unfamiliar)
-                    }.padding(top = 10.dp, vertical = 5.dp)
+                    }.padding(top = 10.dp, bottom = 5.dp)
                 )
             }
         }
