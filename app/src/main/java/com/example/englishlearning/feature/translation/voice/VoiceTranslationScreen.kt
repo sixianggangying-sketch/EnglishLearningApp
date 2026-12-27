@@ -190,18 +190,21 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         val recognitionDelegate = object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
+                if (recognitionCompletionGate.isCompleted()) return
                 isListening = true
                 partialText = ""
                 status = if (activeEnglishInput) "正在聆听英语…" else "正在聆听中文…"
             }
             override fun onBeginningOfSpeech() {
                 if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
+                if (recognitionCompletionGate.isCompleted()) return
                 status = "正在识别，请继续说话…"
             }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {
                 if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
+                if (recognitionCompletionGate.isCompleted()) return
                 status = "语音输入结束，正在处理…"
             }
             override fun onError(error: Int) {
@@ -385,6 +388,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             }
             override fun onPartialResults(partialResults: Bundle?) {
                 if (!isCurrentVoiceCallback(recognitionGeneration, recognitionCycleGeneration)) return
+                if (recognitionCompletionGate.isCompleted()) return
                 partialText = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
