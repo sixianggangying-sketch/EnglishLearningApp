@@ -60,6 +60,13 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun staleTranslationCannotReplaceNewerRequestResult() {
+        assertTrue(isCurrentTranslationRequest(12, 12))
+        assertFalse(isCurrentTranslationRequest(11, 12))
+        assertFalse(isCurrentTranslationRequest(12, 13))
+    }
+
+    @Test
     fun ttsLanguageAvailabilityAcceptsAvailableLocalesOnly() {
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_AVAILABLE))
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_AVAILABLE))
