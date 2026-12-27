@@ -1,5 +1,8 @@
 package com.example.englishlearning
 
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+
 internal fun detectEnglishInputLanguage(text: String, fallbackEnglish: Boolean): Boolean {
     var hanCount = 0
     var latinCount = 0
@@ -22,9 +25,9 @@ internal fun detectEnglishInputLanguage(text: String, fallbackEnglish: Boolean):
 /** Only transient recognition failures should automatically restart continuous listening. */
 internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean): Boolean {
     if (!continuousListening) return false
-    return error == android.speech.SpeechRecognizer.ERROR_NO_MATCH ||
-        error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
-        error == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+    return error == SpeechRecognizer.ERROR_NO_MATCH ||
+        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+        error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
 }
 
 /** A delayed restart is valid only for the same active voice session. */
@@ -33,3 +36,6 @@ internal fun shouldRestartVoiceSession(
     generationMatches: Boolean,
     recognizerAvailable: Boolean
 ): Boolean = continuousListening && generationMatches && recognizerAvailable
+
+/** Android TTS language availability values are non-negative when usable. */
+internal fun isTtsLanguageAvailable(result: Int): Boolean = result >= TextToSpeech.LANG_AVAILABLE
