@@ -579,3 +579,15 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No APK artifact has yet been produced or downloaded by this execution; no physical-device test has been performed.
 - Current branch HEAD: `1599d5e4bc293dec034669f119af526a8713ba22`; PR #3 remains open, draft and unmerged.
 - Next action: poll exact-SHA run #225; if successful, confirm and retrieve its Debug APK artifact. If the build fails, inspect the job log and fix only the actual build blocker. Once the APK is available, request the user's phone-side install/test evidence before transitioning to text translation.
+
+## Current execution: text/photo translation stage opened
+- User explicitly deferred APK installation until the main feature set is implemented. Do not require phone installation between feature stages. Final Debug/Release builds and physical-device acceptance are deferred until text translation, photo translation, cross-module consistency and app integration are complete.
+- CI reconciliation: commit `7c0bb56e68e83f9f845839139932cf2969b85c51` completed run #226 / `52114237945` with success; unit tests, Debug APK build and artifact upload all succeeded. Artifact `EnglishLearningApp-debug-7c0bb56e68e83f9f845839139932cf2969b85c51` exists (41,373,504 bytes), but user has explicitly asked not to install it now.
+- New work packages:
+  1. Added `TranslationEngineTest.kt` covering English normalization, Chinese phrase normalization, unknown Chinese handling, partial English fallback markers, blank input and online-result fallback. Commit `877a8fcdca254f8ac281d8a33322c29acfe27f8b`; exact-SHA run #227 / `52114979303` was in progress at last check.
+  2. Fixed photo translation stale-result behavior: starting a new OCR request and unreadable image paths now clear prior recognized/translated text and invalidate older OCR/translation callbacks, preventing a previous photo's text from remaining translatable after the new image cannot be read. Commit `546a6b7a1f3cc77d783826440c8bc103f1f15fde`; exact-SHA run #228 / `52114994291` was in progress at last check.
+  3. Removed per-push Debug APK build/upload from the validation workflow so feature iterations no longer package APKs; unit tests and project validations remain. APKs are deferred to final integration/delivery as requested. Commit `e0b6d88b38a91ca310f9b218ea5bcad680479706`; exact-SHA run was not yet visible at last check.
+- Current active stage: text translation and photo translation; next inspect translation request cancellation, failure fallback, OCR image switching and shared copy/TTS behavior; then add targeted tests for any concrete defects found.
+- Do not claim the three new commits have passed CI until each exact-SHA run completes successfully. Poll #227 and #228, then confirm the run for `e0b6d88b38a91ca310f9b218ea5bcad680479706`.
+- Current branch HEAD at checkpoint: `e0b6d88b38a91ca310f9b218ea5bcad680479706`; PR #3 remains open, draft and unmerged.
+- No APK was requested for installation; no physical-device testing was performed in this execution.
