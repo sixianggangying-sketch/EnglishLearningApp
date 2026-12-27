@@ -79,6 +79,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var autoDetectLanguage by remember { mutableStateOf(true) }
     var pendingAutoDetect by remember { mutableStateOf(true) }
     var continuousListening by remember { mutableStateOf(false) }
+    var faceToFaceMode by remember { mutableStateOf(true) }
     var pendingContinuous by remember { mutableStateOf(false) }
     var partialText by remember { mutableStateOf("") }
     var sourceText by remember { mutableStateOf("") }
@@ -371,6 +372,17 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
 
         if (conversationTurns.isNotEmpty()) {
             Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("双人对话布局", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text("按中英文方向区分双方发言", color = Muted, fontSize = 12.sp)
+                }
+                Switch(checked = faceToFaceMode, onCheckedChange = { faceToFaceMode = it })
+            }
+            Row(
                 Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -379,32 +391,40 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 TextButton(onClick = { conversationTurns.clear() }) { Text("清空记录") }
             }
             conversationTurns.forEachIndexed { index, turn ->
-                Column(
-                    Modifier.fillMaxWidth().padding(vertical = 5.dp)
-                        .background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp)).padding(14.dp)
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = if (faceToFaceMode && !turn.englishInput) Arrangement.End else Arrangement.Start
                 ) {
-                    Text(
-                        if (turn.englishInput) "英语 · ${index + 1}" else "中文 · ${index + 1}",
-                        color = Muted, fontSize = 12.sp
-                    )
-                    Text(turn.source, fontSize = 16.sp, modifier = Modifier.padding(top = 5.dp))
-                    Text(
-                        turn.translated,
-                        color = Accent,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 7.dp)
-                    )
-                    TextButton(onClick = {
-                        val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
-                        val result = tts.setLanguage(language)
-                        if (result != TextToSpeech.LANG_MISSING_DATA &&
-                            result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
-                            tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, "conversation-${index}")
+                    Column(
+                        Modifier.fillMaxWidth(if (faceToFaceMode) 0.88f else 1f)
+                            .background(
+                                if (faceToFaceMode && turn.englishInput) Color(0xFFEAF2FF) else Color(0xFFF2F5F7),
+                                RoundedCornerShape(16.dp)
+                            ).padding(14.dp)
+                    ) {
+                        Text(
+                            if (turn.englishInput) "对方 · 英语 · ${index + 1}" else "我方 · 中文 · ${index + 1}",
+                            color = Muted, fontSize = 12.sp
+                        )
+                        Text(turn.source, fontSize = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                        Text(
+                            turn.translated,
+                            color = Accent,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 7.dp)
+                        )
+                        TextButton(onClick = {
+                            val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                            val result = tts.setLanguage(language)
+                            if (result != TextToSpeech.LANG_MISSING_DATA &&
+                                result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
+                                tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, "conversation-${index}")
+                            }
+                        }, enabled = ttsReady) {
+                            Icon(Icons.Outlined.VolumeUp, contentDescription = null)
+                            Text("重播译文")
                         }
-                    }, enabled = ttsReady) {
-                        Icon(Icons.Outlined.VolumeUp, contentDescription = null)
-                        Text("重播译文")
                     }
                 }
             }
