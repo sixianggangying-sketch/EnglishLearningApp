@@ -55,7 +55,8 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
     var output by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("首次使用机器翻译需要通过 Wi-Fi 下载模型；下载后可在设备本地翻译。") }
     var isTranslating by remember { mutableStateOf(false) }
-    var translationRequest by remember { mutableStateOf(0) }
+    val requestTracker = remember { TranslationRequestTracker() }
+    DisposableEffect(requestTracker) { onDispose { requestTracker.close() } }
     var isDownloadingModel by remember { mutableStateOf(false) }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
@@ -64,6 +65,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
     }
     val tts = remember(context) {
         TextToSpeech(context) { status ->
+            if (!requestTracker.isActive()) return@TextToSpeech
             ttsReady = isTtsInitializationSuccessful(status)
             if (!ttsReady) {
                 note = "设备语音朗读服务初始化失败，仍可查看和复制翻译文字。"
@@ -75,7 +77,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("文字翻译", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = { translationRequest++; isTranslating = false; input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
+            TextButton(onClick = { requestTracker.invalidate(); isTranslating = false; input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
                 Text("清空")
             }
         }
@@ -98,16 +100,16 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             }
         }
         Text("输入内容", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
-        OutlinedTextField(value = input, onValueChange = { value -> translationRequest++; isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        OutlinedTextField(value = input, onValueChange = { value -> requestTracker.invalidate(); isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
-            translationRequest++
-            val request = translationRequest
+            requestTracker.invalidate()
+            val request = requestTracker.begin()
             isTranslating = true
             poweredByGoogle = false
             note = "正在使用设备端翻译模型…首次使用可能需要下载模型。"
             translateOnDevice(context, input) { translated, error ->
-                if (request != translationRequest) return@translateOnDevice
+                if (!requestTracker.isCurrent(request)) return@translateOnDevice
                 isTranslating = false
                 if (translated != null) {
                     output = translated
