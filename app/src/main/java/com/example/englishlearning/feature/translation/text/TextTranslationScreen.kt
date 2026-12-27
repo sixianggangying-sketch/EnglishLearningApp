@@ -82,7 +82,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("文字翻译", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = { requestTracker.invalidate(); isTranslating = false; input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
+            TextButton(onClick = { runTtsSafely(TextToSpeech.ERROR) { tts.stop() }; requestTracker.invalidate(); isTranslating = false; input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
                 Text("清空")
             }
         }
@@ -106,7 +106,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             }
         }
         Text("输入内容", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
-        OutlinedTextField(value = input, onValueChange = { value -> requestTracker.invalidate(); isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        OutlinedTextField(value = input, onValueChange = { value -> runTtsSafely(TextToSpeech.ERROR) { tts.stop() }; requestTracker.invalidate(); isTranslating = false; input = value; output = ""; poweredByGoogle = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             minLines = 4, placeholder = { Text("输入中文或英文…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
             val request = requestTracker.begin()
