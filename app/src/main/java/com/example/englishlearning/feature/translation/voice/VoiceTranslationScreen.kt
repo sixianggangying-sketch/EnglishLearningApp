@@ -219,9 +219,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     if (!continuousListening && ttsReady && finalText.isNotBlank() && !finalText.startsWith("暂未") &&
                         !finalText.startsWith("未收录")) {
                         val languageResult = spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR
-                        if (languageResult != TextToSpeech.LANG_MISSING_DATA &&
-                            languageResult != TextToSpeech.LANG_NOT_SUPPORTED && languageResult != TextToSpeech.ERROR) {
+                        if (isTtsLanguageAvailable(languageResult)) {
                             spoken?.speak(finalText, TextToSpeech.QUEUE_FLUSH, null, "live-translation")
+                        } else {
+                            status = "当前设备没有可用的目标语言语音包，翻译文字仍可查看。"
                         }
                     }
                     if (continuousListening) {
@@ -394,8 +395,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     TextButton(onClick = {
                         val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                         val result = tts.setLanguage(language)
-                        if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
+                        if (isTtsLanguageAvailable(result)) {
                             tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "live-replay")
+                        } else {
+                            status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                         }
                     }, enabled = ttsReady && translatedText.isNotBlank()) {
                         Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
@@ -451,9 +454,10 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         TextButton(onClick = {
                             val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                             val result = tts.setLanguage(language)
-                            if (result != TextToSpeech.LANG_MISSING_DATA &&
-                                result != TextToSpeech.LANG_NOT_SUPPORTED && result != TextToSpeech.ERROR) {
+                            if (isTtsLanguageAvailable(result)) {
                                 tts.speak(turn.translated, TextToSpeech.QUEUE_FLUSH, null, "conversation-${index}")
+                            } else {
+                                status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                             }
                         }, enabled = ttsReady) {
                             Icon(Icons.Outlined.VolumeUp, contentDescription = null)
