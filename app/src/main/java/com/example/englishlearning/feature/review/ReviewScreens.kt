@@ -156,7 +156,7 @@ internal fun ReviewPage(
             val entry = dueItems.first()
             Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(14.dp))
                 .padding(14.dp)) {
-                Text("${memoryRefresh + 1} / ${dueItems.size}", color = Muted, fontSize = 11.sp)
+                Text("待复习 ${dueItems.size} 项", color = Muted, fontSize = 11.sp)
                 Text(entry.item.symbol.ifBlank { entry.item.name }, fontWeight = FontWeight.SemiBold,
                     fontSize = 20.sp, modifier = Modifier.padding(top = 7.dp))
                 Text(entry.lesson.title, color = Muted, fontSize = 11.sp,
@@ -218,7 +218,7 @@ internal fun ReviewPage(
                 }
                 if (answerChecked) {
                     val correct = selectedAnswer == currentMistake.practice.answer
-                    Text(if (correct) "回答正确，已从错题中移除。" else "还不正确，正确答案：${currentMistake.practice.answer}",
+                    Text(if (correct) "回答正确，继续后将从错题中移除。" else "还不正确，正确答案：${currentMistake.practice.answer}",
                         color = if (correct) Accent else MaterialTheme.colorScheme.error,
                         fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                     if (currentMistake.practice.explanation.isNotBlank()) {
