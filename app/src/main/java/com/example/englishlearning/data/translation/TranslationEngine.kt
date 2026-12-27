@@ -328,6 +328,15 @@ internal class TranslationRequestTracker {
     fun close() { active.set(false); generation.incrementAndGet() }
 }
 
+/** Invalidates both pending OCR and translation work when a new capture session takes ownership. */
+internal fun invalidatePhotoTranslationWork(
+    recognitionTracker: TranslationRequestTracker,
+    translationTracker: TranslationRequestTracker
+) {
+    recognitionTracker.invalidate()
+    translationTracker.invalidate()
+}
+
 /** A successful ML Kit task can still return blank text; treat that as no translation. */
 internal fun normalizeOnlineTranslationResult(result: String?): String? =
     result?.trim()?.takeIf { it.isNotEmpty() }
