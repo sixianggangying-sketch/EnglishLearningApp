@@ -46,6 +46,16 @@ class LanguageDirectionDetectorTest {
     }
 
     @Test
+    fun safeTtsCallReturnsSuccessfulResult() {
+        assertTrue(runTtsSafely(false) { true })
+    }
+
+    @Test
+    fun safeTtsCallConvertsServiceExceptionToFallback() {
+        assertFalse(runTtsSafely(false) { throw IllegalStateException("TTS unavailable") })
+    }
+
+    @Test
     fun staleTtsUtteranceCallbacksAreIgnored() {
         assertTrue(isCurrentTtsUtterance("current", "current"))
         assertFalse(isCurrentTtsUtterance("previous", "current"))
