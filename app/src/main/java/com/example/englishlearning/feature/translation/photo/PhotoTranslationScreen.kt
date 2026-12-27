@@ -273,7 +273,15 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         OutlinedTextField(
             value = recognizedText,
-            onValueChange = { value -> translationTracker.invalidate(); isTranslating = false; recognizedText = value; translatedText = ""; poweredByGoogle = false },
+            onValueChange = { value ->
+                recognitionTracker.invalidate()
+                translationTracker.invalidate()
+                isRecognizing = false
+                isTranslating = false
+                recognizedText = value
+                translatedText = ""
+                poweredByGoogle = false
+            },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
             label = { Text("识别出的文字（可编辑）") },
