@@ -59,6 +59,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     var status by remember { mutableStateOf("拍摄照片或从相册选择图片，自动识别其中的中英文。") }
     var isRecognizing by remember { mutableStateOf(false) }
     var isTranslating by remember { mutableStateOf(false) }
+    var translationRequest by remember { mutableStateOf(0) }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
     val tts = remember(context) {
@@ -198,7 +199,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         OutlinedTextField(
             value = recognizedText,
-            onValueChange = { value -> recognizedText = value; translatedText = ""; poweredByGoogle = false },
+            onValueChange = { value -> translationRequest++; isTranslating = false; recognizedText = value; translatedText = ""; poweredByGoogle = false },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
             label = { Text("识别出的文字（可编辑）") },
@@ -207,10 +208,13 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         )
         Button(
             onClick = {
+                translationRequest++
+                val request = translationRequest
                 isTranslating = true
                 poweredByGoogle = false
                 status = "正在使用设备端翻译模型…"
                 translateOnDevice(context, recognizedText) { translated, error ->
+                    if (request != translationRequest) return@translateOnDevice
                     isTranslating = false
                     if (translated != null) {
                         translatedText = translated
