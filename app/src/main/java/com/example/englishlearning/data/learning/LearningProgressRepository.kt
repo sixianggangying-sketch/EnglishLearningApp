@@ -164,6 +164,40 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
         replace(ProgressCollection.MISTAKES, updated)
     }
 
+    /** Records assessment mistakes against the original lesson question indexes. */
+    @Synchronized
+    fun recordAssessmentMistakes(lessonId: String, correctQuestionIndexes: Set<Int>, questionCount: Int) {
+        recordMistakes(lessonId, correctQuestionIndexes, questionCount)
+    }
+
+    /** Store real submitted attempts locally; no score is inferred from unfinished sessions. */
+    @Synchronized
+    fun recordAssessmentAttempt(type: String, total: Int, correct: Int) {
+        if (total <= 0) return
+        val key = "assessment_attempts"
+        val entry = "${System.currentTimeMillis()}|${type}|${total}|${correct.coerceIn(0, total)}"
+        val previous = preferences.getString(key, "").orEmpty()
+        val updated = (if (previous.isBlank()) listOf(entry) else previous.split("\\n") + entry).takeLast(200)
+        preferences.edit().putString(key, updated.joinToString("\\n")).apply()
+    }
+
+    fun assessmentAttemptCount(): Int =
+        preferences.getString("assessment_attempts", "").orEmpty().lineSequence().count { it.isNotBlank() }
+
+    fun assessmentAccuracyPercent(): Int {
+        val attempts = preferences.getString("assessment_attempts", "").orEmpty().lineSequence()
+            .mapNotNull { line ->
+                val parts = line.split("|")
+                if (parts.size != 4) null else {
+                    val total = parts[2].toIntOrNull()
+                    val correct = parts[3].toIntOrNull()
+                    if (total == null || correct == null || total <= 0) null else total to correct
+                }
+            }.toList()
+        val total = attempts.sumOf { it.first }
+        return if (total == 0) 0 else attempts.sumOf { it.second } * 100 / total
+    }
+
     /** Add foreground lesson time; short visits are accumulated rather than rounded away. */
     @Synchronized
     fun recordStudyDuration(durationMillis: Long, date: LocalDate = LocalDate.now()) {
