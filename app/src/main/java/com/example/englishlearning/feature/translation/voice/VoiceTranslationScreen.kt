@@ -405,6 +405,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             status = startFailure
             return
         }
+        // Do not let the microphone capture the app's previous translated speech.
+        runCatching { ttsState.value?.stop() }
+        activeTtsUtteranceId = null
         translationRequest++
         voiceSessionGeneration++
         recognitionCycleGeneration++
