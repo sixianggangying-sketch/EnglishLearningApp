@@ -263,7 +263,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             shape = RoundedCornerShape(14.dp)
         ) {
-            Text(if (isRecognizing) "正在识别…" else if (isTranslating) "正在翻译…" else "使用 Google 翻译")
+            Text(if (isRecognizing) "正在识别…" else if (isTranslating) "正在翻译…" else "开始翻译")
         }
         if (translatedText.isNotBlank()) {
             Column(Modifier.fillMaxWidth().padding(top = 18.dp)
