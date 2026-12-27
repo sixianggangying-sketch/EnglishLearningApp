@@ -489,6 +489,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                 onClick = {
                     continuousListening = false
                     voiceSessionGeneration++
+                    recognitionCycleGeneration++
                     permissionRequestGeneration++
                     isPermissionPending = false
                     recognizerState.value?.cancel()
