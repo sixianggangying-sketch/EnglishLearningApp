@@ -252,6 +252,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
         onDispose {
+            // Ignore any translation callback that completes after this screen leaves composition.
+            translationRequest++
+            continuousListening = false
             recognizer?.cancel()
             recognizer?.destroy()
             recognizerState.value = null
