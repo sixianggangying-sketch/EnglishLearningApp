@@ -38,6 +38,13 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun staleRecognitionCallbacksAreIgnoredAfterSessionChanges() {
+        assertTrue(isCurrentVoiceCallback(7, 7))
+        assertFalse(isCurrentVoiceCallback(6, 7))
+        assertFalse(isCurrentVoiceCallback(7, 8))
+    }
+
+    @Test
     fun ttsLanguageAvailabilityAcceptsAvailableLocalesOnly() {
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_AVAILABLE))
         assertTrue(isTtsLanguageAvailable(TextToSpeech.LANG_COUNTRY_AVAILABLE))
