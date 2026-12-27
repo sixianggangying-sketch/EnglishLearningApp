@@ -82,6 +82,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     var continuousListening by remember { mutableStateOf(false) }
     var faceToFaceMode by remember { mutableStateOf(true) }
     var pendingContinuous by remember { mutableStateOf(false) }
+    var isPermissionPending by remember { mutableStateOf(false) }
     var partialText by remember { mutableStateOf("") }
     var sourceText by remember { mutableStateOf("") }
     var translatedText by remember { mutableStateOf("") }
@@ -385,6 +386,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!isCurrentVoiceCallback(pendingPermissionGeneration, permissionRequestGeneration)) return@rememberLauncherForActivityResult
+        isPermissionPending = false
         if (granted) {
             continuousListening = pendingContinuous
             beginListening(pendingEnglishInput, pendingAutoDetect)
@@ -404,6 +406,8 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         } else {
             permissionRequestGeneration++
             pendingPermissionGeneration = permissionRequestGeneration
+            isPermissionPending = true
+            status = "正在等待麦克风权限…"
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
@@ -427,13 +431,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { requestAndListen(true, autoDetectLanguage) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(true, autoDetectLanguage) }, enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("听英语 → 中文")
             }
-            Button(onClick = { requestAndListen(false, autoDetectLanguage) }, enabled = !isListening && !isTranslating,
+            Button(onClick = { requestAndListen(false, autoDetectLanguage) }, enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
                 modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))) {
                 Icon(Icons.Outlined.Mic, contentDescription = null)
@@ -447,7 +451,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     requestAndListen(activeEnglishInput, autoDetectLanguage, true)
                     status = "连续聆听已开启…"
                 },
-                enabled = !isListening && !isTranslating,
+                enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
                 modifier = Modifier.weight(1f)
             ) { Text("连续聆听") }
             OutlinedButton(
@@ -455,6 +459,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     continuousListening = false
                     voiceSessionGeneration++
                     permissionRequestGeneration++
+                    isPermissionPending = false
                     recognizerState.value?.cancel()
                     ttsState.value?.stop()
                     activeTtsUtteranceId = null
