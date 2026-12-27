@@ -243,6 +243,9 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                     val imageFile = File.createTempFile("photo_", ".jpg", imageDir)
                     FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
                 }.onSuccess { uri ->
+                    invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
+                    isRecognizing = false
+                    isTranslating = false
                     pendingPhotoUri = uri
                     cameraLauncher.launch(uri)
                 }.onFailure {
