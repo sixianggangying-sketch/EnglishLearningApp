@@ -32,6 +32,14 @@ internal fun shouldAutoResumeListening(error: Int, continuousListening: Boolean)
         error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
 }
 
+/** Accept one terminal result/error per active SpeechRecognizer listen cycle. */
+internal class RecognitionCompletionGate {
+    private val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun tryComplete(): Boolean = completed.compareAndSet(false, true)
+    fun reset() { completed.set(false) }
+}
+
 /** Ignore recognition callbacks delivered after Stop, a new session, or screen disposal. */
 internal fun isCurrentVoiceCallback(callbackGeneration: Int, sessionGeneration: Int): Boolean =
     callbackGeneration == sessionGeneration
