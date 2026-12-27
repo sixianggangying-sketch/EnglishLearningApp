@@ -1026,3 +1026,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #313 / `52122617756`, SHA `08f2cd7307db5449a81c1f23ad91cec9e38d262b` (latest code commit).
 - For #309–#313, course-data and project/feature-contract validation steps had passed; unit-test steps were still running. No failures were observed at this poll. These runs must be checked again before the changes are called verified.
 - Latest code commit is `08f2cd7307db5449a81c1f23ad91cec9e38d262b`; latest branch HEAD after this documentation checkpoint will be recorded by the resulting docs commit. No APK or device acceptance is claimed.
+
+
+## TTS initialization callback status-race guard (2026-12-27)
+
+- Found another asynchronous UI race: the TextToSpeech initialization callback can arrive after OCR/translation has already started or completed, then overwrite the screen's newer operation/result status with an initialization warning.
+- Both translation screens now show the TTS initialization warning only while their original idle prompt is still present. A late TTS callback therefore cannot replace an OCR, translation, or user-action status.
+  - `be764fe4d1bbf8922cd53ca3d1713d2c8fae4fa6` — text translation idle-status guard.
+  - `7ed02c86cab699a02758122913e51c31d688d0d9` — photo translation idle-status guard.
+- Exact-SHA CI reconciliation:
+  - #306 / `52122476809`, SHA `338e4cb4cfc05581516d7f35749ccc426044fa4e`: **success**.
+  - #307 / `52122486784`, SHA `e6e90a5634897f761ba5e4969eee1f5e4cb69800`: **success**.
+  - #308 / `52122496596`, SHA `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075`: **success**.
+  - #309 / `52122531587`, SHA `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6`: **success**.
+  - #310 / `52122541365`, SHA `cedb4c65b5ff67708a1d534622d662680556df30`: **in progress**.
+  - #312 / `52122608070`, SHA `80624b8e105d50a5776eb1df675722dc8a1c50c7`: **in progress**.
+  - #313 / `52122617756`, SHA `08f2cd7307db5449a81c1f23ad91cec9e38d262b`: **in progress**.
+  - #317 / `52122774798`, SHA `be764fe4d1bbf8922cd53ca3d1713d2c8fae4fa6`: **in progress**.
+  - Exact-SHA run for `7ed02c86cab699a02758122913e51c31d688d0d9` had not yet appeared at this checkpoint; query again.
+- Next: poll #310, #312, #313, #317 and the latest photo-screen SHA; repair any failure. Continue consistency and full-app regression.
+- No APK built/installed and no physical-device acceptance performed.
