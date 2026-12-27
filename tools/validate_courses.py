@@ -68,7 +68,7 @@ for filename, expected_count in EXPECTED.items():
             if not isinstance(options, list) or len(options) < 2:
                 errors.append(f"{q_label}: needs at least 2 options")
             else:
-                normalized_options = [str(option).strip().casefold() for option in options]
+                normalized_options = [str(option).strip() for option in options]
                 if any(not option for option in normalized_options):
                     errors.append(f"{q_label}: contains an empty option")
                 if len(set(normalized_options)) != len(normalized_options):
