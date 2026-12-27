@@ -112,6 +112,30 @@ jobs:
           test -f .github/workflows/mobile-source-import.yml
       - name: Validate Android project
         run: python3 tools/validate_project.py
+      - name: Align Java and Kotlin JVM targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in s:
+              anchor = "    buildFeatures { compose = true }"
+              if anchor not in s:
+                  raise SystemExit("Cannot locate Android buildFeatures block")
+              block = '''    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+          '''
+              s = s.replace(anchor, block + anchor, 1)
+              p.write_text(s)
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in p.read_text():
+              raise SystemExit("Java 17 target patch did not apply")
+          print("Java and Kotlin compile targets aligned to JVM 17")
+          PY
       - name: Run unit tests
         run: gradle --no-daemon --stacktrace testDebugUnitTest
       - name: Build debug APK
