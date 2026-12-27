@@ -498,3 +498,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No failed CI run observed. Do not mark any of these pending commits verified until the exact SHA workflow succeeds.
 - No APK generated; no physical-device validation performed.
 - Next: poll runs #203–#210 and the exact-SHA run for the newest regression test. Continue voice lifecycle review with recognizer creation/recovery and translation/TTS teardown; keep the voice phase active.
+
+## Current execution: recognizer creation and restart availability
+- Re-audited recognition service initialization and found two related failure-path issues.
+- Work package — on-device recognizer creation fallback:
+  - If Android advertises on-device recognition but creation of that service throws, the screen now attempts the standard system recognizer rather than immediately leaving the recognizer unavailable.
+  - Commit: `88a8a3d5afe470eec02476f35e7cd093c8a5597f` — run #213 / `52113240020`, in progress at last check.
+- Work package — reject null recognizer during automatic recovery:
+  - Found that `recognizerState.value === recognizer` is true when both are null. That could allow a delayed automatic-restart branch to treat an unavailable service as current, then set `isListening` despite no recognizer having started.
+  - All three automatic restart paths now require a non-null recognizer and identity with the active state instance.
+  - Commit: `c7ee9954faa98ea7a58ded9a710120f63892902a` — exact-SHA workflow not yet visible at last check.
+  - Existing `delayedRestartRequiresSameActiveSessionAndLiveRecognizer` regression test covers the unavailable-recognizer false case; no assertion was weakened.
+- CI updates:
+  - #203 / `52112790493` — `b894d80e8328fa621961bea1cbdbcc8ad0eb26bf`: **success**.
+  - #204 / `52112810885` — `a8c521927f2a39d8a009b7eeaaea208994877441`: **success**.
+  - #205 / `52112844661` — `01448321dc2e9e481b3e8c28a1fc52bca619aff4`: **success**.
+  - #206 / `52112973217` — `90564d46405a373044322b713b837456eb6e86be`: **success**.
+  - #207 / `52112985661` — `15b73495efca8f9911569c0b7ac448d9826fc22f`: **success**.
+  - #210 / `52113040762` — `9eb664e596549b5b75a25e5cea1423295819de3c`: **success**.
+  - #208 / `52112995418`, #209 / `52113022270`, #211 / `52113050619`, #212 / `52113078704`, and #213 / `52113240020` were still in progress at the latest poll. No failures observed.
+- No APK generated; no physical-device validation performed.
+- Next: poll #208, #209, #211–#213 and the exact-SHA workflow for `c7ee9954...`; inspect failure logs if any. Continue auditing cancellation, delayed callbacks and TTS failure handling before considering the voice phase complete.
