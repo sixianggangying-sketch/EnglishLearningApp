@@ -113,3 +113,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The exact-SHA run for `dcc4ff3e...` is still pending/in progress. Do not mark uncompleted CI as successful.
 - No APK generated; no physical-device validation performed.
 - Next: poll all outstanding exact-SHA Actions runs (including `4b0bcec...`, `d330b1b...`, `dcc4ff3...`, `16f068e...`, `d008901...`, and `dc8a699...`); inspect and repair any failures. Continue the voice phase with callback lifecycle, TTS readiness and translation-history behavior. Do not start text/photo phase until voice completion has test and device evidence.
+
+## Current execution continuation: stale recognition callback guard
+- Exact-SHA CI results updated:
+  - `4b0bcec6df75b4d2f82f98319f6ada7db6212c03` — run #120 / `52106867483`: **success**.
+  - `d330b1b346637ead8e7e4df0f09de9d31df21995` — run #122 / `52106897985`: **success**.
+  - `dcc4ff3e8a6334565b5dd4df689e67ff57f2cd31` — run #123 / `52106929981`: **success**.
+- Still in progress at last check:
+  - `16f068e013f874761a04eb9a594bc4f0afaaeb31` — run #124 / `52107072225`.
+  - `d008901851e7672d7e418806f581315bc9c54a07` — run #125 / `52107082779`.
+  - `dc8a699717902d4b5335845c6a0d21ce20a30d31` — run #126 / `52107102531`.
+  - `8a98aab606b6b121b243b94f2786d8f34760a8d4` — run #127 / `52107144363`.
+- Found another callback race in the voice screen: after Stop or screen disposal, a late SpeechRecognizer callback could still update UI or start a translation because only delayed restarts were generation-guarded.
+- Added `isCurrentVoiceCallback(callbackGeneration, sessionGeneration)` and regression tests.
+- The screen now records the generation associated with each recognition session and ignores stale ready/begin/end/error/results/partial-results callbacks. Stop/new session/disposal invalidate the generation.
+- Commits:
+  - `8431736c475bc2fd0c3887d6fe77efe2cbfc604d` — add callback-generation policy; exact-SHA run #128 / `52107171503` in progress at last check.
+  - `0949410ff83f96cdd4788997d9317864869d290e` — add stale-callback regression test; exact-SHA run #129 / `52107181055` in progress at last check.
+  - `86d0e1c8f350168f3699ee88a689c82acb74a0c9` — guard all recognition callback entry points; exact-SHA run #130 / `52107192462` queued at last check.
+- Earlier TTS/voice history and test changes remain subject to their own exact-SHA CI runs. No APK generated; no physical-device validation performed.
+- Next: poll exact-SHA CI for runs #124–#130; fix any failed unit-test/compile jobs. Then continue auditing TTS lifecycle and translator cleanup/callback ordering before considering the voice phase complete.
