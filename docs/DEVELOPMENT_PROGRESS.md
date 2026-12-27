@@ -199,3 +199,19 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - `75ebb3d92edc2c29cdbf8b1a66682517ba94ebf6` — apply playback failure feedback to all three paths; exact-SHA run #144 / `52107974238` queued/in progress.
 - No APK generated; no physical-device validation performed.
 - Next: poll exact-SHA runs #142–#144 and inspect any failed job logs. Continue auditing TTS completion callbacks and recognizer teardown/recreation. Voice remains the active phase; do not move to text/photo translation yet.
+
+## Current execution: TTS CI follow-up and initialization lifecycle guard
+- Exact-SHA CI recheck:
+  - `62c1666a30758791307a5cb5016bee68df63f626` — run #142 / `52107942591`: in progress; job active, no failed step reported.
+  - `35b4f3502b77d85a6c297f8fe683778ed5668a8e` — run #143 / `52107953174`: in progress; job active, no failed step reported.
+  - `75ebb3d92edc2c29cdbf8b1a66682517ba94ebf6` — run #144 / `52107974238`: in progress; job active, no failed step reported.
+  - `abbebc331d2d6ff89edd39ff4c2f5f41f72ac47f` — progress doc commit run / `52107997529`: in progress; job active, no failed step reported.
+  - `a5f72f2e1222685bf0f6060c8d9a5ed7ec06f5f3` — run / `52108125022`: in progress; job active, no failed step reported.
+  - `08c43ec3737ac2c7ab7b6e57a6a7e3fb603b9668` — run / `52108145283`: queued.
+- TTS lifecycle audit found that the asynchronous TextToSpeech initialization callback could update Compose state after its DisposableEffect had shut down the engine. Added an active-lifecycle guard and invalidate it before stop/shutdown; scoped the guard to the current Context so a recreated engine gets a fresh guard.
+- Commits:
+  - `a5f72f2e1222685bf0f6060c8d9a5ed7ec06f5f3` — ignore late TTS initialization callbacks after disposal.
+  - `08c43ec3737ac2c7ab7b6e57a6a7e3fb603b9668` — scope initialization guard to Context.
+- No CI failures confirmed at this checkpoint; all listed runs are still queued/in progress, so no new commit can yet be called CI-verified.
+- No APK generated; no physical-device validation performed.
+- Next: poll runs #142–#146 and inspect logs if any fail. Continue voice lifecycle audit, especially TTS utterance completion/error callbacks and recognizer cleanup. Do not advance to text/photo translation until voice acceptance criteria have test evidence.
