@@ -702,3 +702,21 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Runs #249–#253 remain in progress at the last poll; no failures observed and no success claims made.
 - Current HEAD: `422b33f6bb1ec92ab0617472356cdd52bf4130d2`; PR #3 remains open, draft and unmerged.
 - Next execution must first reconcile exact-SHA runs #249–#254 and discover the run for this progress commit, then continue text/photo integration and cross-module regression.
+
+
+## Follow-up execution: lifecycle CI reconciliation and integration audit
+- Rechecked PR #3 and branch HEAD before this update: PR remains open, draft, and unmerged; writable branch remains `feature/next-stage-foundation`; HEAD at review start was `35d50e171035ac7372cfb457f9e4d3644e051705`.
+- Reconciled all previously pending exact-SHA Actions runs:
+  - `59778e920d1ec27a51aea642f06fa00456e4ee88` — run #249 / `52116621566`: **success**; course validation, project/feature contracts, and unit tests passed.
+  - `35d2b3eb68f6d076ee7628c8c0b11b36fa221225` — run #250 / `52116625501`: **success**; all validation and unit-test steps passed.
+  - `9d1e114f6cec16ebbb86dc022c752ffb44205c97` — run #251 / `52116629994`: **success**; all validation and unit-test steps passed.
+  - `c17653aec1dba752831005f782d2cab4f8bcd538` — run #252 / `52116633747`: **success**; all validation and unit-test steps passed.
+  - `9189962843fdad4db2e9effc46e272fc4ca9454f` — run #253 / `52116684223`: **success**; all validation and unit-test steps passed.
+  - `158a297f83792bccbc8e3c65698bcfa7248fc9dc` — run #254 / `52116720669`: **success**; all validation and unit-test steps passed.
+  - `422b33f6bb1ec92ab0617472356cdd52bf4130d2` — run #255 / `52116757056`: **success**; all validation and unit-test steps passed.
+  - `35d50e171035ac7372cfb457f9e4d3644e051705` — run #256 / `52116803528`: **success**; all validation and unit-test steps passed.
+- Inspected the corresponding Android job records for all eight runs; each job and its course-data validation, project/feature-contract validation, and unit-test steps completed successfully. No failure logs required repair.
+- Continued source review across text translation, photo translation, shared translation engine, navigation, and translation regression tests. Confirmed that text/photo translation callbacks are guarded by request generation and screen disposal; photo OCR clears stale content on new/unreadable image requests and preserves the Latin OCR result when the Chinese pass fails; offline-ready UI requires both language-pair models; incomplete offline fallback results are not offered for TTS playback.
+- No additional source change was made during this audit because no further concrete defect was established. This avoids speculative or cosmetic commits.
+- No APK was built or installed; physical-device acceptance remains deferred until text/photo integration and full-app regression are complete.
+- Next execution: perform a broader cross-module interaction audit (navigation/re-entry, repeated image selection, OCR-to-edit-to-translate flow, stale result clearing, copy/TTS consistency and error recovery), add focused tests only for reproducible gaps, then proceed toward full-app regression. Do not start final APK packaging until the integration gate is met.
