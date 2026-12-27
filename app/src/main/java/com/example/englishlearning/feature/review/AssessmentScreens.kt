@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-internal enum class AssessmentType { UNIT, STAGE }
+enum class AssessmentType { UNIT, STAGE }
 internal data class AssessmentQuestion(
     val lessonId: String,
     val lessonTitle: String,
@@ -60,7 +60,6 @@ internal fun AssessmentPage(
     var answers by remember(type) { mutableStateOf(emptyMap<Int, String>()) }
     var current by remember(type) { mutableIntStateOf(0) }
     var submitted by remember(type) { mutableStateOf(false) }
-    var attemptId by remember(type) { mutableStateOf<String?>(null) }
     val title = if (type == AssessmentType.UNIT) "单元测试" else "阶段测试"
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 12.dp)) {
@@ -133,11 +132,13 @@ internal fun AssessmentPage(
                 } else {
                     Button(onClick = {
                         val score = AssessmentEngine.score(questions, answers)
-                        questions.groupBy { it.lessonId }.forEach { (id, grouped) ->
-                            val correctIndexes = grouped.filterIndexed { localIndex, q ->
-                                answers[questions.indexOf(q)] == q.practice.answer
-                            }.map { it.sourceIndex }.toSet()
-                            progress.recordAssessmentMistakes(id, correctIndexes, lessons.first { it.id == id }.practices.size)
+                        questions.withIndex().groupBy { it.value.lessonId }.forEach { (id, indexedQuestions) ->
+                            val correctIndexes = indexedQuestions
+                                .filter { (globalIndex, question) -> answers[globalIndex] == question.practice.answer }
+                                .map { (_, question) -> question.sourceIndex }
+                                .toSet()
+                            val sourceQuestionCount = lessons.firstOrNull { it.id == id }?.practices?.size ?: 0
+                            progress.recordAssessmentMistakes(id, correctIndexes, sourceQuestionCount)
                         }
                         progress.recordAssessmentAttempt(type.name, score.total, score.correct)
                         submitted = true
