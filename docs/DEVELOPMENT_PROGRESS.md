@@ -611,3 +611,22 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Earlier progress entries that say “do not advance until phone acceptance” are superseded by the user's explicit instruction to defer APK installation and physical-device acceptance until the main text/photo and integration work is complete.
 - Current branch HEAD at checkpoint: `6a74160395db912e1972bb1ab50b593ce2b6afc4`; PR #3 remains open, draft and unmerged.
 - APK installation and physical-device acceptance remain deferred. The next work is to inspect voice/text/photo shared translation behavior, TTS and copy consistency, camera/gallery error recovery, then poll every exact-SHA CI run and address any failures.
+
+## Follow-up execution: translation playback eligibility and CI reconciliation
+- Reconciled previous exact-SHA CI:
+  - `b950a858ceb7e46ba31e2f04446f482d9b08a404`: run #231 / `52115313413` succeeded.
+  - `d97e1d60264a05dea61d7c540df8974559a320b1`: run #232 / `52115323519` succeeded.
+  - `c00baa822c7d3436c2a042c7d56285b2e92b0527`: run #233 / `52115336791` succeeded.
+  - `80d78a35419fc4f81b354e6804f7ebb82a6349e6`: run #234 / `52115377147` succeeded.
+  - `51d928ca209123903c3b3f73421c26f8d3696129`: run #235 / `52115393050` succeeded.
+  - `228864c3c6e3008845452454a01d550038d1dfad`: run #236 / `52115404243` succeeded.
+  - `6a74160395db912e1972bb1ab50b593ce2b6afc4`: run #237 / `52115414237` passed validation and unit tests; workflow cleanup was still in progress at last poll.
+  - `7eebe8520af04cae3cf7da6953f363edcd2c3fd5`: run #238 / `52115439222` passed validation steps; unit tests were in progress at last poll.
+- Source review found a cross-module consistency issue: voice translation already rejects incomplete fallback text (including bracketed untranslated English words) for playback, but text and photo translation enabled TTS for any output that did not start with “暂未”. A mixed fallback such as “你好 [spaceship]” could therefore be read aloud as if it were a complete translation.
+- Text and photo translation now use the same `isUsableVoiceTranslation` guard as voice translation before enabling speech playback. Added regression coverage for complete Chinese/English translations, blank results, “暂未收录” and bracketed untranslated tokens.
+  - `e600e37011c84d53dcca593ba6fa247fb14e299a`: run #239 / `52115660418`, in progress at last poll.
+  - `6651571dea0c2df24b4afe7e99abce6dcfabc5bc`: run #240 / `52115663981`, in progress at last poll.
+  - `17c615e3222cee7e45b0e597596fa54bdc4ab8ea`: exact-SHA workflow run not yet visible at last poll.
+- No APK build/install or physical-device acceptance was performed; these remain deferred until the main feature set and integration are complete.
+- Current branch HEAD at checkpoint: `17c615e3222cee7e45b0e597596fa54bdc4ab8ea`; PR #3 remains open, draft and unmerged.
+- Next action: poll exact-SHA runs #237–#240 and the new test commit; then review TTS initialization/error feedback and voice/text/photo translation lifecycle consistency for concrete remaining defects.
