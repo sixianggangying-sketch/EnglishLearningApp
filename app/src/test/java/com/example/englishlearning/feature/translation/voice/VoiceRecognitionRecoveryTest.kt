@@ -45,8 +45,8 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
-    fun recognizerBusyIsTreatedAsTransientDuringContinuousListening() {
-        assertTrue(shouldAutoResumeListening(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, true))
+    fun recognizerBusyDoesNotTriggerAnUnboundedAutomaticRestartLoop() {
+        assertFalse(shouldAutoResumeListening(SpeechRecognizer.ERROR_RECOGNIZER_BUSY, true))
     }
 
     @Test
