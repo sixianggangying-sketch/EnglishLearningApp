@@ -398,19 +398,17 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
 
     fun beginListening(englishInput: Boolean, autoDetect: Boolean = autoDetectLanguage) {
         val recognizer = recognizerState.value
-        if (recognizer == null) {
-            status = "当前手机没有可用的语音识别服务，请安装或启用系统语音输入服务。"
+        val delegate = recognitionDelegateState.value
+        val startFailure = voiceRecognitionStartFailureMessage(recognizer != null, delegate != null)
+        if (startFailure != null) {
+            continuousListening = false
+            status = startFailure
             return
         }
         translationRequest++
         voiceSessionGeneration++
         recognitionCycleGeneration++
         recognitionGeneration = recognitionCycleGeneration
-        val delegate = recognitionDelegateState.value
-        if (delegate == null) {
-            status = "语音识别监听器尚未准备好，请稍后重试。"
-            return
-        }
         recognitionCompletionGate.reset()
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
@@ -511,7 +509,6 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             OutlinedButton(
                 onClick = {
                     requestAndListen(activeEnglishInput, autoDetectLanguage, true)
-                    status = "连续聆听已开启…"
                 },
                 enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
                 modifier = Modifier.weight(1f)
