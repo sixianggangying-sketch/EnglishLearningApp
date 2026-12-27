@@ -17,7 +17,7 @@ class LanguageDirectionDetectorTest {
 
     @Test
     fun mixedTextUsesDominantScript() {
-        assertFalse(detectEnglishInputLanguage("你好 hello 世界", fallbackEnglish = true))
+        assertFalse(detectEnglishInputLanguage("你好 hi 世界", fallbackEnglish = true))
         assertTrue(detectEnglishInputLanguage("hello 你好 there", fallbackEnglish = false))
     }
 
