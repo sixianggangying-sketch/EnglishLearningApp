@@ -964,3 +964,33 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Do not mark #297–#304 as passed until each exact-SHA run completes. Inspect any failed Android job logs and repair the root cause.
 - APK: none built or installed. No physical-device acceptance performed.
 - Next: poll exact-SHA runs #297–#304. Continue the photo OCR/translation lifecycle audit (especially cancellation, repeated image selection, OCR completion after manual edits, and bitmap/resource cleanup), then continue text/photo consistency and full-app regression. Build APKs only when the integration gate is met.
+
+
+## Camera capture and translation speech lifecycle hardening (2026-12-27)
+
+- Exact-SHA CI reconciliation from the previous checkpoint:
+  - #297 / `52121676419`, SHA `7cc74fa4d3c05e92fdd765c6305839605dd16b88`: **success**.
+  - #298 / `52121694237`, SHA `7d42d2ae077f959d0f54e953e0f990088ed76d80`: **success**.
+  - #299 / `52121705411`, SHA `36cfa8563cfbb44ff7740f1a68ea6d235d4dc75c`: **success**.
+  - #300 / `52121726894`, SHA `75254168c309f4aafb1b9856feee23937b7c9b8b`: **success**.
+  - #301 / `52121737028`, SHA `1b23346aa711d0d18d2058c35e601555426b2a2e`: **success**.
+  - #302 / `52121752653`, SHA `eef46056dbbb845474d53fe25ca64b58f4beac8a`: **success**.
+  - #303 / `52121782734`, SHA `dc440dd125eeb022c9f0836ccd13b05ec3a4fa4b`: **success**.
+  - #304 / `52121792651`, SHA `d044e92b930e25bbfff834de8f76333d86eaa14f`: **success**.
+  - #305 / `52121844977`, SHA `d9ad2fd63b70f9d1e861dfdd3377277e60c12bf5`: **success**.
+- New source audit found a stale-callback window during camera capture: the previous photo's OCR/translation request remained current while the camera app was open. A delayed callback could update the screen while a new capture was pending.
+- Added `invalidatePhotoTranslationWork` to invalidate both OCR and translation generations together, and invoke it as soon as a new camera capture starts. This fences all prior photo callbacks before handing control to the external camera app.
+  - `338e4cb4cfc05581516d7f35749ccc426044fa4e` — shared invalidation helper.
+  - `e6e90a5634897f761ba5e4969eee1f5e4cb69800` — invalidate stale OCR/translation when camera capture begins.
+  - `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075` — regression test asserts both pending request generations are invalidated.
+- Translation speech could continue reading an old result after the user edited/cleared its source text. Both text and photo translation now stop TTS safely when source content changes; photo translation also stops speech when a new camera capture starts.
+  - `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6` — stop stale TTS when text translation input is edited or cleared.
+  - `cedb4c65b5ff67708a1d534622d662680556df30` — stop stale TTS when photo OCR text is edited or camera capture begins.
+- Exact-SHA Actions at this checkpoint:
+  - #306 / `52122476809`, SHA `338e4cb4cfc05581516d7f35749ccc426044fa4e`: **in progress**.
+  - #307 / `52122486784`, SHA `e6e90a5634897f761ba5e4969eee1f5e4cb69800`: **in progress**.
+  - #308 / `52122496596`, SHA `32bace8c9b4ab9de9c9ce0a7472f5fb27edab075`: **in progress**.
+  - #309 / `52122531587`, SHA `8baafec45b56da9ecb3797dd6c1a0ee4ba9b50f6`: queued at last check.
+  - The exact-SHA run for `cedb4c65b5ff67708a1d534622d662680556df30` had not yet appeared in the run listing at the last check; query again before recording its run number/state.
+- Next: poll #306–#310 to terminal state; read failure logs and fix any root cause. Continue the cross-module regression audit, particularly input edits during TTS playback, cancellation/re-entry and stale model-download callbacks.
+- PR #3 remains open/draft/unmerged; branch remains `feature/next-stage-foundation`. No main writes. No APK built or installed; no physical-device acceptance performed.
