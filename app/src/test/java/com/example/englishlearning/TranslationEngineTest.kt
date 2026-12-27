@@ -83,6 +83,17 @@ class TranslationEngineTest {
         assertFalse(fallback.poweredByGoogle)
     }
     @Test
+    fun ocrFallbackPrefersPrimaryNonBlankText() {
+        assertEquals("English", resolveOcrFallback(" English ", "中文"))
+        assertEquals("中文", resolveOcrFallback("   ", " 中文 "))
+    }
+
+    @Test
+    fun ocrFallbackReturnsNullWhenBothRecognizersReturnNoText() {
+        assertEquals(null, resolveOcrFallback(null, "   "))
+    }
+
+    @Test
     fun requestTrackerRejectsSupersededAndDisposedCallbacks() {
         val tracker = TranslationRequestTracker()
         val first = tracker.begin()
