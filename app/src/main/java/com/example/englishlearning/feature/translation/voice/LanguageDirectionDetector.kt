@@ -131,3 +131,11 @@ internal fun voiceRecognitionStartFailureMessage(
 /** Platform speech-language switching is available from Android 14 (API 34). */
 internal fun shouldEnableAutomaticLanguageSwitch(apiLevel: Int, autoDetect: Boolean): Boolean =
     autoDetect && apiLevel >= 34
+
+/** Convert TTS service exceptions into the same explicit failure result as a rejected API call. */
+internal inline fun <T> runTtsSafely(fallback: T, action: () -> T): T =
+    try {
+        action()
+    } catch (_: Exception) {
+        fallback
+    }
