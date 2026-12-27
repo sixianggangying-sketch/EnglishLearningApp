@@ -74,7 +74,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("文字翻译", fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = { input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
+            TextButton(onClick = { translationRequest++; isTranslating = false; input = ""; output = ""; poweredByGoogle = false; note = "输入内容已清空。" }) {
                 Text("清空")
             }
         }
