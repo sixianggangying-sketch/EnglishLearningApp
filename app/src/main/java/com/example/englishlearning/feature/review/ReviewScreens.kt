@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
+import java.time.LocalDate
 
 @Composable
 internal fun MyPage(
@@ -34,6 +35,14 @@ internal fun MyPage(
     var dailyGoal by remember(progress) { mutableFloatStateOf(progress.dailyGoalMinutes().toFloat()) }
     val todayMinutes = progress.todayStudyMinutes()
     val goalProgress = (todayMinutes / dailyGoal).coerceIn(0f, 1f)
+    val reportToday = LocalDate.now()
+    val weekDays = progress.recentStudyDays(7, reportToday)
+    val weekStart = reportToday.minusDays(6)
+    val weekMinutes = progress.studyMinutesBetween(weekStart, reportToday)
+    val weekActiveDays = progress.studyDaysBetween(weekStart, reportToday)
+    val monthStart = reportToday.withDayOfMonth(1)
+    val monthMinutes = progress.studyMinutesBetween(monthStart, reportToday)
+    val monthActiveDays = progress.studyDaysBetween(monthStart, reportToday)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
@@ -90,6 +99,36 @@ internal fun MyPage(
             )
             Text("设置为 ${dailyGoal.toInt()} 分钟 / 天", color = Muted, fontSize = 12.sp)
         }
+        Text("学习报告", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
+        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
+            Text("最近 7 天", fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                ProfileMetric("学习时长", weekMinutes.toString(), "分钟")
+                ProfileMetric("学习天数", weekActiveDays.toString(), "天")
+            }
+            val maxDayMinutes = (weekDays.maxOfOrNull { it.minutes } ?: 0).coerceAtLeast(1)
+            weekDays.forEach { day ->
+                Row(Modifier.fillMaxWidth().padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${day.date.monthValue}/${day.date.dayOfMonth}", color = Muted, fontSize = 11.sp, modifier = Modifier.width(42.dp))
+                    LinearProgressIndicator(
+                        progress = { day.minutes.toFloat() / maxDayMinutes },
+                        modifier = Modifier.weight(1f).height(7.dp),
+                        color = Accent,
+                        trackColor = Color(0xFFE4EAF2)
+                    )
+                    Text("${day.minutes}分", color = Muted, fontSize = 11.sp, modifier = Modifier.width(42.dp).padding(start = 6.dp))
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Color(0xFFE6EAF0))
+            Text("本月（${monthStart.monthValue}/1–${reportToday.monthValue}/${reportToday.dayOfMonth}）", fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                ProfileMetric("累计时长", monthMinutes.toString(), "分钟")
+                ProfileMetric("学习天数", monthActiveDays.toString(), "天")
+            }
+        }
+        Text("报告只统计已实际记录的学习时长；此前未记录的日期不会估算补齐。", color = Muted, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 12.dp))
         Text("学习记录保存在本机，无需注册账号。", color = Muted, fontSize = 12.sp,
             modifier = Modifier.padding(top = 18.dp, bottom = 20.dp))
     }
