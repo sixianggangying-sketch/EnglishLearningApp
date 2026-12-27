@@ -1,48 +1,42 @@
 # Development Progress
 
-> This file is the durable handoff record for autonomous EnglishLearningApp development. Verify all entries against the live branch and GitHub Actions before acting.
+> Durable handoff record. Verify every entry against the live branch and GitHub Actions before acting.
 
 ## Current state
-
 - Product: Android English learning app.
-- Allowed branch: `feature/next-stage-foundation` only.
-- Latest verified branch HEAD at this update: `f1fc3c0e767157936cfd0569269765339b4c1226`.
-- Latest commit: `Align project validation with current learning architecture`.
-- CI run #100: [Android branch validation](https://github.com/sixianggangying-sketch/EnglishLearningApp/actions/runs/52102236663) — **success** for the exact HEAD SHA above.
+- Only writable branch: `feature/next-stage-foundation`.
+- Latest code commit: `de7666c364fc013da322cf3775f2d7ebb804582e` — added a simple pending-review state transition and unit tests.
+- CI: a run for this exact SHA has not yet appeared in the Actions lookup; status is **pending discovery/verification**, not passed.
 - PR #3: open, draft, not merged. Do not merge without explicit user approval.
-- This progress file did not exist before this handoff record was created.
+- APK: no new APK generated in this iteration.
 
 ## Completed foundations
-
 - Automatic Chinese/English translation direction detection.
 - Continuous voice listening and recovery handling.
 - Face-to-face bilingual conversation layout.
 - Assessment and mistake-review foundations.
-- Unified pending-review UI direction (avoid separate duplicate favorite/unfamiliar actions).
-- Project validator aligned with the current validation workflow and pending-review UI contract.
+- Unified pending-review UI direction.
+- Project validation aligned with the current workflow and UI contracts.
+- Memory review no longer schedules 1/3/7/14/30-day intervals: items stay pending until marked remembered; remembered items leave the pending list.
+- Added unit tests for remembered, not-yet-remembered, and blank-key transitions.
 
 ## Product constraints
-
-- Keep the learning experience simple for a near-beginner.
-- Do not add complex spaced-review intervals such as 1/3/7/14/30 days.
-- Keep one clear pending-review concept rather than duplicate favorite/unfamiliar markers.
-- Preserve existing course, OCR, text translation, and voice translation capabilities.
-- Do not claim real-device validation unless it has actually been performed.
+- Keep the experience simple for a near-beginner.
+- No complex spaced-review intervals.
+- Keep one clear pending-review concept, not duplicate favorite/unfamiliar markers.
+- Preserve course, OCR, text translation, and voice translation capabilities.
+- Never claim real-device validation without performing it.
 
 ## Prioritized next work
-
-1. Inspect the current learning-progress repository and all call sites/tests. Identify any remaining complex interval scheduling or duplicate review state that conflicts with the product constraints; simplify only with migration-safe tests.
-2. Audit the end-to-end beginner lesson flow: course entry, lesson completion, progress persistence, resume behavior, and return navigation.
-3. Audit translation and voice flows for permission denial, empty recognition, cancellation, network failure, retry, and lifecycle recovery; add targeted regression tests.
-4. Audit the pending-review flow for consistent add/remove behavior, stale entries, and empty states.
-5. Verify the release APK build and R8/resource-shrinking compatibility, including ML Kit/OCR/translation dependencies.
-6. Produce and inspect Debug and Release APK artifacts at a meaningful delivery milestone; record exact artifact names, sizes, and run links. Do not claim installation on a physical phone unless confirmed.
+1. Verify CI for `de7666c364fc013da322cf3775f2d7ebb804582e`; if it fails, read the exact failing job logs and repair.
+2. Audit beginner lesson flow: entry, completion, persistence, resume, and return navigation; add focused regression tests.
+3. Audit voice and translation flows for permission denial, empty recognition, cancellation, network failure, retry, and lifecycle recovery.
+4. Audit pending-review add/remove behavior and remove stale orphaned entries safely.
+5. Build Debug and optimized Release APK, inspect artifacts and sizes, and record exact links. Physical installation remains unverified until tested on a device.
 
 ## Handoff protocol
-
-At the start of each automation run, verify the actual branch HEAD, PR #3, recent commits, and Actions. Resolve any unverified or failed commit before stacking dependent changes. Before each write, fetch the latest file content and SHA. Commit only to `feature/next-stage-foundation`. Update this record with the exact latest SHA, CI run and outcome, completed work, blockers, and the next concrete action.
+At each run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before each write, fetch latest content and blob SHA. Commit only to the allowed branch. Do not stack dependent changes on an unverified or failed commit.
 
 ## Latest handoff
-
-- Handoff commit: created by the autonomous development run following the successful CI run #100.
-- Next concrete action: inspect `LearningProgressRepository.kt` and its tests/callers for any remaining interval-based review scheduling; document the actual call graph before changing behavior.
+- Latest branch HEAD expected before this progress-file commit: `de7666c364fc013da322cf3775f2d7ebb804582e`.
+- Next concrete action: find and verify the Actions run triggered by `de7666c364fc013da322cf3775f2d7ebb804582e`, then continue the beginner lesson-flow audit.
