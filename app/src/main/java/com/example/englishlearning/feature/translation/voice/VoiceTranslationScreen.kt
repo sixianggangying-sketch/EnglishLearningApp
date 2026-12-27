@@ -395,9 +395,6 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             return
         }
         recognitionCompletionGate.reset()
-        recognizer.setRecognitionListener(
-            GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
-        )
         activeEnglishInput = englishInput
         pendingEnglishInput = englishInput
         autoDetectLanguage = autoDetect
@@ -409,13 +406,16 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         partialText = ""
         val intent = createRecognitionIntent(autoDetect, englishInput)
         try {
+            recognizer.setRecognitionListener(
+                GenerationGuardedRecognitionListener(recognitionGeneration, { recognitionCycleGeneration }, delegate)
+            )
             recognizer.startListening(intent)
             isListening = true
             status = "正在启动语音识别…"
         } catch (_: Exception) {
-                                recognitionCompletionGate.close()
-                                recognitionCycleGeneration++
-                                recognitionGeneration = recognitionCycleGeneration
+            recognitionCompletionGate.close()
+            recognitionCycleGeneration++
+            recognitionGeneration = recognitionCycleGeneration
             isListening = false
             continuousListening = false
             status = "无法启动语音识别，请稍后重试。"
