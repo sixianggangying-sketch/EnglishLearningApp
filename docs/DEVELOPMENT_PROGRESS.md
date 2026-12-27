@@ -1198,3 +1198,23 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - #342 / `52124308543`, SHA `82048c96089f5a923ccb49fbc4b0ba1a173c1d5e`.
 - #320–#333 and #335 are confirmed successful in this execution. #334 and #336–#342 remain in progress; no failures have been observed. Poll these exact runs and the next progress-document SHA before declaring the batch complete.
 - Latest source changes in this execution are #339–#341 (background active-work policy and test); latest progress record is #342. PR #3 remains open/draft/unmerged. No main writes, no APK, and no physical-device acceptance.
+
+
+## Development cadence update and transition to text translation (2026-12-27)
+
+- Adopted the user's revised development cadence: group related work into meaningful packages, reduce one-line/one-commit fragmentation, avoid repeated polling of terminal CI runs, and do not keep auditing a module indefinitely when no major defect is found.
+- Voice source and automated-test phase: **completed for the current development gate**. The latest source review found no new major blocker in the voice path; the existing lifecycle, recognition, TTS, callback-generation, replay, history-clear and background-stop protections are covered by tests and exact-SHA CI evidence. Physical-device voice acceptance remains explicitly **pending** and is moved to the final device-validation checklist; it does not block starting text translation. If a real device test later exposes a major defect, return to voice and fix it.
+- CI reconciliation for the previous voice batch:
+  - #334 / run `52124089188`, SHA `d183eefb6959f0b1cc666d5a5f10c83445c80fd5`: **success**.
+  - #336 / run `52124130995`, SHA `2bbd81aa5ac00bda43b80da63afe3bbb58e4abe8`: **success**.
+  - #337 / run `52124141664`, SHA `4cfd5cade08a5c0fb76c6a9257411d9771cbfa7e`: **failure caused by Maven Central HTTP 429 rate limiting** while downloading `com.google.code.findbugs:jsr305:3.0.2`; course-data and project-contract checks passed. This is an external dependency-repository throttling failure, not evidence of a Kotlin source/test defect. Later exact-SHA runs passed; no broad rerun is warranted.
+  - #338 / run `52124175756`, SHA `da923582564247d7fb38f8b6dc52b3dcd1e222cd`: **success**.
+  - #339 / run `52124228614`, SHA `842c7e84dfc55445358e8f04eee31b8a803911e3`: **success**.
+  - #340 / run `52124240005`, SHA `a6a38503a3821a63000ccbfa7c3a644a1d6aeff8`: **success**.
+  - #341 / run `52124251250`, SHA `bc9ab3ad4175c2b7065cf00afb55ab1cc14a7f80`: **success**.
+  - #342 / run `52124308543`, SHA `82048c96089f5a923ccb49fbc4b0ba1a173c1d5e`: **success**.
+  - #343 / run `52124372147`, SHA `d150e669404bff8df6132684ec43042b882baceb`: **success**.
+  - Earlier voice batch #320–#333 and #335 were already confirmed successful in the preceding checkpoints.
+- **Active development phase: text translation.** The next pass will focus on the text translation screen and its translation-engine integration, including input/edit/clear behavior, model preparation and download feedback, translation fallback, result copy and TTS. Only concrete user-impacting defects or important missing tests should generate changes. If text translation meets its phase criteria, proceed to photo translation without reopening completed voice source audits.
+- Acceptance boundaries: source/test phase is complete enough to proceed; CI evidence is recorded; no APK has been built, no APK has been installed, and no physical-device acceptance has been performed.
+- PR #3 remains open/draft/unmerged; branch remains `feature/next-stage-foundation`; no main-branch writes.
