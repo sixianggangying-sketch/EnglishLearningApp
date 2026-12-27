@@ -51,25 +51,6 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import java.io.File
 import java.util.Locale
 
-private fun detectEnglishInput(text: String, fallbackEnglish: Boolean): Boolean {
-    var hanCount = 0
-    var latinCount = 0
-    text.codePoints().forEach { codePoint ->
-        when (Character.UnicodeScript.of(codePoint)) {
-            Character.UnicodeScript.HAN -> hanCount++
-            Character.UnicodeScript.LATIN -> if (Character.isLetter(codePoint)) latinCount++
-            else -> Unit
-        }
-    }
-    return when {
-        hanCount == 0 && latinCount > 0 -> true
-        latinCount == 0 && hanCount > 0 -> false
-        hanCount > latinCount -> false
-        latinCount > hanCount -> true
-        else -> fallbackEnglish
-    }
-}
-
 private fun createRecognitionIntent(autoDetect: Boolean, englishInput: Boolean): Intent =
     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -189,7 +170,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     status = "没有识别到清晰内容，请重试。"
                     return
                 }
-                val englishDirection = if (autoDetectLanguage) detectEnglishInput(recognized, activeEnglishInput) else activeEnglishInput
+                val englishDirection = if (autoDetectLanguage) detectEnglishInputLanguage(recognized, activeEnglishInput) else activeEnglishInput
                 activeEnglishInput = englishDirection
                 sourceText = recognized
                 poweredByGoogle = false
