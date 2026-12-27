@@ -171,7 +171,9 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
     DisposableEffect(context) {
         val mainHandler = Handler(Looper.getMainLooper())
         val recognizer = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+                null
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
                 try {
                     SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
