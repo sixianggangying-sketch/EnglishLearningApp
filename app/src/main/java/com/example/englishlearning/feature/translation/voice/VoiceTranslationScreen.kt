@@ -164,7 +164,13 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         val recognizer = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+                try {
+                    SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+                } catch (_: Exception) {
+                    // An advertised on-device service can still fail during creation; retain the
+                    // standard system recognizer as a fallback instead of disabling voice input.
+                    SpeechRecognizer.createSpeechRecognizer(context)
+                }
             } else {
                 SpeechRecognizer.createSpeechRecognizer(context)
             }
