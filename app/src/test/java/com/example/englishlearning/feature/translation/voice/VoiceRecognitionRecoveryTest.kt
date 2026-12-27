@@ -143,6 +143,15 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun lateTtsInitializationFailureDoesNotReplaceVoiceSessionStatus() {
+        val idle = "选择语言方向，点击麦克风开始说话。"
+        assertTrue(shouldShowTtsInitializationFailure(idle, idle))
+        assertFalse(shouldShowTtsInitializationFailure("正在聆听英语…", idle))
+        assertFalse(shouldShowTtsInitializationFailure("语音识别完成，正在翻译…", idle))
+        assertFalse(shouldShowTtsInitializationFailure("已停止连续聆听。", idle))
+    }
+
+    @Test
     fun ttsInitializationRequiresSuccessfulEngineResult() {
         assertTrue(isTtsInitializationSuccessful(TextToSpeech.SUCCESS))
         assertFalse(isTtsInitializationSuccessful(TextToSpeech.ERROR))
