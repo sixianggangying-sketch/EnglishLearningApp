@@ -44,7 +44,7 @@ internal fun MyPage(
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 ProfileMetric("已学课程", completed.toString(), "节")
                 ProfileMetric("累计测试", progress.assessmentAttemptCount().toString(), "次")
-                ProfileMetric("平均正确率", if (progress.assessmentAttemptCount() == 0) "--" else "${progress.assessmentAccuracyPercent()}%", "")
+                ProfileMetric("总体正确率", if (progress.assessmentAttemptCount() == 0) "--" else "${progress.assessmentAccuracyPercent()}%", "")
             }
         }
         Spacer(Modifier.height(16.dp))
