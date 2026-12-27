@@ -818,3 +818,14 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Android reference: `https://developer.android.com/reference/android/speech/RecognizerIntent`; API 34 is the minimum for platform language switching. This is not evidence that a specific OEM recognition service supports the feature.
 - Current voice-stage remaining work: poll all exact-SHA CI above; review session transitions and permission/cancel/re-entry paths; then perform device-level speech recognition tests on the supported Huawei/system recognition service. Do not claim automatic switching on API <34 without device-specific proof.
 - No APK built or installed; no physical-device validation performed. The app is not yet ready for delivery.
+
+## CI failure diagnosis and correction (2026-12-27)
+- Exact-SHA CI for voice startup-readiness changes exposed two sequential integration issues:
+  - Run #271 / `52118874443`, SHA `efd7632c14e33020a3a06a95e7b7d9f8b343ae5f`: source referenced `voiceRecognitionStartFailureMessage` before that helper had landed in the next commit, and Kotlin therefore also inferred the status expression incorrectly.
+  - Runs #272 / `52118883324` and #273 / `52118891779`: helper was present, but Kotlin did not smart-cast the recognizer and listener to non-null based on a helper-returned message; compile errors occurred at the recognizer setup/start calls.
+- Corrected on the latest branch without rewriting history:
+  - `f80c3de6b263653610fbfff4dd29705ad0a2598a`: after the helper reports no startup failure, bind explicit non-null local recognizer/listener references with `checkNotNull` and use those for listener installation and startListening.
+- Runs #269 / `52118848217` (SHA `04408b2e952fdd923615eb33409a4a5b62fea576`) and #270 / `52118858966` (SHA `0b1580e0bf5ca569c05812e1133160b3a94fbd94`) completed **successfully**.
+- The following exact-SHA runs were still active at this checkpoint and must be polled before claiming verification: #274 `52118910386`, #275 `52118957219`, #276 `52119023013`, #277 `52119031807`, #278 `52119040401`, #279 `52119076989`, #280 `52119131168`.
+- The progress-document checkpoint from the previous update is `d53f2b41297b413ae36a20b421ca38c99c09fa8c`; its exact-SHA Actions run #275 is still in progress at this checkpoint.
+- Do not hide or relabel the failed intermediate runs. The corrected current head must pass its own exact-SHA CI before the fix is called verified.
