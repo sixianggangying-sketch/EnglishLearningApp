@@ -1,0 +1,35 @@
+package com.example.englishlearning
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LanguageDirectionDetectorTest {
+    @Test
+    fun detectsEnglishText() {
+        assertTrue(detectEnglishInputLanguage("How are you?", fallbackEnglish = false))
+    }
+
+    @Test
+    fun detectsChineseText() {
+        assertFalse(detectEnglishInputLanguage("你今天怎么样？", fallbackEnglish = true))
+    }
+
+    @Test
+    fun mixedTextUsesDominantScript() {
+        assertFalse(detectEnglishInputLanguage("你好 hello 世界", fallbackEnglish = true))
+        assertTrue(detectEnglishInputLanguage("hello 你好 there", fallbackEnglish = false))
+    }
+
+    @Test
+    fun punctuationOnlyTextKeepsPreviousDirection() {
+        assertTrue(detectEnglishInputLanguage("？！...", fallbackEnglish = true))
+        assertFalse(detectEnglishInputLanguage("？！...", fallbackEnglish = false))
+    }
+
+    @Test
+    fun digitsDoNotDetermineLanguage() {
+        assertTrue(detectEnglishInputLanguage("123 456", fallbackEnglish = true))
+        assertFalse(detectEnglishInputLanguage("123 456", fallbackEnglish = false))
+    }
+}
