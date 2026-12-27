@@ -75,6 +75,24 @@ class VoiceRecognitionRecoveryTest {
     }
 
     @Test
+    fun voiceTranslationUsesOfflineFallbackForMissingOrBlankOnlineResult() {
+        val offline = "你好" to "离线常用表达"
+        assertTrue(resolveVoiceTranslation(null, offline).text == "你好")
+        assertTrue(resolveVoiceTranslation("   ", offline).text == "你好")
+        assertFalse(resolveVoiceTranslation(null, offline).poweredByGoogle)
+    }
+
+    @Test
+    fun voiceTranslationPrefersNonBlankOnlineResultAndMarksHistoryEligibility() {
+        val online = resolveVoiceTranslation("  Hello  ", "暂未收录这句话" to "离线词库")
+        assertTrue(online.text == "Hello")
+        assertTrue(online.poweredByGoogle)
+        assertTrue(online.usableForHistory)
+        val incomplete = resolveVoiceTranslation(null, "暂未收录这句话" to "离线词库")
+        assertFalse(incomplete.usableForHistory)
+    }
+
+    @Test
     fun ttsPlaybackRequiresReadyEngineAndSupportedLocale() {
         assertTrue(isTtsPlaybackAvailable(true, TextToSpeech.LANG_AVAILABLE))
         assertTrue(isTtsPlaybackAvailable(true, TextToSpeech.LANG_COUNTRY_AVAILABLE))
