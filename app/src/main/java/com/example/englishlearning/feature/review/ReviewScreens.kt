@@ -30,7 +30,7 @@ import java.time.LocalDate
 internal fun MyPage(
     completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
     progress: LearningProgressRepository, allLessons: List<Lesson>,
-    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit,
+    onReview: () -> Unit, onAssessment: (AssessmentType) -> Unit, onTaskLesson: (String) -> Unit, onTaskReview: () -> Unit,
     onBack: () -> Unit, onSettings: () -> Unit
 ) {
     val tasks = progress.dailyTasks(allLessons, LocalDate.now())
@@ -72,9 +72,9 @@ internal fun MyPage(
         Spacer(Modifier.height(18.dp))
         Text("练习与考试", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 5.dp))
         Column(Modifier.fillMaxWidth().background(Color(0xFFF8F9FB), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp)) {
-            ProfileEntry("单元测试", "检查已学单元的掌握情况") { onReview() }
+            ProfileEntry("单元测试", "检查已学单元的掌握情况") { onAssessment(AssessmentType.UNIT) }
             HorizontalDivider(color = Color(0xFFE9EDF2))
-            ProfileEntry("阶段测试", "综合检查已学课程内容") { onReview() }
+            ProfileEntry("阶段测试", "综合检查已学课程内容") { onAssessment(AssessmentType.STAGE) }
         }
         Text("只根据本机已经完成的课程和练习记录安排任务。", color = Muted, fontSize = 12.sp,
             modifier = Modifier.padding(top = 16.dp, bottom = 24.dp))
