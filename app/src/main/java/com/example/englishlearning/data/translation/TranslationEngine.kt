@@ -172,17 +172,31 @@ internal fun prepareOfflineTranslation(context: Context, onComplete: (Boolean, E
         onComplete(false, error)
         return
     }
-    val conditions = DownloadConditions.Builder().requireWifi().build()
-    translator.downloadModelIfNeeded(conditions)
-        .addOnSuccessListener {
-            saveTranslationModelReady(context)
+    val completion = TranslationCompletionGate()
+    fun finish(success: Boolean, error: Exception?) {
+        if (!completion.tryComplete()) return
+        try {
             translator.close()
-            onComplete(true, null)
+        } catch (_: Exception) {
+            // Cleanup failure must not suppress the terminal callback.
         }
-        .addOnFailureListener { error ->
-            translator.close()
-            onComplete(false, error)
-        }
+        onComplete(success, error)
+    }
+    try {
+        val conditions = DownloadConditions.Builder().requireWifi().build()
+        translator.downloadModelIfNeeded(conditions)
+            .addOnSuccessListener {
+                try {
+                    saveTranslationModelReady(context)
+                    finish(true, null)
+                } catch (error: Exception) {
+                    finish(false, error)
+                }
+            }
+            .addOnFailureListener { error -> finish(false, error) }
+    } catch (error: Exception) {
+        finish(false, error)
+    }
 }
 
 internal class TranslationCompletionGate {
