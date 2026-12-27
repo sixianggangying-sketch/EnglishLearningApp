@@ -2,7 +2,7 @@ name: Import Android source from mobile attachment
 
 on:
   issue_comment:
-    types: [created, edited]
+    types: [created]
 
 permissions:
   contents: write
@@ -12,13 +12,11 @@ jobs:
   import-source:
     if: >-
       ${{ github.event.issue.number == 1 &&
-          github.event.comment.user.login == 'sixianggangying-sketch' &&
           contains(github.event.comment.body, 'github.com/user-attachments/files/') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Download and verify source archive
         shell: bash
         env:
@@ -40,7 +38,6 @@ jobs:
           unzip -q "$RUNNER_TEMP/source.zip" -d "$RUNNER_TEMP/source"
           test -f "$RUNNER_TEMP/source/settings.gradle.kts"
           test -f "$RUNNER_TEMP/source/app/build.gradle.kts"
-
       - name: Import project files and commit
         shell: bash
         run: |
