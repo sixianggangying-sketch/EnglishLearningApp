@@ -60,6 +60,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     var isRecognizing by remember { mutableStateOf(false) }
     var isTranslating by remember { mutableStateOf(false) }
     var translationRequest by remember { mutableStateOf(0) }
+    var recognitionRequest by remember { mutableStateOf(0) }
     var poweredByGoogle by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
     val tts = remember(context) {
@@ -85,6 +86,10 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     }
 
     fun recognize(uri: Uri) {
+        recognitionRequest++
+        val request = recognitionRequest
+        translationRequest++
+        isTranslating = false
         isRecognizing = true
         translatedText = ""
         status = "正在识别图片文字…"
@@ -97,21 +102,29 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         }
         latinRecognizer.process(image)
             .addOnSuccessListener { latin ->
+                if (request != recognitionRequest) return@addOnSuccessListener
                 chineseRecognizer.process(image)
                     .addOnSuccessListener { chinese ->
+                        if (request != recognitionRequest) return@addOnSuccessListener
                         recognizedText = mergeBilingualOcr(latin, chinese)
+                        translatedText = ""
+                        poweredByGoogle = false
                         status = if (recognizedText.isBlank()) "没有识别到文字，请换一张更清晰的照片。"
                             else "识别完成，可以修改文字后再翻译。"
                         isRecognizing = false
                     }
                     .addOnFailureListener {
+                        if (request != recognitionRequest) return@addOnFailureListener
                         recognizedText = latin.text.trim()
+                        translatedText = ""
+                        poweredByGoogle = false
                         status = if (recognizedText.isBlank()) "识别失败，请重试或选择更清晰的图片。"
                             else "英文识别完成；中文识别暂不可用。"
                         isRecognizing = false
                     }
             }
             .addOnFailureListener {
+                if (request != recognitionRequest) return@addOnFailureListener
                 isRecognizing = false
                 status = "图片文字识别失败，请换一张图片重试。"
             }
