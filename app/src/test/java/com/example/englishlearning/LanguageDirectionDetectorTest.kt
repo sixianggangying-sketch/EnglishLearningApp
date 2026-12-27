@@ -52,4 +52,10 @@ class LanguageDirectionDetectorTest {
         assertFalse(isCurrentTtsUtterance(null, "current"))
         assertFalse(isCurrentTtsUtterance("previous", null))
     }
+
+    @Test
+    fun repeatedTtsRequestsReceiveDistinctUtteranceIds() {
+        assertTrue(createTtsUtteranceId("replay", 1) != createTtsUtteranceId("replay", 2))
+        assertTrue(createTtsUtteranceId("conversation-3", 4) != createTtsUtteranceId("conversation-3", 5))
+    }
 }
