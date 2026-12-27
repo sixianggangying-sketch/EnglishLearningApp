@@ -30,7 +30,8 @@ import java.time.LocalDate
 internal fun MyPage(
     completed: Int, favorites: Int, unfamiliar: Int, history: Int, mistakes: Int,
     progress: LearningProgressRepository,
-    onReview: () -> Unit, onBack: () -> Unit
+    allLessons: List<Lesson>,
+    onReview: () -> Unit, onTaskLesson: (String) -> Unit, onBack: () -> Unit
 ) {
     var dailyGoal by remember(progress) { mutableFloatStateOf(progress.dailyGoalMinutes().toFloat()) }
     val todayMinutes = progress.todayStudyMinutes()
@@ -43,6 +44,8 @@ internal fun MyPage(
     val monthStart = reportToday.withDayOfMonth(1)
     val monthMinutes = progress.studyMinutesBetween(monthStart, reportToday)
     val monthActiveDays = progress.studyDaysBetween(monthStart, reportToday)
+    val dailyTasks = progress.dailyTasks(allLessons, reportToday)
+    val completedTasks = dailyTasks.count { it.completed }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
@@ -61,6 +64,33 @@ internal fun MyPage(
                 ProfileMetric("学习记录", history.toString(), "节")
                 ProfileMetric("待复习", mistakes.toString(), "题")
             }
+        }
+
+        Text("今日学习任务", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 24.dp, bottom = 10.dp))
+        Column(Modifier.fillMaxWidth().background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("按课程进度安排", fontWeight = FontWeight.SemiBold)
+                Text("$completedTasks / ${dailyTasks.size} 已完成", color = Accent, fontSize = 12.sp)
+            }
+            LinearProgressIndicator(
+                progress = { if (dailyTasks.isEmpty()) 0f else completedTasks.toFloat() / dailyTasks.size },
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
+                color = Accent, trackColor = Color(0xFFE4EAF2)
+            )
+            if (dailyTasks.isEmpty()) Text("课程内容暂不可用，任务将在课程加载后生成。", color = Muted, fontSize = 12.sp)
+            else dailyTasks.forEach { task ->
+                Row(Modifier.fillMaxWidth().clickable { onTaskLesson(task.lessonId) }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (task.completed) "✓" else "○", color = if (task.completed) Accent else Muted, fontSize = 20.sp)
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text(task.title, fontWeight = FontWeight.Medium, color = Ink)
+                        Text(task.description, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    Text(if (task.completed) "已完成" else "去完成 ›", color = if (task.completed) Accent else Muted, fontSize = 12.sp)
+                }
+            }
+            Text("完成课程或全部答对小测验后，任务会自动更新。", color = Muted, fontSize = 11.sp)
         }
 
         Text("学习管理", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
