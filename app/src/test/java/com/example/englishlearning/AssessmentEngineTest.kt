@@ -66,6 +66,21 @@ class AssessmentEngineTest {
     }
 
     @Test
+    fun assessmentHistoryParserRejectsInvalidRangesAndBlankTypes() {
+        val records = parseAssessmentAttemptRecords(
+            "-1|UNIT|2|1\\n" +
+                "10||2|1\\n" +
+                "20|UNIT|2|-1\\n" +
+                "30|STAGE|2|3\\n" +
+                "40|UNIT|2|0"
+        )
+        assertEquals(1, records.size)
+        assertEquals(40L, records.single().timestampMillis)
+        assertEquals(0, records.single().correct)
+        assertEquals(0, records.single().percent)
+    }
+
+    @Test
     fun assessmentHistoryParserIgnoresMalformedRecordsAndReturnsNewestFirst() {
         val records = parseAssessmentAttemptRecords(
             "100|UNIT|4|3\ninvalid\n200|STAGE|5|5\n300|UNIT|0|0\n400|STAGE|2|3"
