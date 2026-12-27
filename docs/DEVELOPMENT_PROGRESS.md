@@ -796,3 +796,25 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No APK was built or installed; no physical-device validation was performed.
 - Branch at checkpoint: `feature/next-stage-foundation`, HEAD `b2849b5eed2ccfce06f88613056e9c1c604c79b0`. PR #3 remains open, draft and unmerged. No main-branch writes or PR merge.
 - Next execution first action: poll exact-SHA runs #269–#274 and inspect Android job logs if any fail; then continue the voice lifecycle audit. Do not move to final packaging until the voice-stage gate is met.
+
+## Voice-stage continuation: Android bilingual speech switching
+- Source audit confirmed that text-based direction detection alone does not request the speech recognizer to switch its recognition language. Android's platform language detection/switch extras are available from API 34, and implementations may ignore them; older versions cannot be assumed to support automatic switching. See Android RecognizerIntent API reference: `EXTRA_ENABLE_LANGUAGE_SWITCH` and `EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES` are API 34 features.
+- Added a guarded Android 14+ language-switch request for automatic mode, constraining recognition to `en-US` and `zh-CN` and using balanced switching. Older Android versions retain the existing recognizer behavior and the UI now explicitly explains that automatic switching depends on OS version and recognition-service support; manual direction selection remains the fallback.
+- Commits:
+  - `7b6a2d09e58741ad8825e3ba71ade937c3170d4d`: request Android 14+ bilingual language switching and clarify legacy-device behavior.
+  - `cfc0412c08c04f07385567758b77572a97d63663`: isolate API-level gating in a pure helper.
+  - `816b1db5a0ae8c743a330f323d1de260fd68ba91`: add regression tests for API 33/34/35 and manual mode.
+- CI checkpoint (all exact-SHA runs were present, but still in progress/queued at last poll):
+  - #269 `52118848217` — `04408b2e952fdd923615eb33409a4a5b62fea576`: in progress; unit tests running.
+  - #270 `52118858966` — `0b1580e0bf5ca569c05812e1133160b3a94fbd94`: in progress; unit tests running.
+  - #271 `52118874443` — `efd7632c14e33020a3a06a95e7b7d9f8b343ae5f`: in progress; unit tests running.
+  - #272 `52118883324` — `a741857fbfc50f858d9e78efbbc752a45c5ffe7c`: in progress; unit tests running.
+  - #273 `52118891779` — `44c339e8cdc5f43745e4448219b7072280e85994`: in progress; unit tests running.
+  - #274 `52118910386` — `b2849b5eed2ccfce06f88613056e9c1c604c79b0`: in progress; unit tests running.
+  - #275 `52118957219` — `f5ad515379d3179feeeceda9c5b37179c215a304`: in progress; unit tests running.
+  - #276 `52119023013` — `7b6a2d09e58741ad8825e3ba71ade937c3170d4d`: in progress; setup/validation underway.
+  - #277 `52119031807` — `cfc0412c08c04f07385567758b77572a97d63663`: in progress; job started.
+  - #278 `52119040401` — `816b1db5a0ae8c743a330f323d1de260fd68ba91`: queued.
+- Android reference: `https://developer.android.com/reference/android/speech/RecognizerIntent`; API 34 is the minimum for platform language switching. This is not evidence that a specific OEM recognition service supports the feature.
+- Current voice-stage remaining work: poll all exact-SHA CI above; review session transitions and permission/cancel/re-entry paths; then perform device-level speech recognition tests on the supported Huawei/system recognition service. Do not claim automatic switching on API <34 without device-specific proof.
+- No APK built or installed; no physical-device validation performed. The app is not yet ready for delivery.
