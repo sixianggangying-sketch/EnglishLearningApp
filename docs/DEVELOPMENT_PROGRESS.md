@@ -69,3 +69,12 @@
 ## Handoff protocol
 
 At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this file. Before every write, fetch latest branch and target file SHA. Write only to `feature/next-stage-foundation`; never modify main or merge PR #3 without explicit approval. Continue multiple meaningful voice-flow work packages within the platform's available run time, and save progress before ending.
+
+ 
+## Follow-up run: CI regression repair
+- Confirmed exact-SHA CI outcomes for the previous voice-session commits: `7aa195e...` and `0be74bc...` passed; `c8e87c6...`, `4220acd...`, and progress-doc commit `f97dfeb...` failed in the unit-test compilation step.
+- Root cause from GitHub Actions job log: `VoiceRecognitionRecoveryTest.kt:39:1 Syntax error: Expecting a top level declaration`. The delayed-restart test had been placed outside the test class due to an extra closing brace.
+- Fixed the test class structure and moved `delayedRestartRequiresSameActiveSessionAndLiveRecognizer` inside `VoiceRecognitionRecoveryTest`.
+- Fix commit: `55156a38e2c1dd5d122af765815597285c87d897`.
+- Exact-SHA Actions run for this fix was not yet visible when checked. Do not mark the fix verified until its own run succeeds.
+- Next: check Actions for `55156a38...`; then continue the TTS initialization/readiness and translation fallback audits. Keep the voice phase active.
