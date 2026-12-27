@@ -13,6 +13,8 @@ enum class ProgressCollection(internal val preferenceKey: String) {
     MISTAKES("mistakes")
 }
 
+internal data class DailyStudySummary(val date: LocalDate, val minutes: Int)
+
 /**
  * Single persistence boundary for learning progress.
  * Existing collection keys remain unchanged so upgrades preserve saved data.
@@ -72,6 +74,38 @@ internal class LearningProgressRepository(private val preferences: SharedPrefere
 
     fun totalStudyMinutes(): Int =
         (preferences.getLong("study_total_millis", 0L) / 60_000L).toInt()
+
+    /** Returns one real recorded value per calendar day; missing days remain zero. */
+    fun recentStudyDays(days: Int = 7, endingAt: LocalDate = LocalDate.now()): List<DailyStudySummary> {
+        if (days <= 0) return emptyList()
+        return (days - 1 downTo 0).map { offset ->
+            val date = endingAt.minusDays(offset.toLong())
+            DailyStudySummary(date, todayStudyMinutes(date))
+        }
+    }
+
+    /** Sum persisted daily records without estimating or filling missing history. */
+    fun studyMinutesBetween(start: LocalDate, endInclusive: LocalDate): Int {
+        if (endInclusive.isBefore(start)) return 0
+        var totalMillis = 0L
+        var date = start
+        while (!date.isAfter(endInclusive)) {
+            totalMillis += studyMillis(date)
+            date = date.plusDays(1)
+        }
+        return (totalMillis / 60_000L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    fun studyDaysBetween(start: LocalDate, endInclusive: LocalDate): Int {
+        if (endInclusive.isBefore(start)) return 0
+        var count = 0
+        var date = start
+        while (!date.isAfter(endInclusive)) {
+            if (studyMillis(date) > 0L) count++
+            date = date.plusDays(1)
+        }
+        return count
+    }
 
     fun dailyGoalMinutes(): Int = preferences.getInt("daily_goal_minutes", 10)
 
