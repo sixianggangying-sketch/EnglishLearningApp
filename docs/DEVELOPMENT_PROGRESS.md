@@ -1413,3 +1413,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Corrected the voice-translation resolution status text from “Powered by Google Translate · 设备端处理” to “Google ML Kit 设备端翻译”, matching the actual on-device ML Kit translator implementation. This avoids implying that the separate Google Translate product/API is connected.
 - Added a unit assertion for the exact user-visible source description. The earlier text-translation screen attribution correction and this voice correction are source changes; completion remains subject to exact-SHA CI.
 - The launcher binary transfer remains blocked by the lack of a supported direct local-file snapshot input to the GitHub blob writer. The original user artwork has not been replaced or altered in the repository. No substitute icon was used.
+
+
+## 2026-12-28 offline travel phrase coverage
+
+- Added two explicitly useful travel phrases to the built-in offline phrase dictionary in both English-to-Chinese and Chinese-to-English directions: asking for the nearest restroom and asking for a phone charger.
+- Added a focused unit test covering all four exact direction/result pairs. Existing phrase normalization and fallback behavior are unchanged.
+- This is a small offline capability addition; it does not alter navigation, translation model download policy, voice-service claims, or launcher artwork.
+- Exact-SHA CI is required before marking the work package complete. The launcher icon remains blocked by the unavailable reliable binary handoff; do not replace it with another image.

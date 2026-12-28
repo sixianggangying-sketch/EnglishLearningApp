@@ -42,6 +42,14 @@ class TranslationEngineTest {
     }
 
     @Test
+    fun offlineTravelDictionarySupportsNearestRestroomAndChargerInBothDirections() {
+        assertEquals("最近的洗手间在哪里？", translateOffline("Where is the nearest restroom?").first)
+        assertEquals("Where is the nearest restroom?", translateOffline("最近的洗手间在哪里？").first)
+        assertEquals("我需要充电器", translateOffline("I need a charger").first)
+        assertEquals("I need a charger", translateOffline("我需要充电器").first)
+    }
+
+    @Test
     fun unknownChineseDoesNotPretendToBeTranslated() {
         val result = translateOffline("这是一段词库没有收录的句子")
         assertEquals("暂未收录这句话", result.first)
