@@ -1382,3 +1382,10 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Current branch checkpoint: `feature/next-stage-foundation` HEAD `c844b0bb60c9d78cc65b9949fd7c5dd7ae7e7506`. Exact-SHA Android validation run #372 / `52311947550` for this commit: **success**. This is CI evidence only, not Mate 40 visual/functional acceptance or user-delivered APK acceptance.
 - PR #3 remains open, draft and unmerged. Keep all writes on `feature/next-stage-foundation`; do not modify `main`, force-push, or merge PR #3.
 - Confirmed launcher asset is the user-provided/saved artwork showing two overlapping speech bubbles (A and 文), a small central microphone and curved exchange arrows. Earlier mistaken description that it lacked these elements was incorrect. The asset still needs to be integrated into Android resources/manifest and verified in the built APK; do not substitute a different design.
+
+## 2026-12-28 launcher icon integration
+
+- Integrated the confirmed saved launcher artwork into Android resources as `app/src/main/res/mipmap-nodpi/ic_launcher.png` (192×192 optimized PNG, 4,382 bytes). The source artwork was resized with aspect ratio preserved and palette-optimized; the A / 文 speech bubbles, central microphone and curved exchange arrows remain part of the supplied composition.
+- Added both `android:icon` and `android:roundIcon` references to `@mipmap/ic_launcher` in `AndroidManifest.xml`. No other app navigation or feature behavior was changed.
+- This source change is committed on `feature/next-stage-foundation`; verify the exact commit's Android validation workflow and inspect the generated APK resource before calling the launcher icon package-verified. A successful CI build is not Mate 40 launcher visual acceptance.
+- No APK has been delivered or installed; signature continuity and upgrade installation remain unverified. PR #3 remains open/draft/unmerged; no main-branch write, force push or merge.
