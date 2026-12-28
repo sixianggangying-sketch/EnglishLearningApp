@@ -137,7 +137,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
             Column(Modifier.fillMaxWidth().padding(top = 22.dp).background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Text("翻译结果", color = Muted, fontSize = 13.sp)
                 Text(output, fontSize = 21.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 9.dp))
-                if (poweredByGoogle) Text("Powered by Google Translate", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                if (poweredByGoogle) Text("Google ML Kit 设备端翻译", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
                 Text(note, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     IconButton(onClick = {
