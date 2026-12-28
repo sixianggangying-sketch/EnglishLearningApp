@@ -151,8 +151,7 @@ internal fun OfflineTranslatorPage(onBack: () -> Unit) {
                     Spacer(Modifier.width(18.dp))
                     IconButton(onClick = {
                         if (ttsReady && output.isNotBlank() && !output.startsWith("暂未")) {
-                            val chinese = output.any { it.code in 0x4E00..0x9FFF }
-                            val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
+                            val language = translationTargetLocale(output)
                             val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                             if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED &&
                                 result != TextToSpeech.ERROR) {
