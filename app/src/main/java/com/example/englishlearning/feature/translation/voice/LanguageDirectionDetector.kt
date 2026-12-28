@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import java.util.Locale
 
 internal fun detectEnglishInputLanguage(text: String, fallbackEnglish: Boolean): Boolean {
     var hanCount = 0
@@ -161,3 +162,7 @@ internal inline fun <T> runTtsSafely(fallback: T, action: () -> T): T =
     } catch (_: Exception) {
         fallback
     }
+
+/** Select the TTS locale from the completed Chinese-English translation text. */
+internal fun translationTargetLocale(translatedText: String): Locale =
+    if (translatedText.any { it.code in 0x4E00..0x9FFF }) Locale.SIMPLIFIED_CHINESE else Locale.US
