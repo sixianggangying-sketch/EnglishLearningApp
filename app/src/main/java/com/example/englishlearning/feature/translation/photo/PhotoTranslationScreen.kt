@@ -234,112 +234,148 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text("拍照翻译", fontSize = 25.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 16.dp))
-        Text("拍摄或选择图片，提取其中的文字", color = Muted, fontSize = 13.sp,
-            modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+            modifier = Modifier.padding(top = 12.dp))
+        Text("识别图片文字，并翻译成另一种语言", color = Muted, fontSize = 13.sp,
+            modifier = Modifier.padding(top = 5.dp, bottom = 18.dp))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = {
-                runCatching {
-                    val imageDir = File(context.cacheDir, "images").apply { mkdirs() }
-                    val imageFile = File.createTempFile("photo_", ".jpg", imageDir)
-                    val imageUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
-                    imageFile to imageUri
-                }.onSuccess { (imageFile, uri) ->
+        Row(
+            Modifier.fillMaxWidth().background(Color(0xFFF3F5F7), RoundedCornerShape(18.dp)).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("自动识别", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("中文 / English", color = Muted, fontSize = 11.sp)
+            }
+            Text("⇄", color = Accent, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("翻译结果", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("中英互译", color = Muted, fontSize = 11.sp)
+            }
+        }
+
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = {
+                    runCatching {
+                        val imageDir = File(context.cacheDir, "images").apply { mkdirs() }
+                        val imageFile = File.createTempFile("photo_", ".jpg", imageDir)
+                        val imageUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
+                        imageFile to imageUri
+                    }.onSuccess { (imageFile, uri) ->
+                        runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
+                        invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
+                        isRecognizing = false
+                        isTranslating = false
+                        pendingPhotoFile = imageFile
+                        pendingPhotoUri = uri
+                        runCatching { cameraLauncher.launch(uri) }.onFailure {
+                            discardCancelledCameraPhoto(success = false, file = imageFile)
+                            pendingPhotoFile = null
+                            pendingPhotoUri = null
+                            status = "无法启动相机，请检查设备相机应用。"
+                        }
+                    }.onFailure { status = "无法启动相机，请检查设备相机应用。" }
+                },
+                modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(15.dp)
+            ) {
+                Icon(Icons.Outlined.CameraAlt, contentDescription = null)
+                Spacer(Modifier.width(6.dp)); Text("拍照")
+            }
+            OutlinedButton(
+                onClick = { galleryLauncher.launch("image/*") },
+                modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(15.dp)
+            ) {
+                Icon(Icons.Outlined.Translate, contentDescription = null)
+                Spacer(Modifier.width(6.dp)); Text("从相册选择")
+            }
+        }
+
+        if (preview != null) {
+            Column(Modifier.fillMaxWidth().padding(top = 14.dp)
+                .background(Color(0xFFF7F8FA), RoundedCornerShape(18.dp)).padding(10.dp)) {
+                Text("图片预览", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                Image(
+                    bitmap = preview!!.asImageBitmap(),
+                    contentDescription = "待识别图片",
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp)
+                        .background(Color.White, RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Fit
+                )
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(top = 14.dp)
+                .background(Color(0xFFF7F8FA), RoundedCornerShape(18.dp)).padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Outlined.CameraAlt, contentDescription = null, tint = Muted, modifier = Modifier.size(30.dp))
+                Text("选择一张包含文字的图片", color = Muted, fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp)
+            .background(Color(0xFFF7F8FA), RoundedCornerShape(18.dp)).padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("识别出的原文", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(if (isRecognizing) "正在识别…" else "可手动编辑", color = Muted, fontSize = 11.sp)
+            }
+            OutlinedTextField(
+                value = recognizedText,
+                onValueChange = { value ->
                     runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
-                    invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
+                    recognitionTracker.invalidate()
+                    translationTracker.invalidate()
                     isRecognizing = false
                     isTranslating = false
-                    pendingPhotoFile = imageFile
-                    pendingPhotoUri = uri
-                    runCatching { cameraLauncher.launch(uri) }.onFailure {
-                        discardCancelledCameraPhoto(success = false, file = imageFile)
-                        pendingPhotoFile = null
-                        pendingPhotoUri = null
-                        status = "无法启动相机，请检查设备相机应用。"
-                    }
-                }.onFailure {
-                    status = "无法启动相机，请检查设备相机应用。"
-                }
-            }, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Outlined.CameraAlt, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("拍照")
-            }
-            OutlinedButton(onClick = { galleryLauncher.launch("image/*") }, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Outlined.Translate, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("选择图片")
-            }
-        }
-
-        preview?.let { image ->
-            Image(
-                bitmap = image.asImageBitmap(),
-                contentDescription = "待识别图片",
-                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).padding(top = 14.dp)
-                    .background(Color(0xFFF5F6F7), RoundedCornerShape(14.dp)),
-                contentScale = ContentScale.Fit
+                    recognizedText = value
+                    translatedText = ""
+                    poweredByGoogle = false
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                minLines = 3,
+                placeholder = { Text("识别到的文字会显示在这里，也可以直接输入或修改。") },
+                shape = RoundedCornerShape(14.dp)
             )
+            Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+            Button(
+                onClick = {
+                    runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
+                    translationTracker.invalidate()
+                    val request = translationTracker.begin()
+                    isTranslating = true
+                    poweredByGoogle = false
+                    status = "正在使用设备端翻译模型…"
+                    translateOnDevice(context, recognizedText) { translated, error ->
+                        if (!translationTracker.isCurrent(request)) return@translateOnDevice
+                        isTranslating = false
+                        val usableTranslation = normalizeOnlineTranslationResult(translated)
+                        if (usableTranslation != null) {
+                            translatedText = usableTranslation
+                            poweredByGoogle = true
+                            status = "Powered by Google Translate · 设备端处理"
+                        } else {
+                            val fallback = translateOffline(recognizedText)
+                            translatedText = fallback.first
+                            poweredByGoogle = false
+                            status = fallback.second + if (error != null || translated != null) "；设备端未返回有效译文，已回退到本地短语词库。" else "；设备端模型不可用，已回退到本地短语词库。"
+                        }
+                    }
+                },
+                enabled = recognizedText.isNotBlank() && !isRecognizing && !isTranslating,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(48.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(if (isTranslating) "正在翻译…" else "翻译原文")
+            }
         }
 
-        Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
-        OutlinedTextField(
-            value = recognizedText,
-            onValueChange = { value ->
-                runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
-                recognitionTracker.invalidate()
-                translationTracker.invalidate()
-                isRecognizing = false
-                isTranslating = false
-                recognizedText = value
-                translatedText = ""
-                poweredByGoogle = false
-            },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 4,
-            label = { Text("识别出的文字（可编辑）") },
-            placeholder = { Text("图片中的文字会显示在这里") },
-            shape = RoundedCornerShape(16.dp)
-        )
-        Button(
-            onClick = {
-                runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
-                translationTracker.invalidate()
-                val request = translationTracker.begin()
-                isTranslating = true
-                poweredByGoogle = false
-                status = "正在使用设备端翻译模型…"
-                translateOnDevice(context, recognizedText) { translated, error ->
-                    if (!translationTracker.isCurrent(request)) return@translateOnDevice
-                    isTranslating = false
-                    val usableTranslation = normalizeOnlineTranslationResult(translated)
-                    if (usableTranslation != null) {
-                        translatedText = usableTranslation
-                        poweredByGoogle = true
-                        status = "Powered by Google Translate · 设备端处理"
-                    } else {
-                        val fallback = translateOffline(recognizedText)
-                        translatedText = fallback.first
-                        poweredByGoogle = false
-                        status = fallback.second + if (error != null || translated != null) "；设备端未返回有效译文，已回退到本地短语词库。" else "；设备端模型不可用，已回退到本地短语词库。"
-                    }
-                }
-            },
-            enabled = recognizedText.isNotBlank() && !isRecognizing && !isTranslating,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Text(if (isRecognizing) "正在识别…" else if (isTranslating) "正在翻译…" else "开始翻译")
-        }
-        if (translatedText.isNotBlank()) {
-            Column(Modifier.fillMaxWidth().padding(top = 18.dp)
-                .background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("翻译结果", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)
+            .background(PaleBlue, RoundedCornerShape(20.dp)).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("翻译结果", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                if (translatedText.isNotBlank()) {
                     IconButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("图片翻译结果", translatedText))
@@ -348,35 +384,36 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = "复制翻译结果", tint = Accent)
                     }
                 }
-                Text(translatedText, fontSize = 19.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(top = 4.dp))
-                if (poweredByGoogle) Text("Powered by Google Translate", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    TextButton(onClick = {
-                        if (!ttsReady || translatedText.isBlank()) return@TextButton
-                        val chinese = translatedText.any { it.code in 0x4E00..0x9FFF }
-                        val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
-                        val languageResult = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
-                        if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
-                            languageResult == TextToSpeech.LANG_NOT_SUPPORTED || languageResult == TextToSpeech.ERROR) {
-                            Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
-                        } else {
-                            val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result") }
-                            if (!isTtsSpeakAccepted(speakResult)) {
-                                Toast.makeText(context, "设备朗读服务未能开始播放，翻译文字仍可查看。", Toast.LENGTH_SHORT).show()
-                            }
+            }
+            Text(if (translatedText.isBlank()) "译文会显示在这里" else translatedText,
+                fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                color = if (translatedText.isBlank()) Muted else Color(0xFF202124),
+                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
+            if (translatedText.isNotBlank()) {
+                if (poweredByGoogle) Text("Powered by Google Translate", color = Muted, fontSize = 10.sp)
+                TextButton(onClick = {
+                    if (!ttsReady || translatedText.isBlank()) return@TextButton
+                    val chinese = translatedText.any { it.code in 0x4E00..0x9FFF }
+                    val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val languageResult = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
+                    if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+                        languageResult == TextToSpeech.LANG_NOT_SUPPORTED || languageResult == TextToSpeech.ERROR) {
+                        Toast.makeText(context, "手机没有安装对应语音数据", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, "photo-translation-result") }
+                        if (!isTtsSpeakAccepted(speakResult)) {
+                            Toast.makeText(context, "设备朗读服务未能开始播放，翻译文字仍可查看。", Toast.LENGTH_SHORT).show()
                         }
-                    }, enabled = ttsReady && isUsableVoiceTranslation(translatedText)) {
-                        Icon(Icons.Outlined.VolumeUp, contentDescription = "朗读翻译结果")
-                        Spacer(Modifier.width(5.dp))
-                        Text("朗读结果")
                     }
+                }, enabled = ttsReady && isUsableVoiceTranslation(translatedText)) {
+                    Icon(Icons.Outlined.VolumeUp, contentDescription = "朗读翻译结果")
+                    Spacer(Modifier.width(5.dp)); Text("朗读结果")
                 }
             }
         }
         Text(
             "图片文字识别在本机完成，不会自动上传图片。翻译使用设备端模型；首次下载需 Wi-Fi，下载后可离线使用。模型不可用时会回退到本地短语词库。",
-            color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 20.dp, bottom = 24.dp)
+            color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp, bottom = 24.dp)
         )
     }
 }
