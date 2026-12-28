@@ -1398,3 +1398,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The user has now explicitly supplied the authoritative original artwork `蓝色双语翻译麦克风图标.png` (1254×1254 RGB). Do not use search results, generated substitutes, or earlier recollections as the source. The current committed launcher resource has not yet been reliably decoded and visually compared with this exact upload; do not mark the icon verified.
 - A first bounded inspection confirms the committed launcher PNG is 192×192 and 4,382 bytes per the preceding integration note, but AAPT2 fails on it. The current connector path does not expose a reliable binary round-trip for replacing that resource from the exact uploaded source; direct network Git access is unavailable in the current execution environment. Do not keep retrying the same transfer path.
 - Next: use a supported binary upload route to encode a conventional Android-safe PNG/JPEG from the exact 1254×1254 source, replace the broken resource on this branch, and verify exact-SHA CI. Until then, icon integration is blocked and APK build is not green. No APK delivered, no signature continuity/upgrade install or Mate 40 acceptance claimed.
+
+
+## 2026-12-28 text-translation attribution correction
+
+- Corrected the text-translation result label from “Powered by Google Translate” to “Google ML Kit 设备端翻译”. The screen invokes the app's on-device ML Kit translation flow; the previous wording could incorrectly imply use of the separate Google Translate product/service.
+- This is a user-visible accuracy correction only. It does not add a cloud translation API, change model behavior, alter the three-item bottom navigation, or claim a new online service integration.
+- Launcher binary transfer remains blocked: the available GitHub write connector accepts text or base64 strings but has no direct file-snapshot input. No substitute artwork was committed. Continue only if a reliable exact-file byte handoff is available; otherwise move to independent source work.
+- Validation required: exact-SHA CI for the source change. The launcher resource failure remains independently unresolved.
