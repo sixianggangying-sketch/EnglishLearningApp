@@ -1262,3 +1262,14 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Fixed the missing Compose layout import in `app/src/main/java/com/example/englishlearning/app/navigation/PrimaryNavigationBar.kt`.
   - Commit: `1327906dac87f0aaf831296155d65dc4c43ffb46`.
 - The new commit's exact-SHA CI result must be checked before treating this fix as verified. No APK build/install or physical-device acceptance is claimed in this checkpoint.
+
+
+## 2026-12-28 continuous-development follow-up: navigation CI reconciliation
+- Rechecked the exact-SHA CI for the Compose navigation import fix:
+  - Run #351 / ID `52306902353`, exact SHA `1327906dac87f0aaf831296155d65dc4c43ffb46`: **success**. Course-data validation, project-contract validation, unit tests, Debug/Release APK builds, and artifact upload all completed successfully.
+  - Current branch/PR head `72de9d3a7a59cb6224e8c836879c2c4d760187ef`: run #352 / ID `52306914229`: **success**, with the same validation, test, build, and artifact-upload steps successful.
+- The missing Compose `size` import is therefore CI-verified at the exact fix SHA; the branch head including the progress record is also CI-verified.
+- PR #3 remains open and draft, not merged. No main-branch write or force push was performed.
+- CI has generated Debug and Release APK build artifacts as part of its validation workflow; these are CI artifacts only, not a user-delivered or device-installed release. No physical-device acceptance is claimed.
+- Photo translation remains the active source/integration phase. The bounded review of `PhotoTranslationScreen.kt` confirmed existing bilingual OCR fallback, editable OCR text, request invalidation, bounded preview decoding, translation fallback, copy and TTS paths. No new independently reproducible photo defect was established in this pass; do not create a speculative change just to increase the work-package count.
+- Next: continue with a focused photo-flow review only where a concrete user-impacting gap can be established (especially picker cancellation, camera cancellation/cache cleanup, and OCR/translation callback ordering). Then run the full cross-module regression and final device acceptance checklist. Keep source-level CI success distinct from physical-device acceptance.
