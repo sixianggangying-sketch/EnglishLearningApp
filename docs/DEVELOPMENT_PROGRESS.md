@@ -1421,3 +1421,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Added a focused unit test covering all four exact direction/result pairs. Existing phrase normalization and fallback behavior are unchanged.
 - This is a small offline capability addition; it does not alter navigation, translation model download policy, voice-service claims, or launcher artwork.
 - Exact-SHA CI is required before marking the work package complete. The launcher icon remains blocked by the unavailable reliable binary handoff; do not replace it with another image.
+
+
+## 2026-12-28 voice recovery regression coverage
+
+- Added focused unit coverage for continuous speech-recognition recovery policy: only no-match and speech-timeout outcomes may auto-resume; recognizer-busy, network and client errors must not enter an automatic restart loop.
+- Added explicit checks that manual single-shot listening never auto-resumes, even for recoverable no-match/timeout errors.
+- This locks down the existing recovery policy without changing recognition behavior, UI, navigation, or provider claims. Exact-SHA CI remains required.
+- CI #381 for the preceding offline phrase work was still in progress at the bounded check; no pass/fail claim is made. Launcher PNG remains blocked by the unavailable exact-source binary handoff.

@@ -34,6 +34,21 @@ class LanguageDirectionDetectorTest {
     }
 
     @Test
+    fun continuousListeningOnlyAutoResumesAfterNoMatchOrSpeechTimeout() {
+        assertTrue(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_NO_MATCH, true))
+        assertTrue(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT, true))
+        assertFalse(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY, true))
+        assertFalse(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_NETWORK, true))
+        assertFalse(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_CLIENT, true))
+    }
+
+    @Test
+    fun manualListeningNeverAutoResumesAfterRecoverableRecognitionErrors() {
+        assertFalse(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_NO_MATCH, false))
+        assertFalse(shouldAutoResumeListening(android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT, false))
+    }
+
+    @Test
     fun ttsInitializationOnlyAcceptsSuccess() {
         assertTrue(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.SUCCESS))
         assertFalse(isTtsInitializationSuccessful(android.speech.tts.TextToSpeech.ERROR))
