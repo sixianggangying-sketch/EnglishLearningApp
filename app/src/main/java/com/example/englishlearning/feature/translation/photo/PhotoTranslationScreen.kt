@@ -204,8 +204,12 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
     }
 
     var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val uri = pendingPhotoUri
+        val file = pendingPhotoFile
+        pendingPhotoUri = null
+        pendingPhotoFile = null
         if (success && uri != null) {
             val bitmap = runCatching {
                 decodePhotoPreview(context, uri)
@@ -225,6 +229,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 recognize(uri)
             }
         } else {
+            discardCancelledCameraPhoto(success, file)
             status = "没有获取到照片，请重试。"
         }
     }
@@ -241,12 +246,14 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 runCatching {
                     val imageDir = File(context.cacheDir, "images").apply { mkdirs() }
                     val imageFile = File.createTempFile("photo_", ".jpg", imageDir)
-                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
-                }.onSuccess { uri ->
+                    val imageUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
+                    imageFile to imageUri
+                }.onSuccess { (imageFile, uri) ->
                     runTtsSafely(TextToSpeech.ERROR) { tts.stop() }
                     invalidatePhotoTranslationWork(recognitionTracker, translationTracker)
                     isRecognizing = false
                     isTranslating = false
+                    pendingPhotoFile = imageFile
                     pendingPhotoUri = uri
                     cameraLauncher.launch(uri)
                 }.onFailure {
@@ -401,4 +408,11 @@ internal fun decodePhotoPreview(context: Context, uri: Uri): Bitmap? {
             BitmapFactory.decodeStream(stream, null, options)
         }
     }.getOrNull()
+}
+
+
+/** Removes a camera cache file only when capture was cancelled or failed. */
+internal fun discardCancelledCameraPhoto(success: Boolean, file: File?): Boolean {
+    if (success || file == null) return false
+    return runCatching { file.delete() }.getOrDefault(false)
 }
