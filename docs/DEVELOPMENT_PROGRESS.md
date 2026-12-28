@@ -1340,3 +1340,14 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Removed only the unmatched final brace. Fix commit: `f99187623a2c0906b161cc257e3a55b69bc06a2b` on `feature/next-stage-foundation`.
 - The fix commit's exact-SHA workflow run was not yet visible when recorded; CI verification remains pending. Do not infer that the UI work package passes until this exact SHA reaches a terminal successful run.
 - No underlying recognition, translation, OCR, TTS or navigation behavior was changed in this syntax-only correction. PR #3 remains open/draft/unmerged; no main-branch write, force push, merge, APK delivery or physical-device acceptance.
+
+
+## 2026-12-28 cross-surface translation TTS locale consistency
+
+- Cross-module review found text, photo and voice translation each independently selected the TTS locale from their translation direction or translated output. This duplicated decision logic and risked inconsistent replay behavior when a translation result contained mixed or unexpected text.
+- Added one shared `translationTargetLocale(translatedText)` helper in `feature/translation/voice/LanguageDirectionDetector.kt`: Chinese Han characters select `Locale.SIMPLIFIED_CHINESE`; otherwise the app's supported English target selects `Locale.US`.
+- Updated automatic voice playback, voice replay, conversation-history replay, text translation replay and photo translation replay to use the shared helper. This changes only locale selection; existing TTS initialization, availability checks, queue behavior and failure messages remain in place.
+- Added a focused unit test covering Chinese, English and punctuation/number-only text. Code commits on `feature/next-stage-foundation`: `79e36c4fc3c868bab1402f47ece9f3b2cf0e49f2`, `ebdaf4ee36b7b8f65f3d53653c53f0a3e28a7254`, `afedb86acb13607325a8b11ccd8b25259fad8805`, `ed0c617d28ca3f5fc12d98562cc404c586743b56`, `3f5aee95b90dc4c255dcceed5d9562523fe8c82a`.
+- Exact-SHA CI for the shared TTS change was not yet returned at the time of this progress update; verification is pending. The earlier fix CI #363 / run `52310714541` / SHA `f99187623a2c0906b161cc257e3a55b69bc06a2b` was still in progress at last query (unit tests in progress; build not started). Do not mark either work package complete until its exact SHA CI is terminal-successful.
+- Cross-module navigation source review confirms the three-item persistent navigation is rendered outside the route content container in `MainActivity`; existing route tests cover Home/Voice/Profile destinations and selected-tab mapping. No navigation code was changed. Physical-device visual/interaction acceptance remains pending.
+- PR #3 remains open/draft/unmerged. No main-branch writes, force push, merge, APK delivery or physical-device acceptance are claimed.
