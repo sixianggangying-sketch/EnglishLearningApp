@@ -527,161 +527,154 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
         Text("‹  返回", color = Accent, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
-        Text("实时语音对话", fontSize = 25.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 16.dp))
-        Text("自动判断中英输入方向；也可使用下方按钮固定语言", color = Muted, fontSize = 13.sp,
-            modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+        Text("实时对话翻译", fontSize = 25.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 12.dp))
+        Text("说出你的内容，查看另一种语言的表达", color = Muted, fontSize = 13.sp,
+            modifier = Modifier.padding(top = 5.dp, bottom = 18.dp))
+
+        // A compact language bar makes the active translation direction visible at a glance.
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            Modifier.fillMaxWidth().background(Color(0xFFF3F5F7), RoundedCornerShape(18.dp)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(Modifier.weight(1f)) {
+                Text(if (activeEnglishInput) "英语" else "中文", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text("输入语言", color = Muted, fontSize = 11.sp)
+            }
+            Text("⇄", color = Accent, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (activeEnglishInput) "中文" else "英语", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text("翻译语言", color = Muted, fontSize = 11.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
                 Text("自动识别中英", fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                Text("根据识别文字自动切换翻译方向", color = Muted, fontSize = 12.sp)
+                Text("自动判断说话语言", color = Muted, fontSize = 12.sp)
             }
             Switch(checked = autoDetectLanguage, onCheckedChange = { autoDetectLanguage = it })
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { requestAndListen(true, autoDetectLanguage) }, enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
-                modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Outlined.Mic, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("听英语 → 中文")
+        // Large, separate source and translation panels retain the existing recognition/translation state.
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp)
+            .background(Color(0xFFF7F8FA), RoundedCornerShape(20.dp)).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("原文 / 语音识别", color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(if (isListening) "正在聆听" else if (isTranslating) "正在翻译" else "等待输入",
+                    color = if (isListening || isTranslating) Accent else Muted, fontSize = 12.sp)
             }
-            Button(onClick = { requestAndListen(false, autoDetectLanguage) }, enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
-                modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))) {
-                Icon(Icons.Outlined.Mic, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("听中文 → 英语")
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(
-                onClick = {
-                    requestAndListen(activeEnglishInput, autoDetectLanguage, true)
+            Text(
+                when {
+                    partialText.isNotBlank() -> partialText
+                    sourceText.isNotBlank() -> sourceText
+                    else -> "点击下方麦克风开始说话"
                 },
-                enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
-                modifier = Modifier.weight(1f)
-            ) { Text("连续聆听") }
-            OutlinedButton(
-                onClick = {
-                    continuousListening = false
-                    voiceSessionGeneration++
-                    recognitionCycleGeneration++
-                    permissionRequestGeneration++
-                    isPermissionPending = false
-                    // Commit the UI/session cancellation first so even a broken platform
-                    // service cannot leave the screen appearing active.
-                    isListening = false
-                    isTranslating = false
-                    partialText = ""
-                    translationRequest++
-                    activeTtsUtteranceId = null
-                    status = "已停止连续聆听。"
-                    runCatching { recognizerState.value?.cancel() }
-                    runCatching { ttsState.value?.stop() }
-                },
-                enabled = continuousListening || isListening || isTranslating || isPermissionPending,
-                modifier = Modifier.weight(1f)
-            ) { Text("停止") }
+                fontSize = 19.sp, fontWeight = FontWeight.Medium,
+                color = if (partialText.isBlank() && sourceText.isBlank()) Muted else Color(0xFF202124),
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp)
+            )
+            Text(status, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
         }
-        Text(status, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-        if (partialText.isNotBlank()) {
-            Text("实时识别：$partialText", color = Accent, fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().background(PaleBlue, RoundedCornerShape(12.dp)).padding(12.dp))
-        }
-        if (sourceText.isNotBlank()) {
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp)
-                .background(Color(0xFFF7F8FA), RoundedCornerShape(16.dp)).padding(16.dp)) {
-                Text(if (activeEnglishInput) "识别到的英语" else "识别到的中文", color = Muted, fontSize = 12.sp)
-                Text(sourceText, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
-            }
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp)
-                .background(PaleBlue, RoundedCornerShape(16.dp)).padding(16.dp)) {
-                Text("翻译结果", color = Muted, fontSize = 12.sp)
-                Text(translatedText, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    TextButton(onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("语音翻译", translatedText))
-                        Toast.makeText(context, "已复制翻译结果", Toast.LENGTH_SHORT).show()
-                    }, enabled = canCopyVoiceTranslation(translatedText, isTranslating)) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制")
-                    }
-                    TextButton(onClick = {
-                        val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
-                        val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
-                        if (isTtsPlaybackAvailable(ttsReady, result)) {
-                            ttsUtteranceSequence++
-                            val utteranceId = createTtsUtteranceId("live-replay", ttsUtteranceSequence)
-                            activeTtsUtteranceId = utteranceId
-                            val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, utteranceId) }
-                            if (!isTtsSpeakAccepted(speakResult)) {
-                                activeTtsUtteranceId = null
-                                status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
-                            }
-                        } else {
-                            runCatching { tts.stop() }
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp)
+            .background(PaleBlue, RoundedCornerShape(20.dp)).padding(16.dp)) {
+            Text("翻译结果", color = Muted, fontSize = 12.sp)
+            Text(if (translatedText.isBlank()) "译文会显示在这里" else translatedText,
+                fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                color = if (translatedText.isBlank()) Muted else Color(0xFF202124),
+                modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("语音翻译", translatedText))
+                    Toast.makeText(context, "已复制翻译结果", Toast.LENGTH_SHORT).show()
+                }, enabled = canCopyVoiceTranslation(translatedText, isTranslating)) {
+                    Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制")
+                }
+                TextButton(onClick = {
+                    val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
+                    if (isTtsPlaybackAvailable(ttsReady, result)) {
+                        ttsUtteranceSequence++
+                        val utteranceId = createTtsUtteranceId("live-replay", ttsUtteranceSequence)
+                        activeTtsUtteranceId = utteranceId
+                        val speakResult = runTtsSafely(TextToSpeech.ERROR) { tts.speak(translatedText, TextToSpeech.QUEUE_FLUSH, null, utteranceId) }
+                        if (!isTtsSpeakAccepted(speakResult)) {
                             activeTtsUtteranceId = null
-                            status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
+                            status = "设备朗读服务未能开始播放，翻译文字仍可查看。"
                         }
-                    }, enabled = canReplayVoiceTranslation(ttsReady, translatedText, isListening || continuousListening)) {
-                        Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("再听一次")
+                    } else {
+                        runCatching { tts.stop() }
+                        activeTtsUtteranceId = null
+                        status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                     }
+                }, enabled = canReplayVoiceTranslation(ttsReady, translatedText, isListening || continuousListening)) {
+                    Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("朗读")
                 }
             }
         }
 
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = { requestAndListen(true, autoDetectLanguage) },
+                enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
+                modifier = Modifier.weight(1f)) { Text("听英语") }
+            OutlinedButton(onClick = { requestAndListen(false, autoDetectLanguage) },
+                enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
+                modifier = Modifier.weight(1f)) { Text("听中文") }
+        }
+        Button(
+            onClick = { requestAndListen(activeEnglishInput, autoDetectLanguage, true) },
+            enabled = canStartVoiceRequest(isListening, isTranslating, isPermissionPending),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(54.dp),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Icon(Icons.Outlined.Mic, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(if (isListening) "正在聆听…" else "开始连续聆听", fontSize = 16.sp)
+        }
+        OutlinedButton(
+            onClick = {
+                continuousListening = false
+                voiceSessionGeneration++
+                recognitionCycleGeneration++
+                permissionRequestGeneration++
+                isPermissionPending = false
+                isListening = false
+                isTranslating = false
+                partialText = ""
+                translationRequest++
+                activeTtsUtteranceId = null
+                status = "已停止连续聆听。"
+                runCatching { recognizerState.value?.cancel() }
+                runCatching { ttsState.value?.stop() }
+            },
+            enabled = continuousListening || isListening || isTranslating || isPermissionPending,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+        ) { Text("停止聆听") }
+
         if (conversationTurns.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
-                    Text("双人对话布局", fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                    Text("按中英文方向区分双方发言", color = Muted, fontSize = 12.sp)
+                    Text("对话记录", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                    Text("按语言方向区分双方发言", color = Muted, fontSize = 12.sp)
                 }
                 Switch(checked = faceToFaceMode, onCheckedChange = { faceToFaceMode = it })
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("本次对话", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                TextButton(onClick = { conversationHistoryGeneration++; conversationTurns.clear() }) { Text("清空记录") }
+                TextButton(onClick = { conversationHistoryGeneration++; conversationTurns.clear() }) { Text("清空") }
             }
             conversationTurns.forEachIndexed { index, turn ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                    horizontalArrangement = if (faceToFaceMode && !turn.englishInput) Arrangement.End else Arrangement.Start
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth(if (faceToFaceMode) 0.88f else 1f)
-                            .background(
-                                if (faceToFaceMode && turn.englishInput) Color(0xFFEAF2FF) else Color(0xFFF2F5F7),
-                                RoundedCornerShape(16.dp)
-                            ).padding(14.dp)
-                    ) {
-                        Text(
-                            if (turn.englishInput) "对方 · 英语 · ${index + 1}" else "我方 · 中文 · ${index + 1}",
-                            color = Muted, fontSize = 12.sp
-                        )
+                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = if (faceToFaceMode && !turn.englishInput) Arrangement.End else Arrangement.Start) {
+                    Column(Modifier.fillMaxWidth(if (faceToFaceMode) 0.88f else 1f)
+                        .background(if (faceToFaceMode && turn.englishInput) Color(0xFFEAF2FF) else Color(0xFFF2F5F7),
+                            RoundedCornerShape(18.dp)).padding(14.dp)) {
+                        Text(if (turn.englishInput) "英语 · ${index + 1}" else "中文 · ${index + 1}", color = Muted, fontSize = 12.sp)
                         Text(turn.source, fontSize = 16.sp, modifier = Modifier.padding(top = 5.dp))
-                        Text(
-                            turn.translated,
-                            color = Accent,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 7.dp)
-                        )
+                        Text(turn.translated, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 7.dp))
                         TextButton(onClick = {
                             val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
                             val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
@@ -700,16 +693,14 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                                 status = "当前设备没有可用的目标语言语音包，无法朗读译文。"
                             }
                         }, enabled = canReplayVoiceTranslation(ttsReady, turn.translated, isListening || continuousListening)) {
-                            Icon(Icons.Outlined.VolumeUp, contentDescription = null)
-                            Text("重播译文")
+                            Icon(Icons.Outlined.VolumeUp, contentDescription = null); Text("重播")
                         }
                     }
                 }
             }
         }
-        Text("连续聆听时会暂停朗读和重播，避免手机把自己的声音再次识别；停止聆听后可手动重播译文。", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
-        Text("识别能力说明", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp))
-        Text("Android 14 及以上且语音识别服务支持时，会请求中英自动切换；较旧系统依赖系统识别服务的默认语言，建议关闭自动识别并手动选择方向。会优先请求设备离线语音识别，但是否真正离线取决于手机上的识别服务及语言包。翻译目前使用内置短语词库，未收录的完整句子会明确提示，不会冒充准确译文。", color = Muted,
-            fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp, bottom = 24.dp))
+        Text("连续聆听时会暂停朗读，避免手机把自己的声音再次识别。设备离线识别能力取决于系统语音服务及语言包；未收录的离线短语会明确提示。",
+            color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 24.dp))
     }
+}
 }
