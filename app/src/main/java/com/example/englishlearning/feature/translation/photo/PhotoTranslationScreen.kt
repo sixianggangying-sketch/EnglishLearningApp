@@ -393,8 +393,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 if (poweredByGoogle) Text("Powered by Google Translate", color = Muted, fontSize = 10.sp)
                 TextButton(onClick = {
                     if (!ttsReady || translatedText.isBlank()) return@TextButton
-                    val chinese = translatedText.any { it.code in 0x4E00..0x9FFF }
-                    val language = if (chinese) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val language = translationTargetLocale(translatedText)
                     val languageResult = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                     if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
                         languageResult == TextToSpeech.LANG_NOT_SUPPORTED || languageResult == TextToSpeech.ERROR) {
