@@ -703,4 +703,3 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
             color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 24.dp))
     }
 }
-}
