@@ -1254,3 +1254,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Exact-SHA CI run #348 for `56382329f4078909e046b7424f7968a73d991caa` failed at the static project-contract check because `MainActivity.kt` exceeded the validator's 180-line limit; unit tests and APK builds were skipped. Run #349 for `8a662f8d742b03bf517e84856dd8cb136e8bfaf4` failed for the same reason. This is a structural validation failure, not a navigation behavior test failure.
 - Follow-up: move the unchanged three-item navigation composables into `app/src/main/java/com/example/englishlearning/app/navigation/PrimaryNavigationBar.kt`, keeping the app-shell placement and behavior unchanged. Re-run exact-SHA CI after this refactor.
 - Physical-device acceptance remains pending; source structure and CI do not prove the navigation has been exercised on the user's phone.
+
+
+## 2026-12-28 continuous-development run: navigation compile fix
+- Resumed from branch head `a291c2fedf615b45324c4a8f5e1f345f08d3299e`; PR #3 remains open/draft/unmerged.
+- Exact-SHA CI run #350 (`52303972716`) for that SHA completed with failure. Course-data and project-contract validation passed; Kotlin unit-test compilation failed because `PrimaryNavigationBar.kt` used `Modifier.size` without importing `androidx.compose.foundation.layout.size`. Debug/Release APK build and artifact upload were skipped. This is a source compilation defect, not an external dependency failure.
+- Fixed the missing Compose layout import in `app/src/main/java/com/example/englishlearning/app/navigation/PrimaryNavigationBar.kt`.
+  - Commit: `1327906dac87f0aaf831296155d65dc4c43ffb46`.
+- The new commit's exact-SHA CI result must be checked before treating this fix as verified. No APK build/install or physical-device acceptance is claimed in this checkpoint.
