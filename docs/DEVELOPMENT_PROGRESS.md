@@ -1351,3 +1351,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Exact-SHA CI for the shared TTS change was not yet returned at the time of this progress update; verification is pending. The earlier fix CI #363 / run `52310714541` / SHA `f99187623a2c0906b161cc257e3a55b69bc06a2b` was still in progress at last query (unit tests in progress; build not started). Do not mark either work package complete until its exact SHA CI is terminal-successful.
 - Cross-module navigation source review confirms the three-item persistent navigation is rendered outside the route content container in `MainActivity`; existing route tests cover Home/Voice/Profile destinations and selected-tab mapping. No navigation code was changed. Physical-device visual/interaction acceptance remains pending.
 - PR #3 remains open/draft/unmerged. No main-branch writes, force push, merge, APK delivery or physical-device acceptance are claimed.
+
+
+## 2026-12-28 CI follow-up after cross-surface TTS integration
+
+- Later exact-SHA polling clarified the earlier UI validation: #359 / run `52309725251` / SHA `2f96bcd5697670d89dd2c0d5b8d736bbad5d375a` completed **success** (unit tests and Debug/Release APK build completed). This confirms that commit's code, but the later voice/photo commits had the unmatched-brace failure described above.
+- Fix run #363 / `52310714541` / SHA `f99187623a2c0906b161cc257e3a55b69bc06a2b`: course/project checks and unit tests **passed**; Debug/Release APK build was **in progress** at the last poll.
+- The subsequent progress-only commit run #364 / `52310753075` / SHA `fd7471af0f7545105ef3f6dda35f947d5304b5cc`: course/project checks and unit tests **passed**; Debug/Release APK build was **in progress** at the last poll.
+- Shared TTS locale integration runs #365–#369 (code SHAs `79e36c4...`, `ebdaf4e...`, `afedb86...`, `ed0c617...`, `3f5aee9...`) and #370 (progress doc SHA `254bd17...`) were **in progress** at the last poll. Their unit/build outcomes are not yet known. Do not infer success from queued/in-progress status.
+- Current source HEAD at this checkpoint: `254bd17df6ded4f7f9ceb5192531b528b3ea7258`. PR #3 remains open/draft/unmerged. No APK was delivered and no physical-device acceptance is claimed.
