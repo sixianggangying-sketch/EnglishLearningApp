@@ -3,10 +3,19 @@ package com.example.englishlearning
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import java.util.Locale
 import org.junit.Test
 
 class VoiceRecognitionRecoveryTest {
+    @Test
+    fun allTranslationSurfacesChooseTtsLocaleFromTranslatedText() {
+        assertEquals(Locale.SIMPLIFIED_CHINESE, translationTargetLocale("你好，请问洗手间在哪里？"))
+        assertEquals(Locale.US, translationTargetLocale("Where is the nearest restroom?"))
+        assertEquals(Locale.US, translationTargetLocale("123 ! ?"))
+    }
+
     @Test
     fun ttsServiceExceptionsBecomeExplicitFailureResults() {
         assertTrue(runTtsSafely(TextToSpeech.ERROR) { TextToSpeech.SUCCESS } == TextToSpeech.SUCCESS)
