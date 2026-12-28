@@ -1291,3 +1291,24 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - No CI success is claimed for these pending runs. No APK was manually delivered or installed, and no physical-device acceptance was performed.
 - PR #3 remains open/draft/unmerged. All writes in this work stayed on `feature/next-stage-foundation`; no main-branch writes or force push.
 - Next: reconcile #353–#356 to terminal states, inspect Android job logs for any failure, then continue only if another reproducible photo-flow or cross-module issue is found. Do not make speculative changes to picker cancellation, which currently leaves the prior screen content intact.
+
+
+## 2026-12-28 UI direction confirmation and photo CI reconciliation
+
+- Re-read the live branch and PR #3 before continuing. PR #3 remains open, draft and unmerged; the writable branch remains `feature/next-stage-foundation`. Current PR head at this checkpoint: `ec7f74464e43e506454c0dbafc72230205ac1e26`.
+- Reconciled the photo-capture cleanup CI batch:
+  - #353 / run `52308127523`, SHA `e3ff152c7aa76adb0ceeb98335964d8dc27fac90`: **success**.
+  - #354 / run `52308674199`, SHA `1bd4d2e5e5a0c4d5d00bd2dfb14a7b8aafde408a`: **success** (camera cancellation cleanup).
+  - #355 / run `52308687979`, SHA `86aaed7f250d9f82a26922b97724b84a16c27910`: **failure due to Maven Central HTTP 429 rate limiting** while resolving `com.google.code.findbugs:jsr305:3.0.2`; course-data and project-contract checks passed. This is an external dependency throttling failure, not evidence of a source/test defect. Do not rewrite source or repeatedly rerun solely for this infrastructure error.
+  - #356 / run `52308711624`, SHA `e6d3a5df72902b50df3ebddbc97f872c0ee69451`: unit tests passed; Debug/Release build was still in progress at last check.
+  - #357 / run `52308739991`, SHA `ec7f74464e43e506454c0dbafc72230205ac1e26`: unit tests passed; Debug/Release build was still in progress at last check.
+- Per the user's confirmed product direction, inspected the actual current voice and photo screen source. The voice screen still uses a vertically stacked page with separate language-direction buttons, a basic source card and a pale-blue result card; the conversation history uses simple rectangular bubbles. The photo screen still uses a vertically stacked capture/gallery row, preview image, editable OCR field, full-width translate button and a basic result card. These implementations contain the core interactions but **do not yet establish the requested Google Translate-like conversation UI**.
+- New explicit UI acceptance work package (not yet implemented): redesign both the live voice dialogue surface and the photo translation dialogue/result surface to share a restrained Google Translate-inspired interaction language while retaining this app's own branding. Target behaviors:
+  - Clear source/target language header and direction-swap affordance where applicable.
+  - Large, immediately understandable input/recognition area and clearly separated translation result area.
+  - Prominent microphone/listening/stop affordances and visible live recognition state in voice mode; preserve continuous listening, manual stop, copy, replay, history and face-to-face conversation behavior.
+  - Photo mode should foreground camera/gallery selection and image preview, then present editable recognized source text and a visually distinct translation result with copy/replay controls; preserve OCR and cancellation cleanup.
+  - Keep the overall app's white, minimal visual system and persistent three-item bottom navigation. Do not copy Google logos, imply Google affiliation, or change translation-engine claims. Do not alter underlying translation behavior merely to imitate appearance.
+  - Add focused UI/contract tests where practical and verify the rendered layout in a real device/emulator screenshot before calling visual acceptance complete.
+- This UI redesign is a real remaining task, not a completed change. No screen UI code was modified in this checkpoint. Continue with the shared visual/interaction design and implement the voice and photo surfaces as one coherent, reviewable work package; do not reopen already-passing recognition/OCR lifecycle audits absent a reproducible defect.
+- No user-delivered APK or physical-device acceptance is claimed. PR #3 remains open/draft/unmerged; no main-branch writes, force push or merge.
