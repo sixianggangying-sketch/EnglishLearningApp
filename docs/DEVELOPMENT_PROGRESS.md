@@ -1298,7 +1298,7 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Re-read the live branch and PR #3 before continuing. PR #3 remains open, draft and unmerged; the writable branch remains `feature/next-stage-foundation`. Current PR head at this checkpoint: `ec7f74464e43e506454c0dbafc72230205ac1e26`.
 - Reconciled the photo-capture cleanup CI batch:
   - #353 / run `52308127523`, SHA `e3ff152c7aa76adb0ceeb98335964d8dc27fac90`: **success**.
-  - #354 / run `52308674199`, SHA `1bd4d2e5e5a0c4d5d00bd2dfb14a7b8aafde408a`: **success** (camera cancellation cleanup).
+  - #354 / run `52308674199`, SHA `1bd4d2e5e5a0c4d5f00bd2dfb14a7b8aafde408a`: **success** (camera cancellation cleanup).
   - #355 / run `52308687979`, SHA `86aaed7f250d9f82a26922b97724b84a16c27910`: **failure due to Maven Central HTTP 429 rate limiting** while resolving `com.google.code.findbugs:jsr305:3.0.2`; course-data and project-contract checks passed. This is an external dependency throttling failure, not evidence of a source/test defect. Do not rewrite source or repeatedly rerun solely for this infrastructure error.
   - #356 / run `52308711624`, SHA `e6d3a5df72902b50df3ebddbc97f872c0ee69451`: unit tests passed; Debug/Release build was still in progress at last check.
   - #357 / run `52308739991`, SHA `ec7f74464e43e506454c0dbafc72230205ac1e26`: unit tests passed; Debug/Release build was still in progress at last check.
