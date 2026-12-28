@@ -229,7 +229,7 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                 recognize(uri)
             }
         } else {
-            discardCancelledCameraPhoto(success, file)
+            discardCancelledCameraPhoto(success = false, file = file)
             status = "没有获取到照片，请重试。"
         }
     }
@@ -255,7 +255,12 @@ internal fun PhotoTranslatorPage(onBack: () -> Unit) {
                     isTranslating = false
                     pendingPhotoFile = imageFile
                     pendingPhotoUri = uri
-                    cameraLauncher.launch(uri)
+                    runCatching { cameraLauncher.launch(uri) }.onFailure {
+                        discardCancelledCameraPhoto(success = false, file = imageFile)
+                        pendingPhotoFile = null
+                        pendingPhotoUri = null
+                        status = "无法启动相机，请检查设备相机应用。"
+                    }
                 }.onFailure {
                     status = "无法启动相机，请检查设备相机应用。"
                 }
