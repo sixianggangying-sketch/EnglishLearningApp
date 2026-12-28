@@ -1406,3 +1406,10 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - This is a user-visible accuracy correction only. It does not add a cloud translation API, change model behavior, alter the three-item bottom navigation, or claim a new online service integration.
 - Launcher binary transfer remains blocked: the available GitHub write connector accepts text or base64 strings but has no direct file-snapshot input. No substitute artwork was committed. Continue only if a reliable exact-file byte handoff is available; otherwise move to independent source work.
 - Validation required: exact-SHA CI for the source change. The launcher resource failure remains independently unresolved.
+
+
+## 2026-12-28 voice-translation attribution correction
+
+- Corrected the voice-translation resolution status text from “Powered by Google Translate · 设备端处理” to “Google ML Kit 设备端翻译”, matching the actual on-device ML Kit translator implementation. This avoids implying that the separate Google Translate product/API is connected.
+- Added a unit assertion for the exact user-visible source description. The earlier text-translation screen attribution correction and this voice correction are source changes; completion remains subject to exact-SHA CI.
+- The launcher binary transfer remains blocked by the lack of a supported direct local-file snapshot input to the GitHub blob writer. The original user artwork has not been replaced or altered in the repository. No substitute icon was used.
