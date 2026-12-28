@@ -25,6 +25,26 @@ class AppRouteTest {
         assertEquals("d7", route.lessonId)
     }
 
+    @Test
+    fun primaryNavigationMapsToThreeExpectedDestinations() {
+        assertEquals(AppRoute.Home, primaryTabDestination(PrimaryTab.HOME))
+        assertEquals(AppRoute.VoiceTranslation, primaryTabDestination(PrimaryTab.VOICE))
+        assertEquals(AppRoute.Profile, primaryTabDestination(PrimaryTab.PROFILE))
+    }
+
+    @Test
+    fun selectedPrimaryTabTracksHomeVoiceAndProfile() {
+        assertEquals(PrimaryTab.HOME, selectedPrimaryTab(AppRoute.Home))
+        assertEquals(PrimaryTab.VOICE, selectedPrimaryTab(AppRoute.VoiceTranslation))
+        assertEquals(PrimaryTab.PROFILE, selectedPrimaryTab(AppRoute.Profile))
+    }
+
+    @Test
+    fun secondaryScreensHaveNoSelectedPrimaryTab() {
+        assertEquals(null, selectedPrimaryTab(AppRoute.Settings))
+        assertEquals(null, selectedPrimaryTab(AppRoute.Review))
+    }
+
     private fun lesson(id: String) = Lesson(
         id = id,
         title = "Test",

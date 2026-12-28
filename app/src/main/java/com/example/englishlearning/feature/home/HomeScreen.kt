@@ -32,7 +32,7 @@ import java.util.Locale
 internal fun HomePage(
     beginnerCount: Int, dailyCount: Int, beginnerDone: Int, dailyDone: Int,
     onText: () -> Unit, onCamera: () -> Unit, onBeginner: () -> Unit,
-    onDaily: () -> Unit, onVoice: () -> Unit, onMe: () -> Unit
+    onDaily: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 30.dp), horizontalArrangement = Arrangement.End) {
@@ -46,13 +46,6 @@ internal fun HomePage(
         CourseCard("零基础系统学习", "从字母、发音开始，循序渐进学英语", "已完成 $beginnerDone / $beginnerCount 节", onBeginner)
         Spacer(Modifier.height(14.dp))
         CourseCard("日常及旅游英语", "从问候开始，学习真实生活中的表达", "已完成 $dailyDone / $dailyCount 节", onDaily)
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceAround) {
-            IconButton(onClick = {}) { Icon(Icons.Outlined.Home, "首页", tint = Accent, modifier = Modifier.size(25.dp)) }
-            IconButton(onClick = onVoice) { Icon(Icons.Outlined.Mic, "实时语音翻译", tint = Muted, modifier = Modifier.size(27.dp)) }
-            IconButton(onClick = onMe) { Icon(Icons.Outlined.Person, "我的", tint = Muted, modifier = Modifier.size(25.dp)) }
-        }
     }
 }
 

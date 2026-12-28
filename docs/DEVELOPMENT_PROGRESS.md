@@ -1239,3 +1239,11 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The workflow change is committed to `feature/next-stage-foundation` only. The exact-SHA workflow run for `b31d2d1b12fffa8dbf808c218802eecce560bb8d` was not yet visible through the Actions run lookup at this checkpoint; therefore Debug/Release build and artifact upload are **pending verification**, not claimed successful. Do not repeatedly poll this SHA; check once on the next run and inspect the job/artifacts if available.
 - Text translation is accepted for the source/test gate; photo translation integration is the active phase. Latest earlier full-tree candidate `63573513f4123193df932a2c01362d152fa3bf7d` had validation run #344 / `52125830451` **success**. The workflow build step is a new capability and requires its own exact-SHA evidence.
 - PR #3 remains open, draft and unmerged. No APK has yet been built, installed or device-accepted in this execution.
+
+
+## 2026-12-28 controlled development test: persistent primary navigation
+- User-reported defect: entering “我的” removed the Home and microphone navigation controls, leaving no in-app path back to Home or the live voice translator.
+- Confirmed on `feature/next-stage-foundation` at parent SHA `264e77a4b6bd790f7e16bee12aabed9349099474`: the bottom navigation row existed only inside `HomePage`; `MyPage` and other destinations were rendered without a shared navigation host.
+- Change: moved the three-item primary navigation to the single-activity app shell so it remains visible across destinations. Home and My retain icon + label; the center remains microphone-only and opens live voice translation. Active tab styling follows Home, Voice, or Profile.
+- Added pure route-mapping/selection regression tests. No five-item navigation and no unrelated screen redesign.
+- Device-level visual/interaction acceptance remains pending; source and CI evidence do not substitute for testing on the user's phone.

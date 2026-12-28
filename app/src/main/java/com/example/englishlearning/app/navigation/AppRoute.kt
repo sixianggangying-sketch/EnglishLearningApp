@@ -29,3 +29,20 @@ internal fun lessonsForCourse(
     CourseKind.BEGINNER -> beginner
     CourseKind.DAILY_TRAVEL -> dailyTravel
 }
+
+
+/** The three persistent destinations in the app's primary bottom navigation. */
+enum class PrimaryTab { HOME, VOICE, PROFILE }
+
+internal fun primaryTabDestination(tab: PrimaryTab): AppRoute = when (tab) {
+    PrimaryTab.HOME -> AppRoute.Home
+    PrimaryTab.VOICE -> AppRoute.VoiceTranslation
+    PrimaryTab.PROFILE -> AppRoute.Profile
+}
+
+internal fun selectedPrimaryTab(route: AppRoute): PrimaryTab? = when (route) {
+    AppRoute.Home -> PrimaryTab.HOME
+    AppRoute.VoiceTranslation -> PrimaryTab.VOICE
+    AppRoute.Profile -> PrimaryTab.PROFILE
+    else -> null
+}
