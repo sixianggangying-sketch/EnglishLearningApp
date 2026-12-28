@@ -1328,3 +1328,15 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - These are source-level UI changes only. No emulator/device screenshot or physical-device interaction was available in this run; visual acceptance on the user's Mate 40 remains pending.
 - Exact-SHA CI for the UI commits and the final progress commit must be checked before marking the UI work package verified. Do not claim builds or tests passed based solely on code submission.
 - Keep the three-item persistent bottom navigation, white/minimal design, existing product behavior and all previously confirmed constraints unchanged.
+
+
+## 2026-12-28 voice/photo UI CI syntax correction
+
+- Reconciled the exact-SHA Android validation runs for the voice/photo UI refresh:
+  - #359 / run `52309725251`, SHA `2f96bcd5697670d89dd2c0d5b8d736bbad5d375a`: unit tests passed; Debug/Release APK build was still in progress at the latest check. Do not mark this run successful until terminal.
+  - #360 / run `52309885315`, SHA `37956678a904581125e1bd49e40015b932e241aa`: **failure** in Kotlin compilation.
+  - #361 / run `52309916891`, SHA `b29e7d4a9191003269b40ed8f510baf92b1755ba`: **failure** in the same Kotlin compilation step.
+- Both failed job logs identify the same concrete source error: `VoiceTranslationScreen.kt:706:1 Syntax error: Expecting a top level declaration`. The file had one unmatched extra closing brace at EOF; this was a source syntax defect, not an external dependency failure.
+- Removed only the unmatched final brace. Fix commit: `f99187623a2c0906b161cc257e3a55b69bc06a2b` on `feature/next-stage-foundation`.
+- The fix commit's exact-SHA workflow run was not yet visible when recorded; CI verification remains pending. Do not infer that the UI work package passes until this exact SHA reaches a terminal successful run.
+- No underlying recognition, translation, OCR, TTS or navigation behavior was changed in this syntax-only correction. PR #3 remains open/draft/unmerged; no main-branch write, force push, merge, APK delivery or physical-device acceptance.
