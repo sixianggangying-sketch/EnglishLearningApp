@@ -1389,3 +1389,12 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Added both `android:icon` and `android:roundIcon` references to `@mipmap/ic_launcher` in `AndroidManifest.xml`. No other app navigation or feature behavior was changed.
 - This source change is committed on `feature/next-stage-foundation`; verify the exact commit's Android validation workflow and inspect the generated APK resource before calling the launcher icon package-verified. A successful CI build is not Mate 40 launcher visual acceptance.
 - No APK has been delivered or installed; signature continuity and upgrade installation remain unverified. PR #3 remains open/draft/unmerged; no main-branch write, force push or merge.
+
+
+## 2026-12-28 follow-up: launcher resource build failure
+
+- Rechecked PR #3 head: `aec3b6745ed9cffedca38b02dcf03973930860c6`; PR remains open/draft/unmerged. No writes to `main`.
+- Exact-SHA push workflow #374 (run ID `52317135340`) completed with **failure**. The course-data/project-contract validations and `testDebugUnitTest` passed. The combined Debug/Release APK build failed at `:app:mergeReleaseResources` while AAPT2 compiled `app/src/main/res/mipmap-nodpi/ic_launcher.png`; APK artifact upload was skipped.
+- The user has now explicitly supplied the authoritative original artwork `蓝色双语翻译麦克风图标.png` (1254×1254 RGB). Do not use search results, generated substitutes, or earlier recollections as the source. The current committed launcher resource has not yet been reliably decoded and visually compared with this exact upload; do not mark the icon verified.
+- A first bounded inspection confirms the committed launcher PNG is 192×192 and 4,382 bytes per the preceding integration note, but AAPT2 fails on it. The current connector path does not expose a reliable binary round-trip for replacing that resource from the exact uploaded source; direct network Git access is unavailable in the current execution environment. Do not keep retrying the same transfer path.
+- Next: use a supported binary upload route to encode a conventional Android-safe PNG/JPEG from the exact 1254×1254 source, replace the broken resource on this branch, and verify exact-SHA CI. Until then, icon integration is blocked and APK build is not green. No APK delivered, no signature continuity/upgrade install or Mate 40 acceptance claimed.
