@@ -1360,3 +1360,14 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - The subsequent progress-only commit run #364 / `52310753075` / SHA `fd7471af0f7545105ef3f6dda35f947d5304b5cc`: course/project checks and unit tests **passed**; Debug/Release APK build was **in progress** at the last poll.
 - Shared TTS locale integration runs #365–#369 (code SHAs `79e36c4...`, `ebdaf4e...`, `afedb86...`, `ed0c617...`, `3f5aee9...`) and #370 (progress doc SHA `254bd17...`) were **in progress** at the last poll. Their unit/build outcomes are not yet known. Do not infer success from queued/in-progress status.
 - Current source HEAD at this checkpoint: `254bd17df6ded4f7f9ceb5192531b528b3ea7258`. PR #3 remains open/draft/unmerged. No APK was delivered and no physical-device acceptance is claimed.
+
+
+## 2026-12-28 exact-SHA CI reconciliation and launcher-icon audit
+
+- Rechecked exact commit SHA workflows after the shared translation TTS-locale change:
+  - #363 / run `52310714541`, SHA `f99187623a2c0906b161cc257e3a55b69bc06a2b`: **success**. Course data, project contracts, unit tests, Debug/Release APK builds and artifact upload all completed successfully. This verifies the voice-screen unmatched-brace syntax correction.
+  - #364 / run `52310753075`, SHA `fd7471af0f7545105ef3f6dda35f947d5304b5cc`: **success**, including unit tests, Debug/Release builds and artifact upload.
+  - #365 / run `52311074216`, SHA `79e36c4fc3c868bab1402f47ece9f3b2cf0e49f2`: **success**, including unit tests, Debug/Release builds and artifact upload. This is the first shared TTS-locale integration commit's exact-SHA CI.
+  - #366–#370 (SHAs `ebdaf4e...`, `afedb86...`, `ed0c617...`, `3f5aee9...`, `254bd17...`) and #371 (current HEAD `e100b9a8b7c342b76322f38674aeea935a7447f2`) remain **in progress** at this checkpoint. Their course/project checks have passed; #366–#370 are in the Debug/Release build step, and #371 has not yet completed its unit-test step. Do not infer success or failure until terminal.
+- A live source-tree audit found no launcher icon resources under `app/src/main/res`, and `AndroidManifest.xml` does not declare `android:icon` or `android:roundIcon`. The confirmed Library asset `EnglishLearningApp-icon-final.png` is available and was inspected. This is a concrete remaining delivery gap: the finalized artwork is not currently wired into the Android launcher. Next icon work must preserve the exact confirmed artwork, add appropriate Android launcher resources and manifest references, then verify the built APK actually packages the icon. Do not substitute a default icon or invent a different design.
+- No icon source changes were made in this checkpoint. No user-delivered APK, signature compatibility, install/upgrade, or physical-device acceptance is claimed. PR #3 remains open/draft/unmerged; all writes remain restricted to `feature/next-stage-foundation`.
