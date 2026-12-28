@@ -78,6 +78,7 @@ class TranslationEngineTest {
         val online = resolveVoiceTranslation("  Good morning  ", "早上好" to "离线常用表达")
         assertEquals("Good morning", online.text)
         assertTrue(online.poweredByGoogle)
+        assertEquals("Google ML Kit 设备端翻译", online.sourceDescription)
         val fallback = resolveVoiceTranslation("  ", "早上好" to "离线常用表达")
         assertEquals("早上好", fallback.text)
         assertFalse(fallback.poweredByGoogle)
