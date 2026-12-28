@@ -365,7 +365,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     poweredByGoogle = resolution.poweredByGoogle
                     status = if (resolution.poweredByGoogle) resolution.sourceDescription
                         else resolution.sourceDescription + if (error != null) "；设备端模型不可用，已回退到本地词库。" else ""
-                    val targetLanguage = if (englishDirection) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val targetLanguage = translationTargetLocale(finalText)
                     val spoken = ttsState.value
                     if (!continuousListening && ttsReady && isUsableVoiceTranslation(finalText)) {
                         val languageResult = runTtsSafely(TextToSpeech.ERROR) { spoken?.setLanguage(targetLanguage) ?: TextToSpeech.ERROR }
@@ -595,7 +595,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null); Text("复制")
                 }
                 TextButton(onClick = {
-                    val language = if (activeEnglishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                    val language = translationTargetLocale(translatedText)
                     val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                     if (isTtsPlaybackAvailable(ttsReady, result)) {
                         ttsUtteranceSequence++
@@ -676,7 +676,7 @@ internal fun LiveVoiceTranslatorPage(onBack: () -> Unit) {
                         Text(turn.translated, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(top = 7.dp))
                         TextButton(onClick = {
-                            val language = if (turn.englishInput) Locale.SIMPLIFIED_CHINESE else Locale.US
+                            val language = translationTargetLocale(turn.translated)
                             val result = runTtsSafely(TextToSpeech.ERROR) { tts.setLanguage(language) }
                             if (isTtsPlaybackAvailable(ttsReady, result)) {
                                 ttsUtteranceSequence++
