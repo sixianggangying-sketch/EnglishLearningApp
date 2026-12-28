@@ -306,7 +306,7 @@ internal fun resolveVoiceTranslation(
     val selectedText = onlineText ?: offlineResult.first
     return VoiceTranslationResolution(
         text = selectedText,
-        sourceDescription = if (onlineText != null) "Powered by Google Translate · 设备端处理" else offlineResult.second,
+        sourceDescription = if (onlineText != null) "Google ML Kit 设备端翻译" else offlineResult.second,
         poweredByGoogle = onlineText != null,
         usableForHistory = isUsableVoiceTranslation(selectedText)
     )
