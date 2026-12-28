@@ -1247,3 +1247,10 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - Change: moved the three-item primary navigation to the single-activity app shell so it remains visible across destinations. Home and My retain icon + label; the center remains microphone-only and opens live voice translation. Active tab styling follows Home, Voice, or Profile.
 - Added pure route-mapping/selection regression tests. No five-item navigation and no unrelated screen redesign.
 - Device-level visual/interaction acceptance remains pending; source and CI evidence do not substitute for testing on the user's phone.
+
+
+## 2026-12-28 navigation CI follow-up
+- The persistent three-item navigation fix is already present in commit `56382329f4078909e046b7424f7968a73d991caa`: the app shell renders `PrimaryNavigationBar` after the destination content, outside the route-specific `when`, so My/Profile does not own or hide the global bar.
+- Exact-SHA CI run #348 for `56382329f4078909e046b7424f7968a73d991caa` failed at the static project-contract check because `MainActivity.kt` exceeded the validator's 180-line limit; unit tests and APK builds were skipped. Run #349 for `8a662f8d742b03bf517e84856dd8cb136e8bfaf4` failed for the same reason. This is a structural validation failure, not a navigation behavior test failure.
+- Follow-up: move the unchanged three-item navigation composables into `app/src/main/java/com/example/englishlearning/app/navigation/PrimaryNavigationBar.kt`, keeping the app-shell placement and behavior unchanged. Re-run exact-SHA CI after this refactor.
+- Physical-device acceptance remains pending; source structure and CI do not prove the navigation has been exercised on the user's phone.
