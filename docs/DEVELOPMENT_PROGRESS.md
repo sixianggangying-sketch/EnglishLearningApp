@@ -1312,3 +1312,19 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
   - Add focused UI/contract tests where practical and verify the rendered layout in a real device/emulator screenshot before calling visual acceptance complete.
 - This UI redesign is a real remaining task, not a completed change. No screen UI code was modified in this checkpoint. Continue with the shared visual/interaction design and implement the voice and photo surfaces as one coherent, reviewable work package; do not reopen already-passing recognition/OCR lifecycle audits absent a reproducible defect.
 - No user-delivered APK or physical-device acceptance is claimed. PR #3 remains open/draft/unmerged; no main-branch writes, force push or merge.
+
+
+## 2026-12-28 voice and photo translation UI refresh
+
+- Resumed from live PR #3 / branch head `2f96bcd5697670d89dd2c0d5b8d736bbad5d375a`. PR #3 remains open, draft and unmerged; no main-branch write, force push or merge.
+- Reconciled the previous photo-capture cleanup pipeline:
+  - #357 / run `52308739991`, exact SHA `ec7f74464e43e506454c0dbafc72230205ac1e26`: **success**, including course/project validation, unit tests, Debug/Release APK builds and artifact upload.
+  - #356 / run `52308711624`, exact SHA `e6d3a5df72902b50df3ebddbc97f872c0ee69451`: still **in progress** at last query; unit tests passed, Debug/Release build still running. Do not call it successful until terminal.
+  - #359 / run `52309725251`, exact SHA `2f96bcd5697670d89dd2c0d5b8d736bbad5d375a`: in progress at last query.
+  - #355's HTTP 429 dependency throttle remains an infrastructure failure, not a source-level finding.
+- Implemented the planned visual refresh without changing recognition, translation, OCR, cache cleanup, TTS or conversation state logic:
+  - `app/src/main/java/com/example/englishlearning/feature/translation/voice/VoiceTranslationScreen.kt`, commit `37956678a904581125e1bd49e40015b932e241aa`: replaced the plain stacked language buttons/cards with a clear source/target language header, a large recognition/input panel, a separate translation result panel with copy/replay actions, prominent start-continuous-listening and stop controls, and a more compact conversation history. Existing manual language starts, automatic detection, continuous listening, stop, copy, replay, history clearing and face-to-face alignment remain wired to the original state/actions.
+  - `app/src/main/java/com/example/englishlearning/feature/translation/photo/PhotoTranslationScreen.kt`, commit `b29e7d4a9191003269b40ed8f510baf92b1755ba`: added a matching language-direction header, prominent camera/gallery actions, image-preview surface, editable OCR source panel, translation action and distinct result surface with copy/replay. Existing OCR, request invalidation, translation fallback, camera cleanup and local-processing behavior remain wired.
+- These are source-level UI changes only. No emulator/device screenshot or physical-device interaction was available in this run; visual acceptance on the user's Mate 40 remains pending.
+- Exact-SHA CI for the UI commits and the final progress commit must be checked before marking the UI work package verified. Do not claim builds or tests passed based solely on code submission.
+- Keep the three-item persistent bottom navigation, white/minimal design, existing product behavior and all previously confirmed constraints unchanged.
