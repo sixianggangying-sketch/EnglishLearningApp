@@ -1273,3 +1273,21 @@ At each manual run, check branch HEAD, PR #3, recent commits, Actions, and this 
 - CI has generated Debug and Release APK build artifacts as part of its validation workflow; these are CI artifacts only, not a user-delivered or device-installed release. No physical-device acceptance is claimed.
 - Photo translation remains the active source/integration phase. The bounded review of `PhotoTranslationScreen.kt` confirmed existing bilingual OCR fallback, editable OCR text, request invalidation, bounded preview decoding, translation fallback, copy and TTS paths. No new independently reproducible photo defect was established in this pass; do not create a speculative change just to increase the work-package count.
 - Next: continue with a focused photo-flow review only where a concrete user-impacting gap can be established (especially picker cancellation, camera cancellation/cache cleanup, and OCR/translation callback ordering). Then run the full cross-module regression and final device acceptance checklist. Keep source-level CI success distinct from physical-device acceptance.
+
+## 2026-12-28 photo capture cancellation cleanup
+
+- Focused review of `PhotoTranslationScreen.kt` found a concrete cache-lifecycle gap: when the external camera activity returned `success=false`, the pending `content://` URI was left in Compose state and its temporary file under `cacheDir/images` was not deleted. A camera-launch exception could also leave the newly created file behind.
+- Added a pending `File` reference alongside the URI. On cancellation/failure, the screen now clears both pending references and deletes the temporary camera file; if launching the camera throws, it deletes the file and clears the pending state. Successful capture keeps the file available for the existing OCR pipeline.
+- Added `CancelledCameraPhotoCleanupTest` covering cancelled capture deletion, successful capture preservation, and a missing-file safe path.
+- Commits:
+  - `1bd4d2e5e5a0c4d5f00bd2dfb14a7b8aafde408a` — clean up cancelled camera capture files.
+  - `86aaed7f250d9f82a26922b97724b84a16c27910` — add cleanup regression tests.
+  - `e6d3a5df72902b50df3ebddbc97f872c0ee69451` — also clean up when camera launch itself fails.
+- Exact-SHA CI at this checkpoint:
+  - `e3ff152c7aa76adb0ceeb98335964d8dc27fac90` — run #353 / `52308127523`: **in progress**.
+  - `1bd4d2e5e5a0c4d5f00bd2dfb14a7b8aafde408a` — run #354 / `52308674199`: **in progress**.
+  - `86aaed7f250d9f82a26922b97724b84a16c27910` — run #355 / `52308687979`: **in progress**.
+  - `e6d3a5df72902b50df3ebddbc97f872c0ee69451` — run #356 / `52308711624`: **queued**.
+- No CI success is claimed for these pending runs. No APK was manually delivered or installed, and no physical-device acceptance was performed.
+- PR #3 remains open/draft/unmerged. All writes in this work stayed on `feature/next-stage-foundation`; no main-branch writes or force push.
+- Next: reconcile #353–#356 to terminal states, inspect Android job logs for any failure, then continue only if another reproducible photo-flow or cross-module issue is found. Do not make speculative changes to picker cancellation, which currently leaves the prior screen content intact.
